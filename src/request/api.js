@@ -1,8 +1,9 @@
 import axios from 'axios'
 
+
 // Base URL from env
 const baseURL = import.meta.env.VITE_API_BASE_URL
-
+const External_Url=import.meta.env.External_Url
 const api = axios.create({
   baseURL,
   headers: {
@@ -73,7 +74,7 @@ api.interceptors.response.use(
         processQueue(err, null)
         localStorage.removeItem('auth-token')
         localStorage.removeItem('refresh-token')
-        window.location.href = '/login'
+        window.location.href = External_Url
         return Promise.reject(err)
       } finally {
         isRefreshing = false
