@@ -23,7 +23,7 @@ function App() {
 
       <Route element={<ProtectRoutes />}>
         <Route path="/" element={<RootLayout />}>
-          <Route path="/dashboard" element={<Events />} />
+          <Route path="/dashboard" element={<Dashboard />} />
            <Route path="/fleets" element={<FleetList />} />
            <Route path="/fleets/:fleetId" element={<FleetDetails/>}/>
            <Route path="/fleet-form" element={<FleetForm />} />
