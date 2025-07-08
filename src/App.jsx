@@ -10,6 +10,8 @@ import Overview from "./app/fleets/fleetDetail/overview";
 import Specifications from "./app/fleets/fleetDetail/specifications";
 import Inspection from "./app/fleets/fleetDetail/inspections";
 import FleetDetails from "./app/fleets/fleetDetail/page";
+import FleetForm from "./app/fleets/fleetForms/page";
+import FleetInfo from "./app/fleets/fleetForms/basicDetails/fleetInfo";
 function App() {
   return (
     <Routes>
@@ -22,7 +24,8 @@ function App() {
           <Route path="/dashboard" element={<Events />} />
            <Route path="/fleets" element={<FleetList />} />
            <Route path="/fleets/:fleetId" element={<FleetDetails/>}/>
-           
+           <Route path="/fleet-form" element={<FleetForm />} />
+           <Route path="/fleet-info" element={<FleetInfo />} />
         </Route>
       {/* </Route> */}
       {/* <Route path="*" element={<Navigate to="/login" replace />} /> */}
