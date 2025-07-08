@@ -88,7 +88,7 @@ export function ApplicationLayout({ events = [], children }) {
         <Sidebar>
           <SidebarHeader>
             <div className="flex justify-center items-center">
-              <NavLink to="/dashboard" aria-label="Home">
+              <NavLink to="/" aria-label="Home">
                 <img
                   src={logo}
                   alt="NEMT Fleets Logo"
@@ -100,11 +100,7 @@ export function ApplicationLayout({ events = [], children }) {
 
           <SidebarBody>
             <SidebarSection>
-              <SidebarItem
-                to="/dashboard"
-                current={pathname === "/dashboard"}
-                href="/dashboard"
-              >
+              <SidebarItem to="/" current={pathname === "/"} href="/">
                 <HomeIcon />
                 <SidebarLabel>Dashboard</SidebarLabel>
               </SidebarItem>
@@ -126,7 +122,6 @@ export function ApplicationLayout({ events = [], children }) {
                 >
                   Drivers
                 </SidebarItem>
-             
               </SidebarGroupItem>
 
               <SidebarItem

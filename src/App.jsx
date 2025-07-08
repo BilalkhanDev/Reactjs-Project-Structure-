@@ -1,34 +1,26 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Events from "./app/events/page";
+import useAuthGuard from "./hooks/protectedRoutes";
 import Login from "./auth/login/page";
 import AuthLayout from "./components/auth-layout";
 import RootLayout from "./layout/commonLayout/Layout";
 import ProtectRoutes from "./hooks/protectedRoutes";
 import FleetList from "./app/fleets/fleetList/FleetList";
-import Overview from "./app/fleets/fleetDetail/overview";
-import Specifications from "./app/fleets/fleetDetail/specifications";
-import Inspection from "./app/fleets/fleetDetail/inspections";
-import FleetDetails from "./app/fleets/fleetDetail/page";
-import FleetForm from "./app/fleets/fleetForms/page";
-import FleetInfo from "./app/fleets/fleetForms/basicDetails/fleetInfo";
 function App() {
   return (
     <Routes>
       <Route element={<AuthLayout />}>
-        <Route path="/login" element={<Login />} />
+        <Route path="/sos" element={<SingleSignOn />} />
       </Route>
 
       {/* <Route element={<ProtectRoutes />}> */}
         <Route path="/" element={<RootLayout />}>
           <Route path="/dashboard" element={<Events />} />
            <Route path="/fleets" element={<FleetList />} />
-           <Route path="/fleets/:fleetId" element={<FleetDetails/>}/>
-           <Route path="/fleet-form" element={<FleetForm />} />
-           <Route path="/fleet-info" element={<FleetInfo />} />
         </Route>
-      {/* </Route> */}
-      {/* <Route path="*" element={<Navigate to="/login" replace />} /> */}
+      </Route>
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 }

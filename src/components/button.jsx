@@ -158,11 +158,13 @@ const styles = {
   },
 }
 
-export const Button = forwardRef(function Button({ color, outline, plain, className, children, ...props }, ref) {
+export const Button = forwardRef(function Button({ color, outline, plain, className,disabled=false, children, ...props }, ref) {
   let classes = clsx(
     className,
     styles.base,
-    outline ? styles.outline : plain ? styles.plain : clsx(styles.solid, styles.colors[color ?? 'dark/zinc'])
+    outline ? styles.outline : plain ? styles.plain : clsx(styles.solid, styles.colors[color ?? 'dark/zinc']),
+    !disabled && 'cursor-pointer', // ✅ add pointer if enabled
+    disabled && 'cursor-not-allowed opacity-50' 
   )
 
   return 'href' in props ? (
@@ -183,7 +185,7 @@ export function TouchTarget({ children }) {
   return (
     <>
       <span
-        className="absolute top-1/2 left-1/2 size-[max(100%,2.75rem)] -translate-x-1/2 -translate-y-1/2 pointer-fine:hidden"
+        className="absolute top-1/2 left-1/2 size-[max(100%,2.75rem)] -translate-x-1/2 -translate-y-1/2 pointer-fine:hidden "
         aria-hidden="true"
       />
       {children}

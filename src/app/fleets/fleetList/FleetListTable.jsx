@@ -1,4 +1,9 @@
 import {
+  EyeDropperIcon,
+  EyeIcon,
+  EyeSlashIcon,
+} from "@heroicons/react/16/solid";
+import {
   Table,
   TableBody,
   TableCell,
@@ -6,6 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/table";
+import { StatusBadge, toSentenceCase } from "../../common/extras";
+import { NavLink } from "react-router-dom";
 
 const FleetListTable = ({ fleets }) => {
   const header = [
@@ -36,11 +43,21 @@ const FleetListTable = ({ fleets }) => {
               <TableCell className="font-medium">
                 {fleet?.losDetails?.title || ""}
               </TableCell>
-              <TableCell>{fleet?.vin}</TableCell>
-                <TableCell>{fleet?.bodyType}</TableCell>
-              <TableCell>{fleet?.driverCarModel}</TableCell>
-              <TableCell>{fleet?.source}</TableCell>
-              <TableCell className="text-zinc-500">{fleet?.status}</TableCell>
+              <TableCell>{fleet?.vin || ""}</TableCell>
+              <TableCell>{toSentenceCase(fleet?.bodyType) || ""}</TableCell>
+              <TableCell>
+                {toSentenceCase(fleet?.driverCarModel) || ""}
+              </TableCell>
+              <TableCell>{toSentenceCase(fleet?.source) || ""}</TableCell>
+              <TableCell className="text-zinc-500">
+                {" "}
+                <StatusBadge action={fleet?.status} />
+              </TableCell>
+              <TableCell className="flex items-center justify-start ">
+                <NavLink to={`/fleets/${fleet?._id}`}>
+                  <EyeIcon height={30} width={30} className="cursor-pointer" />
+                </NavLink>
+              </TableCell>
             </TableRow>
           ))}
       </TableBody>
