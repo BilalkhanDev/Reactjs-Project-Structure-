@@ -1,5 +1,5 @@
 import api from "../../request/api";
-import externalApi from "../../request/externalApi";
+
 
 const FleetService = {
   async getFleets() {
@@ -15,20 +15,5 @@ const FleetService = {
     }
   },
 
-  // get fleet by id from external Server 1
-  async getFleetById(id) {
-    try {
-      const resp = await externalApi.get(`/fleet/${id}`);
-      return resp.data;
-    } catch (error) {
-      console.error("Single Fleet  Failed", error);
-      throw error;
-    }
-  },
-  async getFleetSpec(fleetId) {
-    const token = localStorage.getItem("external-api-token");
-    const resp = await api.post("/fleet/spec", { fleetId, token });
-    return resp;
-  },
 };
 export default FleetService;
