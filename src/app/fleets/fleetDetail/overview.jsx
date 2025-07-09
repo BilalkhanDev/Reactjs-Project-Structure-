@@ -4,9 +4,9 @@ import {
   DescriptionList,
   DescriptionTerm,
 } from "../../../components/description-list";
-import { Heading, Subheading } from "../../../components/heading";
+import { Subheading } from "../../../components/heading";
 
-function Overview() {
+function Overview({ basicDetails, driver, owner }) {
   return (
     <div className="flex flex-col lg:flex-row gap-8 mt-6">
       {/* Left Section – Fleet Basic Details */}
@@ -14,16 +14,16 @@ function Overview() {
         <Subheading>Fleet Basic Details</Subheading>
         <DescriptionList className="mt-4">
           <DescriptionTerm>ID</DescriptionTerm>
-          <DescriptionDetails>66ba2c3f34ec68dde0c50805</DescriptionDetails>
+          <DescriptionDetails>{basicDetails._id || "- "}</DescriptionDetails>
 
           <DescriptionTerm>Name</DescriptionTerm>
-          <DescriptionDetails>Toyota Highlander</DescriptionDetails>
+          <DescriptionDetails>{basicDetails.driverCarModel || "- "}</DescriptionDetails>
 
           <DescriptionTerm>VIN</DescriptionTerm>
-          <DescriptionDetails>4HGBH41JXMN40914</DescriptionDetails>
+          <DescriptionDetails>{basicDetails.vin || "- "}</DescriptionDetails>
 
           <DescriptionTerm>Status</DescriptionTerm>
-          <DescriptionDetails>active</DescriptionDetails>
+          <DescriptionDetails>{basicDetails.status || "- "}</DescriptionDetails>
 
           <DescriptionTerm>Location</DescriptionTerm>
           <DescriptionDetails>US</DescriptionDetails>
@@ -34,20 +34,20 @@ function Overview() {
       <div className="flex flex-col gap-4 w-full lg:w-1/2">
         {/* Driver Info Box */}
         <div className="bg-white rounded-lg shadow p-6">
-          <Subheading level="h3" className="text-lg  mb-4">
+          <Subheading level="h3" className="text-lg mb-4">
             Driver Info
           </Subheading>
           <DescriptionList>
             <DescriptionTerm>ID</DescriptionTerm>
-            <DescriptionDetails>66c8aacd3ca9406b09a44982</DescriptionDetails>
+            <DescriptionDetails>{driver?._id || "- "}</DescriptionDetails>
 
             <DescriptionTerm>Name</DescriptionTerm>
-            <DescriptionDetails>Celeste Areolla</DescriptionDetails>
+            <DescriptionDetails>{driver?.displayName || ""}</DescriptionDetails>
 
             <DescriptionTerm>Profile Image</DescriptionTerm>
             <DescriptionDetails>
               <img
-                src="https://randomuser.me/api/portraits/men/32.jpg"
+                src={driver?.profileImageURL || "- "}
                 alt="Driver"
                 className="w-10 h-10 rounded-full object-cover"
               />
@@ -56,19 +56,19 @@ function Overview() {
         </div>
 
         {/* Reported Issues Box */}
-         <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-white rounded-lg shadow p-6">
           <Subheading level="h3" className="text-lg mb-4">
-            Driver Info
+            Owner Information
           </Subheading>
-          <DescriptionList>
-            <DescriptionTerm>Issue 1</DescriptionTerm>
-            <DescriptionDetails>Flat tire</DescriptionDetails>
-
-            <DescriptionTerm>Issue 2</DescriptionTerm>
-            <DescriptionDetails>Engine Check</DescriptionDetails>
-
-            <DescriptionTerm>Issue 3</DescriptionTerm>
-            <DescriptionDetails>Oil leakage</DescriptionDetails>
+           <DescriptionList>
+            <DescriptionTerm>Name</DescriptionTerm>
+            <DescriptionDetails>{owner?.name || '-'}</DescriptionDetails>
+            <DescriptionTerm>Address</DescriptionTerm>
+            <DescriptionDetails>{owner?.address || '-'}</DescriptionDetails>
+            <DescriptionTerm>Business</DescriptionTerm>
+            <DescriptionDetails>{owner?.business || '-'}</DescriptionDetails>
+            <DescriptionTerm>License No</DescriptionTerm>
+            <DescriptionDetails>{owner?.licenseNo || '-'}</DescriptionDetails>
           </DescriptionList>
         </div>
       </div>
