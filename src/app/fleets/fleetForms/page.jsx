@@ -33,8 +33,7 @@ const FleetForm = () => {
   const allTabs = [...tabs[0].tabs, ...tabs[1].tabs]; 
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Fleet Information Form</h1>
+    <div>
 
       <TabGroup as="div" className="flex gap-6">
         {/* Left Side - Tab Panels */}
@@ -45,7 +44,7 @@ const FleetForm = () => {
         </TabPanels>
 
         {/* Right Side - Sidebar Tab List */}
-        <div className="w-60 sticky top-6 h-fit bg-gray-50 rounded-lg p-3">
+        <div className="w-38 sticky top-6 h-fit bg-zinc-50 rounded-lg shadow p-2">
           <TabList className="flex flex-col gap-1">
             {tabs.map((section, sIdx) => (
               <div key={sIdx} className="mb-3">
@@ -57,10 +56,10 @@ const FleetForm = () => {
                     <Tab
                       key={`${section.section}-${tab.name}`}
                       className={({ selected }) =>
-                        `block w-full text-left text-sm px-3 py-1.5 font-medium transition-all duration-200 rounded-r-md border-l-4 focus:outline-none focus:ring-0 ${
+                        `block w-full text-left text-[12px] px-3 py-1.5 font-medium transition-all duration-200 rounded-r-md border-l-4 focus:outline-none focus:ring-0 ${
                           selected
                             ? "bg-white text-gray-600 border-gray-500"
-                            : "bg-gray-50 text-gray-600 border-transparent hover:text-gray-500 hover:border-gray-300 hover:bg-white"
+                            : "bg-zinc-50 text-gray-600 border-transparent hover:text-gray-500 hover:border-gray-300 hover:bg-white"
                         }`
                       }
                     >
