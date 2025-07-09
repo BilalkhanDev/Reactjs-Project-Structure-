@@ -9,8 +9,6 @@ import {
 } from "@headlessui/react";
 
 import FleetInformation from "./basicDetails/fleetInfo";
-import OwnerDetails from "./basicDetails/ownerDetails";
-import Dimensions from "./basicDetails/dimensions";
 import WheelsAndTires from "./basicDetails/wheelsandtires";
 import Transmission from "./basicDetails/transmission";
 import Engine from "./basicDetails/engine";
@@ -20,10 +18,8 @@ const FleetForm = () => {
     const tabs = [
     { section: "Basic Details", tabs: [
       { name: "Fleet Information", content: <FleetInformation /> },
-      { name: "Owner Details", content: <OwnerDetails /> },
     ]},
     { section: "Specification", tabs: [
-      { name: "Dimensions", content: <Dimensions /> },
       { name: "Wheels and Tires", content: <WheelsAndTires /> },
       { name: "Transmission", content: <Transmission /> },
       { name: "Engine", content: <Engine /> },

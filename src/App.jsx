@@ -27,7 +27,6 @@ function App() {
            <Route path="/fleets" element={<FleetList />} />
            <Route path="/fleets/:fleetId" element={<FleetDetails/>}/>
            <Route path="/fleet-form" element={<FleetForm />} />
-           <Route path="/fleet-info" element={<FleetInfo />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
