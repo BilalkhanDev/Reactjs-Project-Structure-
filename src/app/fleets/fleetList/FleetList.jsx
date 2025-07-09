@@ -8,6 +8,8 @@ import { useEffect, useState, useMemo } from "react";
 import FleetService from "../../../services/fleetService";
 import TableNoData from "../../common/noData";
 import TableSkeleton from "../../common/tableSkelton";
+import { useNavigate } from 'react-router-dom';
+
 
 const FleetList = () => {
   const [fleets, setFleets] = useState([]);
@@ -68,6 +70,11 @@ const FleetList = () => {
     return filtered;
   }, [fleets, searchQuery, sortBy]);
 
+    const navigate = useNavigate();
+
+    const handleCreateFleet = () => {
+      navigate('/fleet-form'); 
+    };
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -98,7 +105,7 @@ const FleetList = () => {
             </div>
           </div>
         </div>
-        <Button>
+        <Button onClick={handleCreateFleet}>
           <PlusIcon className="size-5" />
           Create Fleet
         </Button>

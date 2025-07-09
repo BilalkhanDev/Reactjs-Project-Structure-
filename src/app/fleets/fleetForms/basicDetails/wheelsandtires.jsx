@@ -46,7 +46,7 @@ const WheelAndTires = () => {
                 </div>
                 <div>
                     <Field>
-                        <Label>Break system</Label>
+                        <Label>Break System</Label>
                         <Input
                         type="text"
                         name=""
