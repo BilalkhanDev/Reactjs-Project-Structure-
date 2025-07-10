@@ -3,10 +3,29 @@ import { Field, Label } from '../../../../components/fieldset'
 import { Input } from '../../../../components/input'
 import { Button } from '../../../../components/button'
 import { Select } from "../../../../components/select";
-import { form } from "framer-motion/m";
+import { Formik, Form, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
+
+const validationSchema = Yup.object({
+  engineSummary: Yup.string().required('Engine Summary is required'),
+  engineBrand: Yup.string().required('Engine Brand is required'),
+  aspiration: Yup.string().required('Aspiration is required'),
+  blockType: Yup.string().required('Block Type is required'),
+  bore: Yup.string().required('Bore is required'),
+  camType: Yup.string().required('Cam Type is required'),
+  compression: Yup.string().required('Compression is required'),
+  cylinders: Yup.string().required('Cylinders is required'),
+  displacement: Yup.string().required('Displacement is required'),
+  fuelInduction: Yup.string().required('Fuel Induction is required'),
+  maxHP: Yup.string().required('Max HP is required'),
+  maxTorque: Yup.string().required('Max Torque is required'),
+  redlineRPM: Yup.string().required('Redline RPM is required'),
+  stroke: Yup.string().required('Stroke is required'),
+  valves: Yup.string().required('Valves is required'),
+});
 
 const Engine = () => {
-    const [formData, setFormData] = useState({
+    const initialValues = {
     engineSummary :"",
     engineBrand: "",
     aspiration: "",
@@ -22,28 +41,38 @@ const Engine = () => {
     redlineRPM: "",
     stroke: "",
     valves: ""
-    });
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({
-        ...prev,
-        [name]: value
-        }));
     };
+
+    const handleSubmit = (values) => {
+        console.log("Form Submitted:", values);
+    };
+
     return (
         <>
         <div>
             <h2 className="text-2xl font-semibold pb-6 pt-6">Engine</h2>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <Formik
+            initialValues={initialValues}
+            validationSchema={validationSchema}
+            onSubmit={handleSubmit}
+        >
+        {({ values, handleChange }) => (
+        <Form>
+            <div className="grid grid-cols-2 gap-4">
             <div>
                 <Field>
                     <Label>Engine Summary</Label>
                     <Input
                     type="text"
                     name="engineSummary"
-                    value={formData.engineSummary}
+                    value={values.engineSummary}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="engineSummary"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -53,8 +82,13 @@ const Engine = () => {
                     <Input
                     type="text"
                     name="engineBrand"
-                    value={formData.engineBrand}
+                    value={values.engineBrand}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="engineBrand"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -64,8 +98,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="aspiration"
-                    value={formData.aspiration}
+                    value={values.aspiration}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="aspiration"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -75,8 +114,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="blockType"
-                    value={formData.blockType}
+                    value={values.blockType}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="blockType"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -86,8 +130,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="bore"
-                    value={formData.bore}
+                    value={values.bore}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="bore"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -97,8 +146,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="camType"
-                    value={formData.camType}
+                    value={values.camType}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="camType"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -108,8 +162,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="compression"
-                    value={formData.compression}
+                    value={values.compression}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="compression"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -119,8 +178,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="cylinders"
-                    value={formData.cylinders}
+                    value={values.cylinders}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="cylinders"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -130,8 +194,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="displacement"
-                    value={formData.displacement}
+                    value={values.displacement}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="displacement"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -141,8 +210,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="fuelInduction"
-                    value={formData.fuelInduction}
+                    value={values.fuelInduction}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="fuelInduction"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -152,8 +226,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="maxHP"
-                    value={formData.maxHP}
+                    value={values.maxHP}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="maxHP"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -163,8 +242,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="maxTorque"
-                    value={formData.maxTorque}
+                    value={values.maxTorque}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="maxTorque"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -174,8 +258,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="redlineRPM"
-                    value={formData.redlineRPM}
+                    value={values.redlineRPM}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="redlineRPM"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -185,8 +274,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="stroke"
-                    value={formData.stroke}
+                    value={values.stroke}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="stroke"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -196,8 +290,13 @@ const Engine = () => {
                     <Select
                     type="text"
                     name="valves"
-                    value={formData.valves}
+                    value={values.valves}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="valves"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -205,6 +304,9 @@ const Engine = () => {
         <div className="flex justify-end mt-6">
             <Button type="submit">Submit</Button>
         </div>
+        </Form>
+        )}
+        </Formik>
         </>
     )
 } 

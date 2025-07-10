@@ -4,9 +4,26 @@ import { Input } from '../../../../components/input'
 import { Button } from '../../../../components/button'
 import { Select } from "../../../../components/select";
 import MultiSelect from "../../../../components/multi-select";
+import { Formik, Form, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
+
+const validationSchema = Yup.object({
+  driveType: Yup.string().required('Drive Type is required'),
+  brakeSystem: Yup.string().required('Brake System is required'),
+  frontTrackWidth: Yup.string().required('Front Track Width is required'),
+  rearTrackWidth: Yup.string().required('Rear Track Width is required'),
+  wheelbase: Yup.string().required('Wheel Base is required'),
+  frontWheelDiameter: Yup.string().required('Front Wheel Diameter is required'),
+  rearWheelDiameter: Yup.string().required('Rear Wheel Diameter is required'),
+  rearAxle: Yup.string().required('Rear Axle is required'),
+  frontTireType: Yup.string().required('Front Tire Type is required'),
+  frontTirePSI: Yup.string().required('Front Tire PSI is required'),
+  rearTireType: Yup.string().required('Rear Tire Type is required'),
+  rearTirePSI: Yup.string().required('Rear Tire PSI is required'),
+});
 
 const WheelAndTires = () => {
-    const [formData, setFormData] = useState({
+    const initialValues = {
         driveType: "",
         brakeSystem: "",
         frontTrackWidth: "",
@@ -19,28 +36,38 @@ const WheelAndTires = () => {
         frontTirePSI: "",
         rearTireType: "",
         rearTirePSI: ""
-    });
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({
-        ...prev,
-        [name]: value
-        }));
     };
+    
+    const handleSubmit = (values) => {
+        console.log("Form Submitted:", values);
+    };
+
     return (
         <>
             <div>
             <h2 className="text-2xl font-semibold pb-6 pt-6">Wheels And Tires</h2>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <Formik
+                    initialValues={initialValues}
+                    validationSchema={validationSchema}
+                    onSubmit={handleSubmit}
+            >
+            {({ values, handleChange }) => (
+            <Form>
+                <div className="grid grid-cols-2 gap-4">
                 <div>
                     <Field>
                         <Label>Drive Type</Label>
                         <Input
                         type="text"
-                        name=""
-                        value={formData.driveType}
+                        name="driveType"
+                        value={values.driveType}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="driveType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -49,9 +76,14 @@ const WheelAndTires = () => {
                         <Label>Break System</Label>
                         <Input
                         type="text"
-                        name=""
-                        value={formData.brakeSystem}
+                        name="brakeSystem"
+                        value={values.brakeSystem}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="brakeSystem"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -60,9 +92,14 @@ const WheelAndTires = () => {
                         <Label>Front Track Width</Label>
                         <Select
                         type="text"
-                        name=""
-                        value={formData.frontTrackWidth}
+                        name="frontTrackWidth"
+                        value={values.frontTrackWidth}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="frontTrackWidth"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -71,9 +108,14 @@ const WheelAndTires = () => {
                         <Label>Rear Track Width</Label>
                         <Select
                         type="text"
-                        name=""
-                        value={formData.rearTrackWidth}
+                        name="rearTrackWidth"
+                        value={values.rearTrackWidth}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="rearTrackWidth"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -82,9 +124,14 @@ const WheelAndTires = () => {
                         <Label>Wheel Base</Label>
                         <Select
                         type="text"
-                        name=""
-                        value={formData.wheelbase}
+                        name="wheelbase"
+                        value={values.wheelbase}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="wheelbase"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -93,9 +140,14 @@ const WheelAndTires = () => {
                         <Label>Front Wheel Diameter</Label>
                         <Input
                         type="text"
-                        name=""
-                        value={formData.frontWheelDiameter}
+                        name="frontWheelDiameter"
+                        value={values.frontWheelDiameter}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="frontWheelDiameter"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -104,9 +156,14 @@ const WheelAndTires = () => {
                         <Label>Rear Wheel Diameter</Label>
                         <Input
                         type="text"
-                        name=""
-                        value={formData.rearWheelDiameter}
+                        name="rearWheelDiameter"
+                        value={values.rearWheelDiameter}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="rearWheelDiameter"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -115,9 +172,14 @@ const WheelAndTires = () => {
                         <Label>Rear Axle</Label>
                         <Input
                         type="text"
-                        name=""
-                        value={formData.rearAxle}
+                        name="rearAxle"
+                        value={values.rearAxle}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="rearAxle"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -126,9 +188,14 @@ const WheelAndTires = () => {
                         <Label>Front Tire Type</Label>
                         <Input
                         type="text"
-                        name=""
-                        value={formData.frontTireType}
+                        name="frontTireType"
+                        value={values.frontTireType}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="frontTireType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -137,9 +204,14 @@ const WheelAndTires = () => {
                         <Label>Front Tire PSI</Label>
                         <Input
                         type="text"
-                        name=""
-                        value={formData.frontTirePSI}
+                        name="frontTirePSI"
+                        value={values.frontTirePSI}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="frontTirePSI"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -148,9 +220,14 @@ const WheelAndTires = () => {
                         <Label>Rear Tire Type</Label>
                         <Select
                         type="text"
-                        name=""
-                        value={formData.rearTireType}
+                        name="rearTireType"
+                        value={values.rearTireType}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="rearTireType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -159,9 +236,14 @@ const WheelAndTires = () => {
                         <Label>Rear Tire PSI</Label>
                         <Select
                         type="text"
-                        name=""
-                        value={formData.rearTirePSI}
+                        name="rearTirePSI"
+                        value={values.rearTirePSI}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="rearTirePSI"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -169,6 +251,9 @@ const WheelAndTires = () => {
             <div className="flex justify-end mt-6">
                 <Button type="submit">Submit</Button>
             </div>
+            </Form>
+            )}
+            </Formik>
         </>
     )
 } 

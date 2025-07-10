@@ -4,11 +4,46 @@ import { Input } from '../../../../components/input'
 import { Button } from '../../../../components/button'
 import { Select } from "../../../../components/select";
 import MultiSelect from "../../../../components/multi-select";
+import { Formik, Form, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
 
 
+const validationSchema = Yup.object({
+  setiDecall: Yup.string().required('Reg No. is required'),
+  serviceAreas: Yup.string().required('Service Area(s) are required'),
+  los: Yup.string().required('Level Of Service is required'),
+  spaceType: Yup.string().required('Space Type is required'),
+  bodyType: Yup.string().required('Body Type is required'),
+  capacities: Yup.string().required('Capacities is required'),
+  equipments: Yup.string().required('Equipments is required'),
+  fundingSources: Yup.string().required('Funding Sources is required'),
+  vin: Yup.string().required('VIN is required'),
+  gasCardNumber: Yup.string().required('Gas Card Number is required'),
+  driverCarYear: Yup.string().required('Year is required'),
+  driverCarColor: Yup.string().required('Color is required'),
+  driverCarModel: Yup.string().required('Make & Model is required'),
+  fuelType: Yup.string().required('Fuel Type is required'),
+  owner: Yup.object({
+    name: Yup.string().notRequired(),
+    address: Yup.string().notRequired(),
+    phone: Yup.string().notRequired(),
+    business: Yup.string().notRequired(),
+    licenseNo: Yup.string().notRequired(),
+    latitude: Yup.string().notRequired(),
+    longitude: Yup.string().notRequired(),
+  }),
+  dimensions: Yup.object({
+    width: Yup.string().notRequired(),
+    height: Yup.string().notRequired(),
+    length: Yup.string().notRequired(),
+    groundClearance: Yup.string().notRequired(),
+    bedLength: Yup.string().notRequired(),
+    rampWidth: Yup.string().notRequired(),
+  })
+});
 
 const FleetInformation = () => {
-    const [formData, setFormData] = useState({
+    const initialValues = {
         setiDecall: "",
         serviceAreas: "",
         los: "",
@@ -43,17 +78,12 @@ const FleetInformation = () => {
             bedLength: "",
             rampWidth: ""
         }
-    });
+    }
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
-
-        // Clear error if user fixes input
-        if (value.trim() !== '') {
-            setErrors((prev) => ({ ...prev, [name]: '' }));
-        }
+    const handleSubmit = (values) => {
+        console.log("Form Submitted:", values);
     };
+
     const [selectedServiceAreas, setSelectedServiceAreas] = useState([]);
 
     const serviceAreaOptions = [
@@ -66,15 +96,27 @@ const FleetInformation = () => {
             <div>
                 <h2 className="text-2xl font-semibold pb-6 pt-6">Fleet Information</h2>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <Formik
+                    initialValues={initialValues}
+                    validationSchema={validationSchema}
+                    onSubmit={handleSubmit}
+                  >
+                    {({ values, handleChange }) => (
+            <Form>
+                <div className="grid grid-cols-2 gap-4">
                 <div>
                     <Field>
                         <Label>Rig No.</Label>
                         <Input
                         type="text"
-                        name="name"
-                        value={formData.setiDecall}
+                        name="setiDecall"
+                        value={values.setiDecall}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="setiDecall"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -87,6 +129,11 @@ const FleetInformation = () => {
                             onChange={setSelectedServiceAreas}
                             placeholder="--Select Service Area(s)--"
                         />
+                        <ErrorMessage
+                        name="serviceAreas"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
+                        />
                     </Field>
                 </div>
                 <div>
@@ -95,8 +142,13 @@ const FleetInformation = () => {
                         <Select
                             type="text"
                             name="los"
-                            value={formData.los}
+                            value={values.los}
                             onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="los"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -105,8 +157,14 @@ const FleetInformation = () => {
                         <Label>Space Type</Label>
                         <Select
                         type="text"
-                        name="name"
+                        name="spaceType"
+                        value={values.spaceType}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="spaceType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -115,8 +173,14 @@ const FleetInformation = () => {
                         <Label>Body Type</Label>
                         <Select
                         type="text"
-                        name="name"
+                        name="bodyType"
+                        value={values.bodyType}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="bodyType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -125,8 +189,14 @@ const FleetInformation = () => {
                         <Label>Equipments</Label>
                         <Select
                         type="text"
-                        name="name"
+                        name="equipments"
+                        value={values.equipments}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="equipments"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -135,8 +205,14 @@ const FleetInformation = () => {
                         <Label>Capacity</Label>
                         <Select
                         type="text"
-                        name="name"
+                        name="capacities"
+                        value={values.capacities}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="capacities"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -145,8 +221,14 @@ const FleetInformation = () => {
                         <Label>Funding Sources</Label>
                         <Select
                         type="text"
-                        name="name"
+                        name="fundingSources"
+                        value={values.fundingSources}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="fundingSources"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -155,8 +237,14 @@ const FleetInformation = () => {
                         <Label>VIN</Label>
                         <Input
                         type="text"
-                        name="name"
+                        name="vin"
+                        value={values.vin}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="vin"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -185,8 +273,14 @@ const FleetInformation = () => {
                         <Label>Year</Label>
                         <Input
                         type="text"
-                        name="name"
+                        name="driverCarYear"
+                        value={values.driverCarYear}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="driverCarYear"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -195,8 +289,14 @@ const FleetInformation = () => {
                         <Label>Make & Model</Label>
                         <Input
                         type="text"
-                        name="name"
+                        name="driverCarModel"
+                        value={values.driverCarModel}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="driverCarModel"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -205,8 +305,14 @@ const FleetInformation = () => {
                         <Label>Color</Label>
                         <Input
                         type="text"
-                        name="name"
+                        name="driverCarColor"
+                        value={values.driverCarColor}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="driverCarColor"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -215,8 +321,14 @@ const FleetInformation = () => {
                         <Label>Fuel Type</Label>
                         <Input
                         type="text"
-                        name="name"
+                        name="fuelType"
+                        value={values.fuelType}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="fuelType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -225,8 +337,14 @@ const FleetInformation = () => {
                         <Label>Gas Card Number</Label>
                         <Input
                         type="text"
-                        name="name"
+                        name="gasCardNumber"
+                        value={values.gasCardNumber}
                         onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="gasCardNumber"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                 </div>
@@ -252,9 +370,14 @@ const FleetInformation = () => {
                     <Label>Name</Label>
                     <Input
                     type="text"
-                    name="name"
-                    value={formData.name}
+                    name="owner.name"
+                    value={values.owner.name}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="owner.name"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -263,9 +386,14 @@ const FleetInformation = () => {
                     <Label>Address</Label>
                     <Input
                     type="text"
-                    name="address"
-                    value={formData.address}
+                    name="owner.address"
+                    value={values.owner.address}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="owner.address"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -274,9 +402,14 @@ const FleetInformation = () => {
                     <Label>Phone Number</Label>
                     <Input
                     type="text"
-                    name="phone"
-                    value={formData.phone}
+                    name="owner.phone"
+                    value={values.owner.phone}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="owner.phone"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -285,9 +418,14 @@ const FleetInformation = () => {
                     <Label>Business Number</Label>
                     <Input
                     type="text"
-                    name="business"
-                    value={formData.business}
+                    name="owner.business"
+                    value={values.owner.business}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="owner.business"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -296,9 +434,14 @@ const FleetInformation = () => {
                     <Label>License Number</Label>
                     <Input
                     type="text"
-                    name="licenseNo"
-                    value={formData.licenseNo}
+                    name="owner.licenseNo"
+                    value={values.owner.licenseNo}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="owner.licenseNo"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -312,9 +455,14 @@ const FleetInformation = () => {
                     <Label>Width <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
                     <Input
                     type="text"
-                    name="width"
-                    value={formData.width}
+                    name="dimensions.width"
+                    value={values.dimensions.width}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="dimensions.width"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -323,9 +471,14 @@ const FleetInformation = () => {
                     <Label>Height <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
                     <Input
                     type="text"
-                    name="height"
-                    value={formData.height}
+                    name="dimensions.height"
+                    value={values.dimensions.height}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="dimensions.height"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -334,9 +487,14 @@ const FleetInformation = () => {
                     <Label>Length <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
                     <Input
                     type="text"
-                    name="length"
-                    value={formData.length}
+                    name="dimensions.length"
+                    value={values.dimensions.length}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="dimensions.length"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -345,9 +503,14 @@ const FleetInformation = () => {
                     <Label>Ground Clearance <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
                     <Input
                     type="text"
-                    name="business"
-                    value={formData.groundClearance}
+                    name="dimensions.groundClearance"
+                    value={values.dimensions.groundClearance}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="dimensions.groundClearance"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -356,9 +519,14 @@ const FleetInformation = () => {
                     <Label>Bed Length <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
                     <Input
                     type="text"
-                    name="bedLength"
-                    value={formData.bedLength}
+                    name="dimensions.bedLength"
+                    value={values.dimensions.bedLength}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="dimensions.bedLength"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -367,9 +535,14 @@ const FleetInformation = () => {
                     <Label>Ramp Width <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
                     <Input
                     type="text"
-                    name="rampWidth"
-                    value={formData.rampWidth}
+                    name="dimensions.rampWidth"
+                    value={values.dimensions.rampWidth}
                     onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="dimensions.rampWidth"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
                     />
                 </Field>
                 </div>
@@ -377,6 +550,9 @@ const FleetInformation = () => {
             <div className="flex justify-end mt-6">
                 <Button type="submit">Submit</Button>
             </div>
+            </Form>
+            )}
+            </Formik>
         </>
     )
 } 
