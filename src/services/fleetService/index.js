@@ -15,5 +15,53 @@ const FleetService = {
     }
   },
 
+async getFleetsOverview(fleetId) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const resp = await api.post("fleet/get-specific", {
+      token,
+      id:fleetId
+    });
+    return resp.data;
+  } catch (error) {
+    console.error("Fleet Fetch Failed", error);
+    throw error;
+  }
+},
+
+async getFleetsSpecifications(fleetId) {
+  try {
+    const resp = await api.get(`specification/${fleetId}`, {
+    });
+    return resp.data;
+  } catch (error) {
+    console.error("Fleet Fetch Failed", error);
+    throw error;
+  }
+},
+
+async getAllInspections() {
+  try {
+    const resp = await api.get("inspection", {
+    });
+    return resp.data;
+  } catch (error) {
+    console.error("Fleet Fetch Failed", error);
+    throw error;
+  }
+},
+
+async getAllServiceHistory(fleetId) {
+  console.log("fleetId",fleetId)
+  try {
+    const resp = await api.get(`service/fleet/${fleetId}`, {
+    });
+    return resp.data;
+  } catch (error) {
+    console.error("Fleet Fetch Failed", error);
+    throw error;
+  }
+}
 };
 export default FleetService;

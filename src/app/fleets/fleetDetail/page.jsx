@@ -1,253 +1,138 @@
-import { Tab ,TabGroup,TabList,TabPanels,TabPanel} from "@headlessui/react";
+import { Tab, TabGroup, TabList, TabPanels, TabPanel } from "@headlessui/react";
 import Overview from "./overview";
 import Specifications from "./specifications";
 import Inspection from "./inspections";
 import ServiceHistory from "./serviceHistory";
 import { StatusBadge } from "../../common/extras";
+import AddServiceForm from "./addServiceForm";
+import { Link } from "react-router-dom";
+import { ChevronLeftIcon, HashtagIcon } from "@heroicons/react/16/solid";
+import { Heading } from "../../../components/heading";
+import { Badge } from "../../../components/badge";
+import { Button } from "../../../components/button";
+import { AnimatePresence, motion } from "framer-motion";
+import { useRef, useState, Fragment } from "react";
 
+function classNames(...classes) {
+  return classes.filter(Boolean).join(" ");
+}
 
 export default function FleetDetails() {
-  const allDetails = {
-    fleetId: "66ba2c3f34ec68dde0c50805",
-    basicDetails: {
-      _id: "66ba2c3f34ec68dde0c50805",
-      capacity: 2,
-      realOdometer: 222222,
-      lastOdometer: 222222,
-      projectedOdometer: 0,
-      vin: "4HGBH41JXMN40914",
-      driverCarColor: "White",
-      driverCarModel: "Toyota Highlander",
-      driverCarYear: "2020",
-      driverCarNumber: "6ZDCW324",
-      qrImageURL:
-        "https://awmtdev.s3.us-west-1.amazonaws.com/fleets/66ba2c3f34ec68dde0c50805.png",
-      vehicleTrackingNumber: "FQYKBF",
-      status: "active",
-      owner: {
-        name: "",
-        address: "",
-        phone: "",
-        business: "",
-        licenseNo: "",
-        latitude: null,
-        longitude: null,
-      },
-      source: "panel",
-      losDetails: {
-        title: "Ambulatory",
-        profileImageURL:
-          "https://awmtdev.s3.us-west-1.amazonaws.com/proTips-users/1723473985034-3774270.png",
-      },
-      spaceTypeDetails: {
-        title: "Ambulatory",
-      },
-      bodyType: "fullcut",
-      fuelType: "petrol",
-      gasCardNumber: "",
-      limitation: "",
-      notes: "",
-      dimensions: {
-        width: "10",
-        height: "20",
-        length: "30",
-        groundClearance: "abc",
-        bedLength: "30",
-        rampWidth: "90",
-      },
-      equipments: ["66ba2b9334ec68dde0c504f4"],
-      fundingSources: [
-        "66ba1fbf0dbc459841acbe45",
-        "6729e9427781d405bf149e72",
-        "676d2ace85557213f25f31f3",
-        "67b738f2140023fef32178ad",
-        "67efc9daffed8a72a9deb8cd",
-        "68370a609dec398d11679ef5",
-      ],
-      capacities: [
-        {
-          capacity: 1,
-          spaceType: "66ba20730dbc459841acbfa1",
-          _id: "683da408335362928f5e3d4f",
-        },
-        {
-          capacity: 1,
-          spaceType: "66ba20910dbc459841acbfd7",
-          _id: "683da408335362928f5e3d50",
-        },
-        {
-          capacity: 1,
-          spaceType: "66ba20af0dbc459841acbff2",
-          _id: "683da408335362928f5e3d51",
-        },
-        {
-          isDefault: true,
-          capacity: 2,
-          spaceType: "66ba20910dbc459841acbfd7",
-          _id: "683da408335362928f5e3d52",
-        },
-      ],
-      company: "66ba1f020dbc459841acbd74",
-      createdAt: "2024-08-12T15:37:35.295Z",
-      updatedAt: "2025-06-02T13:15:52.627Z",
-      __v: 4,
-      driver: {
-        _id: "66c8aacd3ca9406b09a44982",
-        profileImageURL:
-          "https://awmtdev.s3.us-west-1.amazonaws.com/proTips-users/1731596294573-DESIGN~4.JPG",
-        displayName: "Celeste Areolla",
-      },
+  let [hoveredIndex, setHoveredIndex] = useState(null);
+  let timeoutRef = useRef(null);
+  const tabs = [
+    {
+      name: "Overview",
+      content: <Overview />,
     },
-    specification: {
-      _id: "684c1f1716b1e783e35989dd",
-      fleetId: "66ba2c3f34ec68dde0c50805",
-      engine: {
-        engineSummary: "V8 Diesel",
-        engineBrand: "Cummins",
-        aspiration: 1,
-        blockType: 0,
-        bore: 4.5,
-        camType: 1,
-        compression: 10.5,
-        cylinders: 8,
-        displacement: 6.7,
-        fuelInduction: 2,
-        maxHP: 400,
-        maxTorque: 950,
-        redlineRPM: 4000,
-        stroke: 4.2,
-        valves: 32,
-      },
-      wheel: {
-        driveType: 1,
-        brakeSystem: 0,
-        frontTrackWidth: 65,
-        rearTrackWidth: 66,
-        wheelbase: 120,
-        frontWheelDiameter: "18 in",
-        rearWheelDiameter: "18 in",
-        rearAxle: "Dana 60",
-        frontTireType: "All Terrain",
-        frontTirePSI: 35,
-        rearTireType: "All Terrain",
-        rearTirePSI: 35,
-      },
-      transmission: {
-        transmissionSummary: "6-speed automatic",
-        transmissionBrand: "Allison",
-        transmissionType: 0,
-        transmissionGears: 6,
-      },
-      weight: {
-        curbWeight: 7500,
-        grossRating: 9900,
-      },
+    {
+      name: "Specifications",
+      content: <Specifications />,
     },
-  };
-  const inspections = [
-  {
-    _id: "68527e219d1119fb0126f06a",
-    name: "Fleet Movement Form",
-    description: "",
-    fleetId: "66ba2c3f34ec68dde0c50805",
-    inspectedBy: {
-      userId: "685278ce8923ea4a1e90ccda",
-      name: "Inspector Name",
-      email: "inspector@example.com",
+
+    {
+      name: "Inspection",
+      content: <Inspection />,
     },
-    inspectionDate: "2025-06-18T10:00:00.000Z",
-  },
-  // add more objects if needed
-];
-const serviceHistory = [
-  {
-    _id: "68527e219d1119fb0126f06a",
-    odometer: "JHGF679696",
-    startDate: "2025-06-10T10:00:00.000Z",
-    completionDate: "2025-06-18T10:00:00.000Z",
-    vendor: "Hashim"
-  },
-  // add more objects if needed
-];
-
-    const tabs = [
-      {
-        name: "Overview",
-        content: (
-          <Overview
-            basicDetails={allDetails.basicDetails}
-            driver={allDetails.basicDetails.driver}
-            owner={allDetails.basicDetails.owner}
-          />
-        ),
-      },
-      {
-        name: "Specifications",
-        content: (
-          <Specifications
-            specification={allDetails.specification}
-            basicDetails={allDetails.basicDetails} // ✅ Pass this too
-          />
-        ),
-      },
-
-      {
-        name: "Inspection",
-        content: <Inspection inspections={inspections} />, // ✅ Pass as prop
-      },
-      {
-        name: "Service History",
-        content: <ServiceHistory serviceHistory={serviceHistory} />, // ✅ Pass as prop
-      },
-    ];
-  
-
+    {
+      name: "Service History",
+      content: <ServiceHistory />,
+    },
+  ];
 
   return (
     <div>
-   <div className="p-4 space-y-1">
-  <div className="flex items-center gap-1">
-      <span className="text-gray-600 font-medium">Fleet Id:</span>
-      <span className="text-black">
-        {allDetails?.id || "12345678987"}
-      </span>
-    </div>
+      <div className="max-lg:hidden">
+        <Link
+          to="/fleets"
+          className="inline-flex items-center gap-2 text-sm/6 text-zinc-500 dark:text-zinc-400"
+        >
+          <ChevronLeftIcon className="size-4 fill-zinc-400 dark:fill-zinc-500" />
+          Fleets
+        </Link>
+      </div>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-6">
+          <div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Heading>
+                {" "}
+                { "Honda"}
+              </Heading>
+              <Badge color="lime">
+                { "Active"}
+              </Badge>
+            </div>
+            <div className="mt-2 text-sm/6 text-zinc-500 flex items-center gap-px">
+              <HashtagIcon className="size-4" />
+              {"12345678987"}
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-4">
+          <Button> Edit</Button>
+        </div>
+      </div>
 
-  <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-    <div className="flex items-center gap-1">
-      <span className="text-gray-600 font-medium">Name:</span>
-      <span className="text-black">
-        {allDetails?.basicDetails?.driverCarModel || "Honda"}
-      </span>
-    </div>
-
-    <div className="flex items-center gap-1">
-      <span className="text-gray-600 font-medium">Status:</span>
-      <StatusBadge action={allDetails?.basicDetails?.status || "Active"} />
-    </div>
-  </div>
-</div>
-
-
-
-      <TabGroup>
-        <TabList className="flex space-x-4 border-b mb-4 px-4">
-          {tabs.map((tab, idx) => (
-            <Tab
-              key={idx}
-              className={({ selected }) =>
-                `px-4 py-2 bg-transparent border-b-2 outline-none cursor-pointer  ${
-                  selected
-                    ? "border-black text-black"
-                    : "border-transparent text-gray-500 hover:text-gray-700"
-                }`
-              }
-            >
-              {tab.name}
-            </Tab>
-          ))}
-        </TabList>
-
+      <TabGroup className="mt-8">
+        <div className="relative">
+          <div className="absolute inset-x-0 bottom-0 border-b-2 border-zinc-200">
+          </div>
+          <TabList
+            as="nav"
+            className="flex gap-2 overflow-x-auto"
+            aria-label="Tabs"
+          >
+            {tabs.map((tab, idx) => (
+              <Tab
+                key={idx}
+                as={Fragment}
+                className="outline-none focus:outline-none"
+              >
+                {({ selected }) => (
+                  <div
+                    key={tab.name}
+                    onMouseEnter={() => {
+                      if (timeoutRef.current) {
+                        window.clearTimeout(timeoutRef.current);
+                      }
+                      setHoveredIndex(idx);
+                    }}
+                    onMouseLeave={() => {
+                      timeoutRef.current = window.setTimeout(() => {
+                        setHoveredIndex(null);
+                      }, 200);
+                    }}
+                    className={classNames(
+                      selected ? "text-zinc-950 " : "text-zinc-500 hover:text-zinc-700",
+                      "min-w-[100px] cursor-pointer relative py-3 px-4 text-center text-sm font-medium transition-colors delay-150 hover:delay-0 outline-none focus:outline-none"
+                    )}
+                    aria-current={tab.current ? "page" : undefined}
+                  >
+                    <AnimatePresence>
+                      {selected && (
+                        <motion.span
+                          className="absolute inset-0 border-b-2 border-zinc-950"
+                          layoutId="hoverBackground"
+                          initial={{ opacity: 0 }}
+                          animate={{
+                            opacity: 1,
+                            transition: { duration: 0.15 },
+                          }}
+                          exit={{
+                            opacity: 0,
+                            transition: { duration: 0.15 },
+                          }}
+                        />
+                      )}
+                    </AnimatePresence>
+                    <span className="relative z-10"> {tab.name}</span>
+                  </div>
+                )}
+              </Tab>
+            ))}
+          </TabList>
+        </div>
         <TabPanels className="p-4">
           {tabs.map((tab, idx) => (
             <TabPanel key={idx}>{tab.content}</TabPanel>
