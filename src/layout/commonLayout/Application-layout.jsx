@@ -114,7 +114,7 @@ export function ApplicationLayout({ events = [], children }) {
                   href="/fleets"
                   current={pathname === "/fleets"}
                 >
-                  Vehicles
+                  Fleet List
                 </SidebarItem>
                 <SidebarItem
                   to="/fleets/drivers"

@@ -16,10 +16,10 @@ import Engine from "./basicDetails/engine";
 
 const FleetForm = () => {
     const tabs = [
-    { section: "Basic Details", tabs: [
+    { section: "", tabs: [
       { name: "Fleet Information", content: <FleetInformation /> },
     ]},
-    { section: "Specification", tabs: [
+    { section: "", tabs: [
       { name: "Wheels and Tires", content: <WheelsAndTires /> },
       { name: "Transmission", content: <Transmission /> },
       { name: "Engine", content: <Engine /> },
@@ -32,30 +32,24 @@ const FleetForm = () => {
     <div>
 
       <TabGroup as="div" className="flex gap-6">
-        {/* Left Side - Tab Panels */}
-        <TabPanels className="flex-1 bg-white border border-gray-200 rounded shadow p-6">
-          {allTabs.map((tab, idx) => (
-            <TabPanel key={idx}>{tab.content}</TabPanel>
-          ))}
-        </TabPanels>
 
         {/* Right Side - Sidebar Tab List */}
-        <div className="w-38 sticky top-6 h-fit bg-zinc-50 rounded-lg shadow p-2">
+        <div className="w-38 sticky top-6 h-fit rounded-lg p-2">
           <TabList className="flex flex-col gap-1">
             {tabs.map((section, sIdx) => (
-              <div key={sIdx} className="mb-3">
-                <h2 className="text-xs font-semibold text-gray-700 mb-1 tracking-wide uppercase">
+              <div key={sIdx}>
+                {/* <h2 className="text-xs font-semibold text-gray-700 mb-1 tracking-wide uppercase">
                   {section.section}
-                </h2>
+                </h2> */}
                 <div className="flex flex-col gap-1">
                   {section.tabs.map((tab, idx) => (
                     <Tab
                       key={`${section.section}-${tab.name}`}
                       className={({ selected }) =>
-                        `block w-full text-left text-[12px] px-3 py-1.5 font-medium transition-all duration-200 rounded-r-md border-l-4 focus:outline-none focus:ring-0 ${
+                        `block w-full text-left text- px-3 py-1.5 font-medium transition-all duration-200 rounded-r-md border-l-4 focus:outline-none focus:ring-0 ${
                           selected
                             ? "bg-white text-gray-600 border-gray-500"
-                            : "bg-zinc-50 text-gray-600 border-transparent hover:text-gray-500 hover:border-gray-300 hover:bg-white"
+                            : "text-gray-600 border-transparent hover:text-gray-500 hover:border-gray-300 hover:bg-white"
                         }`
                       }
                     >
@@ -67,6 +61,13 @@ const FleetForm = () => {
             ))}
           </TabList>
         </div>
+        
+        {/* Left Side - Tab Panels */}
+        <TabPanels className="flex-1 rounded p-6">
+          {allTabs.map((tab, idx) => (
+            <TabPanel key={idx}>{tab.content}</TabPanel>
+          ))}
+        </TabPanels>
       </TabGroup>
     </div>
   );
