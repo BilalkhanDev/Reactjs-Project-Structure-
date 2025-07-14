@@ -20,6 +20,7 @@ const ServiceListTable = ({ fleetId }) => {
     if (!fleetId) return;
 
     async function fetchServiceHistory() {
+      setLoading(true);
       try {
         const data = await FleetService.getAllServiceHistory(fleetId);
         console.log("Fetched service history:", data);
@@ -34,7 +35,7 @@ const ServiceListTable = ({ fleetId }) => {
     fetchServiceHistory();
   }, [fleetId]);
 
-  const header = ["Service Id", "Odometer", "Vendor", "Start Date", "Completion Date"];
+  const header = ["Service Id", "Odometer", "Repair Priority Class", "Start Date", "Completion Date", "Reference", "Comments"];
 
   return (
     <Table bleed className="[--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]">
@@ -59,13 +60,15 @@ const ServiceListTable = ({ fleetId }) => {
             <TableRow key={item._id}>
               <TableCell className="text-zinc-500">{item._id || "-"}</TableCell>
               <TableCell className="text-zinc-500">{item.odometer || "-"}</TableCell>
-              <TableCell className="text-zinc-500">{item.vendor || "-"}</TableCell>
+              <TableCell className="text-zinc-500">{item.repairPriorityClass || "-"}</TableCell>
               <TableCell className="text-zinc-500">
                 {item.startDate ? new Date(item.startDate).toLocaleDateString() : "-"}
               </TableCell>
               <TableCell className="text-zinc-500">
                 {item.completionDate ? new Date(item.completionDate).toLocaleDateString() : "-"}
               </TableCell>
+              <TableCell className="text-zinc-500">{item.reference || "-"}</TableCell>
+              <TableCell className="text-zinc-500">{item.comments || "-"}</TableCell>
             </TableRow>
           ))
         ) : (

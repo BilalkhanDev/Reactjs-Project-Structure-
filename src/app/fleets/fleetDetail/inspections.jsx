@@ -18,9 +18,10 @@ const Inspection = () => {
 
   useEffect(() => {
     async function fetchInspections() {
+      setLoading(true);
       try {
         const data = await FleetService.getAllInspections();
-  console.log("data",data)
+        console.log("data", data);
 
         setInspections(data || []);
       } catch (error) {
@@ -35,9 +36,9 @@ const Inspection = () => {
 
   const header = [
     "Inspection ID",
-    "Inspector",
+    "Inspector Name",
+    "Inspector Email",
     "Inspection Date",
-    "Name",
     "Description",
   ];
 
@@ -63,9 +64,12 @@ const Inspection = () => {
             {inspections && inspections.length > 0 ? (
               inspections.map((item) => (
                 <TableRow key={item._id}>
-                  <TableCell className="text-zinc-500">{item._id}</TableCell>
+                  <TableCell className="text-zinc-500">{item?.inspectedBy?.userId}</TableCell>
                   <TableCell className="text-zinc-500">
                     {item?.inspectedBy?.name || "-"}
+                  </TableCell>
+                  <TableCell className="text-zinc-500">
+                    {item?.inspectedBy?.email || "-"}
                   </TableCell>
                   <TableCell className="text-zinc-500">
                     {item.inspectionDate
