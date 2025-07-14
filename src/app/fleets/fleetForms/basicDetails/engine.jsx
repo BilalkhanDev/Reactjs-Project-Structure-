@@ -141,19 +141,29 @@ const Engine = () => {
                 </Field>
             </div>
             <div>
-                <Field>
-                    <Label>Bore</Label>
-                    <Select
-                    type="text"
-                    name="bore"
-                    value={values.bore}
-                    onChange={handleChange}
-                    />
-                    <ErrorMessage
-                    name="bore"
-                    component="div"
-                    className="text-red-500 text-xs mt-1"
-                    />
+                <Field name="bore">
+                    {({ field }) => (
+                    <div>
+                        <Label>Bore</Label>
+                        <div className="relative">
+                        <Input
+                            {...field}
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="pr-10"
+                        />
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
+                            in
+                        </span>
+                        </div>
+                        <ErrorMessage
+                        name="bore"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
+                        />
+                    </div>
+                    )}
                 </Field>
             </div>
             <div>
@@ -182,8 +192,8 @@ const Engine = () => {
             <div>
                 <Field>
                     <Label>Compression</Label>
-                    <Select
-                    type="text"
+                    <Input
+                    type="number"
                     name="compression"
                     value={values.compression}
                     onChange={handleChange}
@@ -198,8 +208,8 @@ const Engine = () => {
             <div>
                 <Field>
                     <Label>Cylinders</Label>
-                    <Select
-                    type="text"
+                    <Input
+                    type="number"
                     name="cylinders"
                     value={values.cylinders}
                     onChange={handleChange}
@@ -214,8 +224,8 @@ const Engine = () => {
             <div>
                 <Field>
                     <Label>Displacment</Label>
-                    <Select
-                    type="text"
+                    <Input
+                    type="number"
                     name="displacement"
                     value={values.displacement}
                     onChange={handleChange}
@@ -253,8 +263,8 @@ const Engine = () => {
             <div>
                 <Field>
                     <Label>Max HP</Label>
-                    <Select
-                    type="text"
+                    <Input
+                    type="number"
                     name="maxHP"
                     value={values.maxHP}
                     onChange={handleChange}
@@ -269,8 +279,8 @@ const Engine = () => {
             <div>
                 <Field>
                     <Label>Max Torque</Label>
-                    <Select
-                    type="text"
+                    <Input
+                    type="number"
                     name="maxTorque"
                     value={values.maxTorque}
                     onChange={handleChange}
@@ -285,8 +295,8 @@ const Engine = () => {
             <div>
                 <Field>
                     <Label>Redline RPM</Label>
-                    <Select
-                    type="text"
+                    <Input
+                    type="number"
                     name="redlineRPM"
                     value={values.redlineRPM}
                     onChange={handleChange}
@@ -301,8 +311,8 @@ const Engine = () => {
             <div>
                 <Field>
                     <Label>Storke</Label>
-                    <Select
-                    type="text"
+                    <Input
+                    type="number"
                     name="stroke"
                     value={values.stroke}
                     onChange={handleChange}
@@ -317,8 +327,8 @@ const Engine = () => {
             <div>
                 <Field>
                     <Label>Valves</Label>
-                    <Select
-                    type="text"
+                    <Input
+                    type="number"
                     name="valves"
                     value={values.valves}
                     onChange={handleChange}

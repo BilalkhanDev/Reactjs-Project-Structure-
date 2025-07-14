@@ -106,8 +106,8 @@ const WheelAndTires = () => {
                 <div>
                     <Field>
                         <Label>Front Track Width</Label>
-                        <Select
-                        type="text"
+                        <Input
+                        type="number"
                         name="frontTrackWidth"
                         value={values.frontTrackWidth}
                         onChange={handleChange}
@@ -122,8 +122,8 @@ const WheelAndTires = () => {
                 <div>
                     <Field>
                         <Label>Rear Track Width</Label>
-                        <Select
-                        type="text"
+                        <Input
+                        type="number"
                         name="rearTrackWidth"
                         value={values.rearTrackWidth}
                         onChange={handleChange}
@@ -219,7 +219,7 @@ const WheelAndTires = () => {
                     <Field>
                         <Label>Front Tire PSI</Label>
                         <Input
-                        type="text"
+                        type="number"
                         name="frontTirePSI"
                         value={values.frontTirePSI}
                         onChange={handleChange}
@@ -251,7 +251,7 @@ const WheelAndTires = () => {
                     <Field>
                         <Label>Rear Tire PSI</Label>
                         <Select
-                        type="text"
+                        type="number"
                         name="rearTirePSI"
                         value={values.rearTirePSI}
                         onChange={handleChange}

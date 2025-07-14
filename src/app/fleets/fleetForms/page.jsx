@@ -35,10 +35,7 @@ const FleetForm = () => {
   const allTabs = [...tabs[0].tabs, ...tabs[1].tabs]; 
   return (
     <div>
-    {/* Top Close Icon */}
-      <div className="flex justify-start p-2">
-      </div>
-      <TabGroup as="div" className="grid grid-cols-[210px_1fr] border-t border-gray-200">
+      <TabGroup as="div" className="grid grid-cols-[210px_1fr]">
 
         {/* Right Side - Sidebar Tab List */}
         <div className="sticky top-6 h-fit rounded-lg p-6">
