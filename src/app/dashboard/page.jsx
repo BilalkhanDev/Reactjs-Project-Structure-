@@ -14,14 +14,14 @@ const Dashboard = () => {
   return (
     <div className="px-6 py-10 space-y-10 bg-white">
       {/* ───────────── Welcome Banner ───────────── */}
-      <div className="bg-gradient-to-br from-zinc-100 to-zinc-200 text-zinc-800 p-6 rounded-2xl shadow-md flex flex-col md:flex-row justify-between items-center">
+      <div className="text-zinc-800 p-6 flex flex-col md:flex-row justify-between items-center">
         <div>
-          <h2 className="text-2xl font-semibold">
+          {/* <h2 className="text-2xl font-semibold">
             Welcome back 👋
           </h2>
           <p className="mt-1 text-zinc-600">
             Here’s a quick snapshot of your NEMT Fleets Mangement.
-          </p>
+          </p> */}
         </div>
         <Button>
          <NavLink to={"/fleets"} >
