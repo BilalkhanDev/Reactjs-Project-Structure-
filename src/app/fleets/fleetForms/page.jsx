@@ -12,6 +12,9 @@ import FleetInformation from "./basicDetails/fleetInfo";
 import WheelsAndTires from "./basicDetails/wheelsandtires";
 import Transmission from "./basicDetails/transmission";
 import Engine from "./basicDetails/engine";
+import Fuel from "./basicDetails/fuel";
+import Weight from "./basicDetails/weight";
+import Performance from "./basicDetails/performance";
 
 
 const FleetForm = () => {
@@ -23,18 +26,22 @@ const FleetForm = () => {
       { name: "Wheels and Tires", content: <WheelsAndTires /> },
       { name: "Transmission", content: <Transmission /> },
       { name: "Engine", content: <Engine /> },
+      { name: "Fuel / Oil", content: <Fuel /> },
+      { name: "Weight", content: <Weight /> },
+      { name: "Performance", content: <Performance /> },
     ]}
   ];
 
   const allTabs = [...tabs[0].tabs, ...tabs[1].tabs]; 
-
   return (
     <div>
-
-      <TabGroup as="div" className="flex gap-6">
+    {/* Top Close Icon */}
+      <div className="flex justify-start p-2">
+      </div>
+      <TabGroup as="div" className="grid grid-cols-[210px_1fr] border-t border-gray-200">
 
         {/* Right Side - Sidebar Tab List */}
-        <div className="w-38 sticky top-6 h-fit rounded-lg p-2">
+        <div className="sticky top-6 h-fit rounded-lg p-6">
           <TabList className="flex flex-col gap-1">
             {tabs.map((section, sIdx) => (
               <div key={sIdx}>
@@ -46,12 +53,13 @@ const FleetForm = () => {
                     <Tab
                       key={`${section.section}-${tab.name}`}
                       className={({ selected }) =>
-                        `block w-full text-left text- px-3 py-1.5 font-medium transition-all duration-200 rounded-r-md border-l-4 focus:outline-none focus:ring-0 ${
+                        `block text-left px-3 py-1.5 font-medium transition-all duration-200 rounded-r-md border-l-4 focus:outline-none focus:ring-0 ${
                           selected
-                            ? "bg-white text-gray-600 border-gray-500"
-                            : "text-gray-600 border-transparent hover:text-gray-500 hover:border-gray-300 hover:bg-white"
+                            ? "text-gray-600 border-gray-500 bg-gray-100"
+                            : "text-gray-600 border-transparent hover:text-gray-500 hover:border-gray-300 hover:bg-white/60"
                         }`
                       }
+                      title={tab.name}
                     >
                       {tab.name}
                     </Tab>
@@ -63,11 +71,11 @@ const FleetForm = () => {
         </div>
         
         {/* Left Side - Tab Panels */}
-        <TabPanels className="flex-1 rounded p-6">
-          {allTabs.map((tab, idx) => (
-            <TabPanel key={idx}>{tab.content}</TabPanel>
-          ))}
-        </TabPanels>
+        <TabPanels className="rounded px-6 bg-white">
+        {allTabs.map((tab, idx) => (
+          <TabPanel key={idx}>{tab.content}</TabPanel>
+        ))}
+      </TabPanels>
       </TabGroup>
     </div>
   );

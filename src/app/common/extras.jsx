@@ -30,3 +30,82 @@ export function StatusBadge({ action }) {
     </Badge>
   )
 }
+
+export const capitalize = (str) => {
+  return str
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
+
+// vehicleOptions.js
+export const capacityOptions = [
+  { label: "1", value: 0 },
+  { label: "2", value: 1 },
+  { label: "3", value: 2 },
+  { label: "4", value: 3 },
+  { label: "5", value: 4 },
+  { label: "6", value: 5 },
+  { label: "7", value: 6 },
+]
+
+// FuelType.js
+export const fuelTypes = [
+  { label: "petrol", value: 0 },
+  { label: "diesel", value: 1 },
+  { label: "highOctane", value: 2 },
+  { label: "hybrid", value: 3 },
+  { label: "ev", value: 4 },
+]
+
+// BodyType.js
+export const bodyTypes = [
+  { label: "mini cut", value: 0 },
+  { label: "full cut", value: 1 },
+]
+
+// TransmissionType.js
+export const transmissionTypes = [
+  { label: "automatic", value: 0 },
+  { label: "continuously variable", value: 1 },
+]
+
+// FuelInjuction.js
+export const fuelInductions = [
+  { label: "direct injection", value: 0 },
+  { label: "fuel injection", value: 1 },
+  { label: "sequential electronic fuel injection", value: 2 },
+  { label: "sequential multiport fuel injection", value: 3 },
+]
+
+// campTypes.js
+export const campTypes = [
+  { label: "DOHC", value: 0 },
+  { label: "OHV", value: 1 },
+]
+
+// blockTypes.js
+export const blockTypes = [
+  { label: "I", value: 0 },
+  { label: "V", value: 1 },
+]
+
+// Aspiration.js
+export const aspirations = [
+  { label: "naturally aspirated", value: 0 },
+  { label: "twin turbocharger", value: 1 },
+]
+
+// driverTypes.js
+export const driverTypes = [
+  { label: "AWD", value: 0 },
+  { label: "FWD", value: 1 },
+  { label: "RWD", value: 2 },
+]
+
+
+// brakeSystem.js
+export const brakeSystems = [
+  { label: "hydraulic", value: 0 },
+]
+

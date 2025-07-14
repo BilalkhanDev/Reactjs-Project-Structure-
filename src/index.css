@@ -1,6 +1,7 @@
-
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap");
 @import "tailwindcss";
+
 @theme {
-  --font-sans: Inter, sans-serif;
-  --font-sans--font-feature-settings: 'cv11';
+  --font-sans: "Quicksand", sans-serif;
+  --font-sans--font-feature-settings: "cv11";
 }

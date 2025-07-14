@@ -7,6 +7,7 @@ import MultiSelect from "../../../../components/multi-select";
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Textarea } from "../../../../components/textarea.jsx";
+import { capacityOptions, capitalize, fuelTypes, bodyTypes } from "../../../common/extras.jsx";
 
 
 const validationSchema = Yup.object({
@@ -81,8 +82,9 @@ const FleetInformation = () => {
         }
     }
 
-    const handleSubmit = (values) => {
+    const handleSubmit = (values, { resetForm }) => {
         console.log("Form Submitted:", values);
+        resetForm();
     };
 
     const [selectedServiceAreas, setSelectedServiceAreas] = useState([]);
@@ -171,29 +173,28 @@ const FleetInformation = () => {
                                 </Field>
                             </div>
                             <div>
-                                <Field name="bodyType">
-                                    {({ field }) => (
-                                        <>
-                                            <Label>Body Type</Label>
-                                            <Select
-                                                {...field}
-                                                placeholder="-- Select Body Type --"
-                                            >
-                                                <option value="">
-                                                    -- Select Body Type --
-                                                </option>
-                                                <option value="mini">Mini Cut</option>
-                                                <option value="full">Full Cut</option>
-                                            </Select>
-                                            <ErrorMessage
-                                                name="bodyType"
-                                                component="div"
-                                                className="text-red-500 text-xs mt-1"
-                                            />
-                                        </>
-                                    )}
+                                <Field>
+                                    <Label>Body Type</Label>
+                                    <Select
+                                    as="select" // important if using Formik Field or custom select
+                                    name="bodyType"
+                                    value={values.bodyType}
+                                    onChange={handleChange}
+                                    >
+                                    <option value="">-- Select Body Type --</option>
+                                    {bodyTypes.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                        {capitalize(option.label)}
+                                        </option>
+                                    ))}
+                                    </Select>
+                                    <ErrorMessage
+                                    name="bodyType"
+                                    component="div"
+                                    className="text-red-500 text-xs mt-1"
+                                    />
                                 </Field>
-                            </div>
+                                </div>
                             <div>
                                 <Field>
                                     <Label>Equipments</Label>
@@ -214,18 +215,25 @@ const FleetInformation = () => {
                                 <Field>
                                     <Label>Capacity</Label>
                                     <Select
-                                        type="text"
-                                        name="capacities"
-                                        value={values.capacities}
-                                        onChange={handleChange}
-                                    />
+                                    as="select" // important if using Formik Field or custom select
+                                    name="capacities"
+                                    value={values.capacities}
+                                    onChange={handleChange}
+                                    >
+                                    <option value="">-- Select Capacity --</option>
+                                    {capacityOptions.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                        {option.label}
+                                        </option>
+                                    ))}
+                                    </Select>
                                     <ErrorMessage
-                                        name="capacities"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
+                                    name="capacities"
+                                    component="div"
+                                    className="text-red-500 text-xs mt-1"
                                     />
                                 </Field>
-                            </div>
+                                </div>
                             <div>
                                 <Field>
                                     <Label>Funding Sources</Label>
@@ -329,12 +337,19 @@ const FleetInformation = () => {
                             <div>
                                 <Field>
                                     <Label>Fuel Type</Label>
-                                    <Input
-                                        type="text"
-                                        name="fuelType"
-                                        value={values.fuelType}
-                                        onChange={handleChange}
-                                    />
+                                    <Select
+                                    as="select" // important if using Formik Field or custom select
+                                    name="fuelType"
+                                    value={values.fuelType}
+                                    onChange={handleChange}
+                                    >
+                                    <option value="">-- Select Fuel Type --</option>
+                                    {fuelTypes.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                        {capitalize(option.label)}
+                                        </option>
+                                    ))}
+                                    </Select>
                                     <ErrorMessage
                                         name="fuelType"
                                         component="div"

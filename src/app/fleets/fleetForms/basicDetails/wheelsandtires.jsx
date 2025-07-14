@@ -3,6 +3,7 @@ import { Field, Label } from '../../../../components/fieldset'
 import { Input } from '../../../../components/input'
 import { Button } from '../../../../components/button'
 import { Select } from "../../../../components/select";
+import { driverTypes, capitalize, brakeSystems } from "../../../common/extras";
 import MultiSelect from "../../../../components/multi-select";
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
@@ -38,8 +39,9 @@ const WheelAndTires = () => {
         rearTirePSI: ""
     };
     
-    const handleSubmit = (values) => {
+    const handleSubmit = (values, {resetForm}) => {
         console.log("Form Submitted:", values);
+        resetForm();
     };
 
     return (
@@ -56,30 +58,44 @@ const WheelAndTires = () => {
             <Form>
                 <div className="grid grid-cols-2 gap-4">
                 <div>
-                    <Field>
-                        <Label>Drive Type</Label>
-                        <Input
-                        type="text"
-                        name="driveType"
-                        value={values.driveType}
-                        onChange={handleChange}
-                        />
-                        <ErrorMessage
+                <Field>
+                    <Label>Drive Type</Label>
+                    <Select
+                    as="select" 
+                    name="driveType"
+                    value={values.driveType}
+                    onChange={handleChange}
+                    >
+                    <option value="">-- Select Driver Type --</option>
+                    {driverTypes.map((option) => (
+                        <option key={option.value} value={option.value}>
+                        {capitalize(option.label)}
+                        </option>
+                    ))}
+                    </Select>
+                    <ErrorMessage
                         name="driveType"
                         component="div"
                         className="text-red-500 text-xs mt-1"
-                        />
-                    </Field>
+                    />
+                </Field>
                 </div>
                 <div>
                     <Field>
                         <Label>Break System</Label>
-                        <Input
-                        type="text"
+                        <Select
+                        as="select" 
                         name="brakeSystem"
                         value={values.brakeSystem}
                         onChange={handleChange}
-                        />
+                        >
+                        <option value="">-- Select Brake System --</option>
+                        {brakeSystems.map((option) => (
+                            <option key={option.value} value={option.value}>
+                            {capitalize(option.label)}
+                            </option>
+                        ))}
+                        </Select>
                         <ErrorMessage
                         name="brakeSystem"
                         component="div"

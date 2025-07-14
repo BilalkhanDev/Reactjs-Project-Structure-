@@ -5,6 +5,7 @@ import { Button } from '../../../../components/button'
 import { Select } from "../../../../components/select";
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
+import { fuelInductions, capitalize, campTypes, blockTypes, aspirations } from "../../../common/extras";
 
 const validationSchema = Yup.object({
   engineSummary: Yup.string().required('Engine Summary is required'),
@@ -43,8 +44,9 @@ const Engine = () => {
     valves: ""
     };
 
-    const handleSubmit = (values) => {
+    const handleSubmit = (values, { resetForm }) => {
         console.log("Form Submitted:", values);
+        resetForm()
     };
 
     return (
@@ -96,15 +98,45 @@ const Engine = () => {
                 <Field>
                     <Label>Aspiration</Label>
                     <Select
-                    type="text"
+                    as="select" 
                     name="aspiration"
                     value={values.aspiration}
                     onChange={handleChange}
-                    />
+                    >
+                    <option value="">-- Select Camp Type --</option>
+                    {aspirations.map((option) => (
+                        <option key={option.value} value={option.value}>
+                        {capitalize(option.label)}
+                        </option>
+                    ))}
+                    </Select>
                     <ErrorMessage
-                    name="aspiration"
-                    component="div"
-                    className="text-red-500 text-xs mt-1"
+                        name="aspiration"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
+                    />
+                </Field>
+            </div>
+            <div>
+                <Field>
+                    <Label>Block Type</Label>
+                    <Select
+                    as="select" 
+                    name="blockType"
+                    value={values.blockType}
+                    onChange={handleChange}
+                    >
+                    <option value="">-- Select Block Type --</option>
+                    {blockTypes.map((option) => (
+                        <option key={option.value} value={option.value}>
+                        {capitalize(option.label)}
+                        </option>
+                    ))}
+                    </Select>
+                    <ErrorMessage
+                        name="blockType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -144,15 +176,22 @@ const Engine = () => {
                 <Field>
                     <Label>Cam Type</Label>
                     <Select
-                    type="text"
+                    as="select" 
                     name="camType"
                     value={values.camType}
                     onChange={handleChange}
-                    />
+                    >
+                    <option value="">-- Select Camp Type --</option>
+                    {campTypes.map((option) => (
+                        <option key={option.value} value={option.value}>
+                        {capitalize(option.label)}
+                        </option>
+                    ))}
+                    </Select>
                     <ErrorMessage
-                    name="camType"
-                    component="div"
-                    className="text-red-500 text-xs mt-1"
+                        name="camType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>
@@ -208,15 +247,22 @@ const Engine = () => {
                 <Field>
                     <Label>Fuel Induction</Label>
                     <Select
-                    type="text"
+                    as="select" 
                     name="fuelInduction"
                     value={values.fuelInduction}
                     onChange={handleChange}
-                    />
+                    >
+                    <option value="">-- Select Fuel Induction --</option>
+                    {fuelInductions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                        {capitalize(option.label)}
+                        </option>
+                    ))}
+                    </Select>
                     <ErrorMessage
-                    name="fuelInduction"
-                    component="div"
-                    className="text-red-500 text-xs mt-1"
+                        name="fuelInduction"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
                     />
                 </Field>
             </div>

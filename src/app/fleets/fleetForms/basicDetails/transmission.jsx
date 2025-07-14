@@ -4,6 +4,7 @@ import { Input } from '../../../../components/input';
 import { Button } from '../../../../components/button';
 import { Select } from "../../../../components/select";
 import { Formik, Form, ErrorMessage } from 'formik';
+import { transmissionTypes, capitalize } from "../../../common/extras";
 import * as Yup from 'yup';
 
 const validationSchema = Yup.object({
@@ -21,8 +22,9 @@ const Transmission = () => {
     transmissionGears: '',
   };
 
-  const handleSubmit = (values) => {
+  const handleSubmit = (values, { resetForm }) => {
     console.log("Form Submitted:", values);
+    resetForm();
   };
 
   return (
@@ -78,21 +80,25 @@ const Transmission = () => {
               {/* Transmission Type */}
               <div>
                 <Field>
-                  <Label>Transmission Type</Label>
-                  <Select
+                    <Label>Transmission Type</Label>
+                    <Select
+                    as="select" 
                     name="transmissionType"
                     value={values.transmissionType}
                     onChange={handleChange}
-                  >
-                    <option value="">-- Select Type --</option>
-                    <option value="manual">Manual</option>
-                    <option value="automatic">Automatic</option>
-                  </Select>
-                  <ErrorMessage
-                    name="transmissionType"
-                    component="div"
-                    className="text-red-500 text-xs mt-1"
-                  />
+                    >
+                    <option value="">-- Select Transmission Type --</option>
+                    {transmissionTypes.map((option) => (
+                        <option key={option.value} value={option.value}>
+                        {capitalize(option.label)}
+                        </option>
+                    ))}
+                    </Select>
+                    <ErrorMessage
+                        name="transmissionType"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
+                    />
                 </Field>
               </div>
 
@@ -100,16 +106,12 @@ const Transmission = () => {
               <div>
                 <Field>
                   <Label>Transmission Gears</Label>
-                  <Select
+                  <Input
+                    type="number"
                     name="transmissionGears"
                     value={values.transmissionGears}
                     onChange={handleChange}
-                  >
-                    <option value="">-- Select Gears --</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                  </Select>
+                  />
                   <ErrorMessage
                     name="transmissionGears"
                     component="div"
