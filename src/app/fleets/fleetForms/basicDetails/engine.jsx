@@ -142,22 +142,6 @@ const Engine = () => {
             </div>
             <div>
                 <Field>
-                    <Label>Block Type</Label>
-                    <Select
-                    type="text"
-                    name="blockType"
-                    value={values.blockType}
-                    onChange={handleChange}
-                    />
-                    <ErrorMessage
-                    name="blockType"
-                    component="div"
-                    className="text-red-500 text-xs mt-1"
-                    />
-                </Field>
-            </div>
-            <div>
-                <Field>
                     <Label>Bore</Label>
                     <Select
                     type="text"
