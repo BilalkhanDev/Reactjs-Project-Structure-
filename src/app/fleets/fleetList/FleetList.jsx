@@ -79,16 +79,15 @@ const FleetList = () => {
   return (
   <>
     {isCreating ? (
-      <div>
-        
-        <div className="mb-4">
-          <button onClick={() => setIsCreating(false)}>
-            ← 
-          </button>
+        <div>
+          <div className="mb-4">
+            <button className="text-[12px]" onClick={() => setIsCreating(false)}>
+              ← Back to Fleet List
+            </button>
+          </div>
+          <FleetInformation onSuccess={() => setIsCreating(false)} />
         </div>
-        <FleetInformation />
-      </div>
-    ) : (
+      ) : (
       <>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-sm:w-full sm:flex-1">
