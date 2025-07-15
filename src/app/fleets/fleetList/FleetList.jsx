@@ -8,10 +8,13 @@ import { useEffect, useState, useMemo } from "react";
 import FleetService from "../../../services/fleetService";
 import TableNoData from "../../common/noData";
 import TableSkeleton from "../../common/tableSkelton";
-import { useNavigate } from 'react-router-dom';
+import FleetInformation from "../fleetForms/basicDetails/fleetInfo"; 
+
 
 
 const FleetList = () => {
+  const [isCreating, setIsCreating] = useState(false);
+
   const [fleets, setFleets] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -70,58 +73,72 @@ const FleetList = () => {
     return filtered;
   }, [fleets, searchQuery, sortBy]);
 
-    const navigate = useNavigate();
-
     const handleCreateFleet = () => {
-      navigate('/fleet-form'); 
+      setIsCreating(true);
     };
   return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-sm:w-full sm:flex-1">
-          <Heading>Fleets</Heading>
-          <div className="mt-4 flex max-w-xl gap-4">
-            <div className="flex-1">
-              <InputGroup>
-                <MagnifyingGlassIcon />
-                <Input
-                  name="search"
-                  placeholder="Search Fleets…"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </InputGroup>
-            </div>
-            <div>
-              <Select
-                name="sort_by"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option value="name">Sort by name</option>
-                <option value="date">Sort by date</option>
-                <option value="status">Sort by status</option>
-              </Select>
+  <>
+    {isCreating ? (
+      <div>
+        
+        <div className="mb-4">
+          <button onClick={() => setIsCreating(false)}>
+            ← 
+          </button>
+        </div>
+        <FleetInformation />
+      </div>
+    ) : (
+      <>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-sm:w-full sm:flex-1">
+            <Heading>Fleets</Heading>
+            <div className="mt-4 flex max-w-xl gap-4">
+              <div className="flex-1">
+                <InputGroup>
+                  <MagnifyingGlassIcon />
+                  <Input
+                    name="search"
+                    placeholder="Search Fleets…"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </InputGroup>
+              </div>
+              <div>
+                <Select
+                  name="sort_by"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                >
+                  <option value="name">Sort by name</option>
+                  <option value="date">Sort by date</option>
+                  <option value="status">Sort by status</option>
+                </Select>
+              </div>
             </div>
           </div>
-        </div>
-        <Button onClick={handleCreateFleet}>
-          <PlusIcon className="size-5" />
-          Create 
-        </Button>
-      </div>
 
-      <div className="mt-10">
-        {loading ? (
-          <TableSkeleton columns={5} rows={6} />
-        ) : filteredAndSortedFleets?.length > 0 ? (
-          <FleetListTable fleets={filteredAndSortedFleets} />
-        ) : (
-          <TableNoData />
-        )}
-      </div>
-    </>
-  );
+          <Button onClick={handleCreateFleet}>
+            <PlusIcon className="size-5" />
+            Create
+          </Button>
+        </div>
+
+        <div className="mt-10">
+          {loading ? (
+            <TableSkeleton columns={5} rows={6} />
+          ) : filteredAndSortedFleets?.length > 0 ? (
+            <FleetListTable fleets={filteredAndSortedFleets} />
+          ) : (
+            <TableNoData />
+          )}
+        </div>
+      </>
+    )}
+  </>
+);
+
 };
 
 export default FleetList;

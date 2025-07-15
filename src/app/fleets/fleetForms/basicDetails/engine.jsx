@@ -149,11 +149,8 @@ const Engine = () => {
                         <Input
                             {...field}
                             type="number"
-                            step="0.01"
-                            min="0"
-                            className="pr-10"
                         />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
+                        <span className="absolute right-8 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
                             in
                         </span>
                         </div>

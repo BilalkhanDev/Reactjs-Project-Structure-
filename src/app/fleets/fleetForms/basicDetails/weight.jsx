@@ -8,7 +8,7 @@ import * as Yup from 'yup';
 export default function Weight() {
    const initialValues = {
           curbWeight: '',
-          grossVehicleWeightRating: '',
+          grossRating: '',
     };
     
     const handleSubmit = (values, { resetForm }) => {
@@ -18,7 +18,7 @@ export default function Weight() {
 
     const validationSchema = Yup.object({
     curbWeight: Yup.string().required('Curb Weight is required'),
-    grossVehicleWeightRating: Yup.string().required('Gross Vehicle Weight Rating is required'),
+    grossRating: Yup.string().required('Gross Vehicle Weight Rating is required'),
     });
     
     return (
@@ -59,12 +59,12 @@ export default function Weight() {
                     <Label>Gross Vehicle Weight Rating</Label>
                     <Input
                     type="text"
-                    name="grossVehicleWeightRating"
-                    value={values.grossVehicleWeightRating}
+                    name="grossRating"
+                    value={values.grossRating}
                     onChange={handleChange}
                     />
                     <ErrorMessage
-                    name="grossVehicleWeightRating"
+                    name="grossRating"
                     component="div"
                     className="text-red-500 text-xs mt-1"
                     />

@@ -8,12 +8,13 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Textarea } from "../../../../components/textarea.jsx";
 import { capacityOptions, capitalize, fuelTypes, bodyTypes } from "../../../common/extras.jsx";
+import FleetService from "../../../../services/fleetService/index.js";
 
 
 const validationSchema = Yup.object({
     setiDecall: Yup.string().required('Reg No. is required'),
     serviceAreas: Yup.string().required('Service Area(s) are required'),
-    los: Yup.string().required('Level Of Service is required'),
+    losDetails: Yup.string().required('Level Of Service is required'),
     spaceType: Yup.string().required('Space Type is required'),
     bodyType: Yup.string().required('Body Type is required'),
     capacities: Yup.string().required('Capacities is required'),
@@ -49,7 +50,9 @@ const FleetInformation = () => {
         setiDecall: "",
         serviceAreas: "",
         los: "",
+        losDetails: "",
         spaceType: "",
+        spaceTypeDetails: "",
         bodyType: "",
         capacities: "",
         equipments: "",
@@ -87,13 +90,110 @@ const FleetInformation = () => {
         resetForm();
     };
 
-    const [selectedServiceAreas, setSelectedServiceAreas] = useState([]);
+    // Service Area
 
-    const serviceAreaOptions = [
-        { label: 'New York', value: 'new-york', color: '#007bff' },
-        { label: 'California', value: 'california', color: '#28a745' },
-        { label: 'Texas', value: 'texas', color: '#ffc107' },
-    ];
+    const [selectedServiceAreas, setSelectedServiceAreas] = useState([]);
+    const [serviceAreaOptions, setServiceAreaOptions] = useState([]);
+
+    useEffect(() => {
+    async function fetchServiceAreas() {
+        try {
+        const response = await FleetService.getServiceAreas();
+        const formattedOptions = response.map(area => ({
+            label: area.name,
+            value: area.id,
+            color: '#007bff' // Optional: set color dynamically if needed
+        }));
+        setServiceAreaOptions(formattedOptions);
+        } catch (error) {
+        console.error("Service Area fetch failed:", error);
+        }
+    }
+
+    fetchServiceAreas();
+    }, []);
+
+    // Level OF Service
+
+    const [losOptions, setLosOptions] = useState([]);
+
+    useEffect(() => {
+        async function fetchLOSOptions() {
+        try {
+            const response = await FleetService.getLOSOptions();
+            setLosOptions(response || []);
+        } catch (error) {
+            console.error("LOS fetch failed:", error);
+        }
+        }
+
+        fetchLOSOptions();
+    }, []);
+
+    //Funding Sources
+
+    const [selectedFundingSources, setSelectedFundingSources] = useState([]);
+    const [fundingSourceOptions, setFundingSourceOptions] = useState([]);
+
+    useEffect(() => {
+    async function fetchFundingSources() {
+        try {
+        const response = await FleetService.getFundingSources();
+        const formatted = response.map(source => ({
+            label: source.name,
+            value: source.id,
+            color: '#6c5ce7' // Optional color
+        }));
+        setFundingSourceOptions(formatted);
+        } catch (error) {
+        console.error("Funding source fetch failed:", error);
+        }
+    }
+
+    fetchFundingSources();
+    }, []);
+
+    //Space types
+
+    const [spaceTypeOptions, setSpaceTypeOptions] = useState([]);
+
+    useEffect(() => {
+    async function fetchSpaceTypes() {
+        try {
+        const response = await FleetService.getSpaceTypes();
+        setSpaceTypeOptions(response || []);
+        } catch (error) {
+        console.error("Space Type fetch failed:", error);
+        }
+    }
+
+    fetchSpaceTypes();
+    }, []);
+
+    //Equipments
+
+    const [selectedEquipments, setSelectedEquipments] = useState([]);
+    const [equipmentOptions, setEquipmentOptions] = useState([]);
+
+    useEffect(() => {
+    async function fetchEquipments() {
+        try {
+        const response = await FleetService.getEquipments();
+        const formatted = response.map(e => ({
+            label: e.name,
+            value: e.id,
+            color: '#17a2b8' // optional color
+        }));
+        setEquipmentOptions(formatted);
+        } catch (error) {
+        console.error("Equipment fetch failed:", error);
+        }
+    }
+
+    fetchEquipments();
+    }, []);
+
+
     return (
         <>
             <div>
@@ -143,28 +243,43 @@ const FleetInformation = () => {
                                 <Field>
                                     <Label>Level Of Service</Label>
                                     <Select
-                                        type="text"
-                                        name="los"
-                                        value={values.los}
-                                        onChange={handleChange}
-                                    />
+                                        name="losDetails"
+                                        value={values.losDetails?.id || ''}
+                                        onChange={(e) => {
+                                        const selectedId = e.target.value;
+                                        const selectedLOS = losOptions.find(opt => opt.id === parseInt(selectedId));
+                                        setFieldValue("losDetails", selectedLOS);
+                                        }}
+                                    >
+                                        <option value="">Select Level Of Service</option>
+                                        {losOptions.map((option) => (
+                                        <option key={option.id} value={option.id}>
+                                            {option.title}
+                                        </option>
+                                        ))}
+                                    </Select>
                                     <ErrorMessage
-                                        name="los"
+                                        name="losDetails"
                                         component="div"
                                         className="text-red-500 text-xs mt-1"
                                     />
                                 </Field>
                             </div>
-
                             <div>
                                 <Field>
                                     <Label>Space Type</Label>
                                     <Select
-                                        type="text"
                                         name="spaceType"
                                         value={values.spaceType}
                                         onChange={handleChange}
-                                    />
+                                    >
+                                        <option value="">-- Select Space Type --</option>
+                                        {spaceTypeOptions.map((option) => (
+                                        <option key={option.id} value={option.id}>
+                                            {option.name}
+                                        </option>
+                                        ))}
+                                    </Select>
                                     <ErrorMessage
                                         name="spaceType"
                                         component="div"
@@ -198,11 +313,11 @@ const FleetInformation = () => {
                             <div>
                                 <Field>
                                     <Label>Equipments</Label>
-                                    <Select
-                                        type="text"
-                                        name="equipments"
-                                        value={values.equipments}
-                                        onChange={handleChange}
+                                    <MultiSelect
+                                        options={equipmentOptions}
+                                        value={selectedEquipments}
+                                        onChange={setSelectedEquipments}
+                                        placeholder="--Select Equipments--"
                                     />
                                     <ErrorMessage
                                         name="equipments"
@@ -237,11 +352,11 @@ const FleetInformation = () => {
                             <div>
                                 <Field>
                                     <Label>Funding Sources</Label>
-                                    <Select
-                                        type="text"
-                                        name="fundingSources"
-                                        value={values.fundingSources}
-                                        onChange={handleChange}
+                                    <MultiSelect
+                                        options={fundingSourceOptions}
+                                        value={selectedFundingSources}
+                                        onChange={setSelectedFundingSources}
+                                        placeholder="--Select Funding Sources--"
                                     />
                                     <ErrorMessage
                                         name="fundingSources"

@@ -62,6 +62,69 @@ async getAllServiceHistory(fleetId) {
     console.error("Fleet Fetch Failed", error);
     throw error;
   }
+},
+
+async getLOSOptions() {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const resp = await api.post("/common/los", { token });
+    return resp.data;
+  } catch (error) {
+    console.error("Failed to fetch Level of Service options", error);
+    throw error;
+  }
+},
+
+async getServiceAreas(){
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const resp = await api.post("/common/serviceArea", { token });
+    return resp.data;
+  }catch (error){
+    console.error("Failed to fetch Service Area", error);
+    throw error;
+  }
+},
+
+async getFundingSources() {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const resp = await api.post("/common/fs", { token });
+    return resp.data; 
+  } catch (error) {
+    console.error("Failed to fetch funding sources", error);
+    throw error;
+  }
+},
+
+async getSpaceTypes() {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const resp = await api.post("/common/spaceTypes", { token }); 
+    return resp.data; 
+  } catch (error) {
+    console.error("Failed to fetch space types", error);
+    throw error;
+  }
+},
+
+async getEquipments() {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const resp = await api.post("/common/equipment", { token }); 
+  } catch (error) {
+    console.error("Failed to fetch equipment options", error);
+    throw error;
+  }
 }
+
+
+
+
 };
 export default FleetService;
