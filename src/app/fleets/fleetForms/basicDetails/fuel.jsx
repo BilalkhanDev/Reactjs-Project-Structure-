@@ -5,22 +5,23 @@ import { Button } from '../../../../components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 
-export default function Fuel() {
+export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
 
     const initialValues = {
-        fuelQuality: '',
-        fuelTank1Capacity: '',
-        fuelTank2Capacity: '',
-        oilCapacity: '',
-        epaCity: '',
-        epaHighway: '',
-        epaCombined: '',
+        fuelQuality: initialData?.fuelQuality || '',
+        fuelTank1Capacity: initialData?.fuelTank1Capacity || '',
+        fuelTank2Capacity: initialData?.fuelTank2Capacity || '',
+        oilCapacity: initialData?.oilCapacity || '',
+        epaCity: initialData?.epaCity || '',
+        epaHighway: initialData?.epaHighway || '',
+        epaCombined: initialData?.epaCombined || '',
       };
     
       const handleSubmit = (values, { resetForm }) => {
-        console.log("Form Submitted:", values);
-        resetForm();
-     };
+      console.log("Submitted:", values);
+      resetForm();
+      onClose?.(); 
+    };
 
     const validationSchema = Yup.object({
       fuelQuality: Yup.string().required('Fuel Quality is required'),
@@ -42,6 +43,7 @@ export default function Fuel() {
           initialValues={initialValues}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
+          enableReinitialize={true}
         >
           {({ values, handleChange }) => (
             <Form>
@@ -177,9 +179,10 @@ export default function Fuel() {
                 </div>
 
                 </div>
-              <div className="flex justify-end mt-6">
-                <Button type="submit">Submit</Button>
-              </div>
+              {/* form fields as before */}
+            <div className="flex justify-end mt-6">
+              <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
+            </div>
             </Form>
           )}
         </Formik>

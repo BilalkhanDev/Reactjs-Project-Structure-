@@ -8,6 +8,7 @@ import {
   TabPanel,
 } from "@headlessui/react";
 
+import { useState } from "react";
 import FleetInformation from "./basicDetails/fleetInfo";
 import WheelsAndTires from "./basicDetails/wheelsandtires";
 import Transmission from "./basicDetails/transmission";
@@ -15,9 +16,17 @@ import Engine from "./basicDetails/engine";
 import Fuel from "./basicDetails/fuel";
 import Weight from "./basicDetails/weight";
 import Performance from "./basicDetails/performance";
+import { useLocation } from "react-router-dom";
 
 
 const FleetForm = () => {
+
+  const location = useLocation();
+  const tabIndexFromState = location.state?.tabIndex || 0;
+  const fuelDataFromState = location.state?.fuelData || null;
+
+  const [activeTabIndex, setActiveTabIndex] = useState(tabIndexFromState);
+
     const tabs = [
     { section: "", tabs: [
       { name: "Fleet Information", content: <FleetInformation /> },
@@ -26,7 +35,7 @@ const FleetForm = () => {
       { name: "Wheels and Tires", content: <WheelsAndTires /> },
       { name: "Transmission", content: <Transmission /> },
       { name: "Engine", content: <Engine /> },
-      { name: "Fuel / Oil", content: <Fuel /> },
+      { name: "Fuel / Oil", content: <Fuel isEdit={!!fuelDataFromState} initialData={fuelDataFromState} /> },
       { name: "Weight", content: <Weight /> },
       { name: "Performance", content: <Performance /> },
     ]}
@@ -35,7 +44,7 @@ const FleetForm = () => {
   const allTabs = [...tabs[0].tabs, ...tabs[1].tabs]; 
   return (
     <div>
-      <TabGroup as="div" className="grid grid-cols-[210px_1fr]">
+      <TabGroup selectedIndex={activeTabIndex} onChange={setActiveTabIndex} as="div" className="grid grid-cols-[210px_1fr]">
 
         {/* Right Side - Sidebar Tab List */}
         <div className="sticky top-6 h-fit rounded-lg p-6">

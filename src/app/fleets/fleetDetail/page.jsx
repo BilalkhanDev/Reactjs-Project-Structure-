@@ -13,7 +13,7 @@ import { Button } from "../../../components/button";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState, Fragment } from "react";
 import FleetForm from "../../fleets/fleetForms/page.jsx";
-
+import { useNavigate } from "react-router-dom";
 
 
 function classNames(...classes) {
@@ -21,7 +21,6 @@ function classNames(...classes) {
 }
 
 export default function FleetDetails() {
-  const [isEditing, setIsEditing] = useState(false);
 
   let [hoveredIndex, setHoveredIndex] = useState(null);
   let timeoutRef = useRef(null);
@@ -44,11 +43,15 @@ export default function FleetDetails() {
       content: <ServiceHistory />,
     },
   ];
+  const navigate = useNavigate();
+  const handleCreateFleet = () => {
+    navigate("/fleets/:id/edit"); 
+  };
 
   return (
   <div>
     <div className="max-lg:hidden">
-      {!isEditing && (
+      
       <Link
         to="/fleets"
         className="inline-flex items-center gap-2 text-sm/6 text-zinc-500 dark:text-zinc-400"
@@ -56,16 +59,7 @@ export default function FleetDetails() {
         <ChevronLeftIcon className="size-4 fill-zinc-400 dark:fill-zinc-500" />
         Fleets
       </Link>
-    )}
     </div>
-
-    {isEditing ? (
-      <>
-        <div className="mt-6">
-          <FleetForm />
-        </div>
-      </>
-    ) : (
       <>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap items-center gap-6">
@@ -81,7 +75,7 @@ export default function FleetDetails() {
             </div>
           </div>
           <div className="flex gap-4">
-            <Button onClick={() => setIsEditing(true)}>Edit</Button>
+            <Button onClick={handleCreateFleet}>Edit</Button>
           </div>
         </div>
 
@@ -152,7 +146,6 @@ export default function FleetDetails() {
           </TabPanels>
         </TabGroup>
       </>
-    )}
   </div>
 );
 

@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import FleetService from "../../../services/fleetService";
+import { PencilSquareIcon } from "@heroicons/react/24/outline";
+import { useNavigate } from "react-router-dom";
+
 
 const Specifications = () => {
   const { fleetId } = useParams();
-
+  const navigate = useNavigate();
   const [basicDetails, setBasicDetails] = useState({});
   const [specification, setSpecification] = useState(null);
 
@@ -26,8 +29,19 @@ const Specifications = () => {
     fetchData();
   }, [fleetId]);
 
-  const { engine = {}, transmission = {}, weight = {}, wheel = {} } = specification || {};
+  const { engine = {}, transmission = {}, weight = {}, wheel = {}, fuel = {} } = specification || {};
+
   const { dimensions = {} } = basicDetails || {};
+
+   const onEdit = (fuelData) => {
+    navigate(`/fleets/${fleetId}/edit`, {
+      state: {
+        tabIndex: 4,
+        fuelData,    
+      },
+    });
+  };
+
 
   return (
     <div className="space-y-6">
@@ -69,7 +83,11 @@ const Specifications = () => {
 
         {/* Fuel (Static for now) */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-md mb-4">Fuel</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-md">Fuel</h3>
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEdit(fuel)}
+          />
+          </div>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-zinc-500">Fuel Type</span><span>Petrol</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Fuel Tank</span><span>45 L</span></div>

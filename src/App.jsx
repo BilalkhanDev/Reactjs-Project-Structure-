@@ -26,6 +26,7 @@ function App() {
           <Route path="/" element={<Dashboard />} />
            <Route path="/fleets" element={<FleetList />} />
            <Route path="/fleets/:fleetId" element={<FleetDetails/>}/>
+           <Route path="/fleets/add" element={<FleetInfo />} />
            <Route path="/fleet-form" element={<FleetForm />} />
            <Route path="/fleets/:id/edit" element={<FleetForm />} />
         </Route>

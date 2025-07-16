@@ -9,6 +9,7 @@ import * as Yup from 'yup';
 import { Textarea } from "../../../../components/textarea.jsx";
 import { capacityOptions, capitalize, fuelTypes, bodyTypes } from "../../../common/extras.jsx";
 import FleetService from "../../../../services/fleetService/index.js";
+import { useLocation } from "react-router-dom";
 
 
 const validationSchema = Yup.object({
@@ -102,7 +103,7 @@ const FleetInformation = () => {
         const formattedOptions = response.map(area => ({
             label: area.name,
             value: area.id,
-            color: '#007bff' // Optional: set color dynamically if needed
+            color: '#007bff' 
         }));
         setServiceAreaOptions(formattedOptions);
         } catch (error) {
@@ -142,7 +143,7 @@ const FleetInformation = () => {
         const formatted = response.map(source => ({
             label: source.name,
             value: source.id,
-            color: '#6c5ce7' // Optional color
+            color: '#6c5ce7' 
         }));
         setFundingSourceOptions(formatted);
         } catch (error) {
@@ -192,12 +193,18 @@ const FleetInformation = () => {
 
     fetchEquipments();
     }, []);
+    
+    const location = useLocation();
+
+    const isEditMode = location.pathname.includes("edit");
 
 
     return (
         <>
             <div>
-                <h2 className="text-2xl font-semibold pb-6 pt-6">Fleet Information</h2>
+                <h2 className="text-2xl font-semibold pb-6 pt-6">
+                    {isEditMode ? "Edit" : "Add"}
+                </h2>
             </div>
             <Formik
                 initialValues={initialValues}
