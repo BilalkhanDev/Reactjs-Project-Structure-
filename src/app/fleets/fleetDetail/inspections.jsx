@@ -11,6 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/table";
+import TableSkeleton from "../../common/tableSkelton";
+import TableNoData from "../../common/noData";
 
 const Inspection = () => {
   const [inspections, setInspections] = useState([]);
@@ -45,9 +47,14 @@ const Inspection = () => {
   return (
     <div className="p-4 bg-white rounded-lg shadow">
       {loading ? (
-        <p className="text-center text-zinc-500">Loading...</p>
+        <TableCell colSpan={5} className="text-center text-zinc-400">
+              <TableSkeleton/>
+            </TableCell>
       ) : (
-        <Table bleed className="[--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]">
+        <Table
+          bleed
+          className="[--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]"
+        >
           <TableHead>
             <TableRow>
               {header.map((item, index) => (
@@ -64,7 +71,9 @@ const Inspection = () => {
             {inspections && inspections.length > 0 ? (
               inspections.map((item) => (
                 <TableRow key={item._id}>
-                  <TableCell className="text-zinc-500">{item?.inspectedBy?.userId}</TableCell>
+                  <TableCell className="text-zinc-500">
+                    {item?.inspectedBy?.userId}
+                  </TableCell>
                   <TableCell className="text-zinc-500">
                     {item?.inspectedBy?.name || "-"}
                   </TableCell>
@@ -85,11 +94,9 @@ const Inspection = () => {
                 </TableRow>
               ))
             ) : (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center text-zinc-400">
-                  No data found.
-                </TableCell>
-              </TableRow>
+              <TableCell colSpan={7} className="text-center text-zinc-400">
+                <TableNoData />
+              </TableCell>
             )}
           </TableBody>
         </Table>
