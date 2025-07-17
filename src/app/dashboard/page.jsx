@@ -14,12 +14,12 @@ const Dashboard = () => {
   return (
     <div className="px-6 py-10 space-y-10 bg-white">
       {/* ───────────── Welcome Banner ───────────── */}
-      <div className="text-zinc-800 p-6 flex flex-col md:flex-row justify-between items-center">
+      <div className="text-zinc-800 flex pb-6 flex-col md:flex-row justify-between items-center">
         <div>
-          {/* <h2 className="text-2xl font-semibold">
-            Welcome back 👋
+          <h2 className="text-4xl font-semibold">
+            Fleet Management Dashboard
           </h2>
-          <p className="mt-1 text-zinc-600">
+          {/* <p className="mt-1 text-zinc-600">
             Here’s a quick snapshot of your NEMT Fleets Mangement.
           </p> */}
         </div>
@@ -37,7 +37,7 @@ const Dashboard = () => {
         <StatCard
           title="Total Fleets"
           value="124"
-          icon={<TruckIcon className="h-8 w-8 text-indigo-600" />}
+          icon={<TruckIcon className="h-8 w-8 text-indigo-700" />}
         />
         <StatCard
           title="Active Fleets"
@@ -47,7 +47,7 @@ const Dashboard = () => {
         <StatCard
           title="Total Drivers"
           value="46"
-          icon={<UsersIcon className="h-8 w-8 text-blue-600" />}
+          icon={<UsersIcon className="h-8 w-8 text-blue-700" />}
         />
         <StatCard
           title="Inactive Drivers"
@@ -57,17 +57,17 @@ const Dashboard = () => {
       </div>
 
       {/* ───────────── Quick Actions ───────────── */}
-      <div className="bg-zinc-50 p-6 rounded-xl shadow-xl">
+      <div className="bg-zinc-50 p-6 rounded-xl shadow-sm">
         <h3 className="text-lg font-semibold text-zinc-800 mb-4">
           Quick Actions
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <ActionCard
-            icon={<PlusCircleIcon className="h-6 w-6 text-indigo-600" />}
+            icon={<PlusCircleIcon className="h-6 w-6 text-indigo-700" />}
             label="Add Fleet"
           />
           <ActionCard
-            icon={<UsersIcon className="h-6 w-6 text-indigo-600" />}
+            icon={<UsersIcon className="h-6 w-6 text-indigo-700" />}
             label="View Drivers"
           />
         
@@ -75,7 +75,7 @@ const Dashboard = () => {
       </div>
 
       {/* ───────────── Trends Section ───────────── */}
-      <div className="bg-zinc-50 p-6 rounded-xl shadow-xl">
+      <div className="bg-zinc-50 p-6 rounded-xl shadow-sm">
         <h3 className="text-lg font-semibold text-zinc-800 mb-4">
           This Week’s Performance
         </h3>
