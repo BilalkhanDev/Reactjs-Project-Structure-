@@ -5,15 +5,16 @@ import { Button } from '../../../../components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 
-export default function Weight() {
+export default function Weight({ isEdit = false, initialData = {}, onClose }) {
    const initialValues = {
-          curbWeight: '',
-          grossRating: '',
+          curbWeight: initialData?.curbWeight || '',
+          grossRating: initialData?.grossRating || '',
     };
     
     const handleSubmit = (values, { resetForm }) => {
-        console.log("Form Submitted:", values);
-        resetForm();
+      console.log("Submitted:", values);
+      resetForm();
+      onClose?.(); 
     };
 
     const validationSchema = Yup.object({
@@ -28,9 +29,10 @@ export default function Weight() {
         </div>
 
         <Formik
-        initialValues={initialValues}
-        validationSchema={validationSchema}
-        onSubmit={handleSubmit}
+            initialValues={initialValues}
+            validationSchema={validationSchema}
+            onSubmit={handleSubmit}
+            enableReinitialize={true}
         >
         {({ values, handleChange }) => (
             <Form>
@@ -72,7 +74,7 @@ export default function Weight() {
                 </div>
             </div>
             <div className="flex justify-end mt-6">
-                <Button type="submit">Submit</Button>
+                <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
             </div>
             </Form>
         )}

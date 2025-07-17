@@ -141,10 +141,10 @@ export function ApplicationLayout({ events = [], children }) {
               <DropdownButton as={SidebarItem}>
                 <span className="flex min-w-0 items-center gap-3">
                   <Avatar
-                    src="/users/erica.jpg"
+                    src="/user2.jpg"
                     className="size-10"
                     square
-                    alt=""
+                    alt="User Avatar"
                   />
                   <span className="min-w-0">
                     <span className="block truncate text-sm/5 font-medium text-zinc-950 dark:text-white">

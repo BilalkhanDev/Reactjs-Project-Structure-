@@ -24,6 +24,10 @@ const FleetForm = () => {
   const location = useLocation();
   const tabIndexFromState = location.state?.tabIndex || 0;
   const fuelDataFromState = location.state?.fuelData || null;
+  const weightDataFromState = location.state?.weightData || null;
+  const engineDataFromState = location.state?.engineData || null;
+  const transmissionDataFromState = location.state?.transmissionData || null;
+  const wheelAndTireDataFromState = location.state?.wheelAndTireData || null;
 
   const [activeTabIndex, setActiveTabIndex] = useState(tabIndexFromState);
 
@@ -32,11 +36,11 @@ const FleetForm = () => {
       { name: "Fleet Information", content: <FleetInformation /> },
     ]},
     { section: "", tabs: [
-      { name: "Wheels and Tires", content: <WheelsAndTires /> },
-      { name: "Transmission", content: <Transmission /> },
-      { name: "Engine", content: <Engine /> },
+      { name: "Wheels and Tires", content: <WheelsAndTires isEdit={!!wheelAndTireDataFromState} initialData={wheelAndTireDataFromState} /> },
+      { name: "Transmission", content: <Transmission isEdit={!!transmissionDataFromState} initialData={transmissionDataFromState} /> },
+      { name: "Engine", content: <Engine isEdit={!!engineDataFromState} initialData={engineDataFromState} /> },
       { name: "Fuel / Oil", content: <Fuel isEdit={!!fuelDataFromState} initialData={fuelDataFromState} /> },
-      { name: "Weight", content: <Weight /> },
+      { name: "Weight", content: <Weight isEdit={!!weightDataFromState} initialData={weightDataFromState} /> },
       { name: "Performance", content: <Performance /> },
     ]}
   ];

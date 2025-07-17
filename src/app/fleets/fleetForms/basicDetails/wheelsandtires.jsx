@@ -23,25 +23,26 @@ const validationSchema = Yup.object({
   rearTirePSI: Yup.string().required('Rear Tire PSI is required'),
 });
 
-const WheelAndTires = () => {
+const WheelAndTires = ({ isEdit = false, initialData = {}, onClose }) => {
     const initialValues = {
-        driveType: "",
-        brakeSystem: "",
-        frontTrackWidth: "",
-        rearTrackWidth: "",
-        wheelbase: "",
-        frontWheelDiameter: "",
-        rearWheelDiameter: "",
-        rearAxle: "",
-        frontTireType: "",
-        frontTirePSI: "",
-        rearTireType: "",
-        rearTirePSI: ""
+        driveType: initialData?.driveType || '',
+        brakeSystem: initialData?.brakeSystem || '',
+        frontTrackWidth: initialData?.frontTrackWidth || '',
+        rearTrackWidth: initialData?.rearTrackWidth || '',
+        wheelbase: initialData?.wheelbase || '',
+        frontWheelDiameter: initialData?.frontWheelDiameter || '',
+        rearWheelDiameter: initialData?.rearWheelDiameter || '',
+        rearAxle: initialData?.rearAxle || '',
+        frontTireType: initialData?.frontTireType || '',
+        frontTirePSI: initialData?.frontTirePSI || '',
+        rearTireType: initialData?.rearTireType || '',
+        rearTirePSI: initialData?.rearTirePSI || ''
     };
     
     const handleSubmit = (values, {resetForm}) => {
-        console.log("Form Submitted:", values);
+        console.log("Submitted:", values);
         resetForm();
+        onClose?.(); 
     };
 
     return (
@@ -53,6 +54,7 @@ const WheelAndTires = () => {
                     initialValues={initialValues}
                     validationSchema={validationSchema}
                     onSubmit={handleSubmit}
+                    enableReinitialize={true}
             >
             {({ values, handleChange }) => (
             <Form>
@@ -265,7 +267,7 @@ const WheelAndTires = () => {
                 </div>
             </div>
             <div className="flex justify-end mt-6">
-                <Button type="submit">Submit</Button>
+                <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
             </div>
             </Form>
             )}

@@ -14,17 +14,18 @@ const validationSchema = Yup.object({
   transmissionGears: Yup.string().required('Transmission Gears are required'),
 });
 
-const Transmission = () => {
+const Transmission = ({ isEdit = false, initialData = {}, onClose }) => {
   const initialValues = {
-    transmissionSummary: '',
-    transmissionBrand: '',
-    transmissionType: '',
-    transmissionGears: '',
+    transmissionSummary: initialData?.transmissionSummary || '',
+    transmissionBrand: initialData?.transmissionBrand || '',
+    transmissionType: initialData?.transmissionType || '',
+    transmissionGears: initialData?.transmissionGears || '',
   };
 
   const handleSubmit = (values, { resetForm }) => {
-    console.log("Form Submitted:", values);
+    console.log("Submitted:", values);
     resetForm();
+    onClose?.(); 
   };
 
   return (
@@ -37,6 +38,7 @@ const Transmission = () => {
         initialValues={initialValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
+        enableReinitialize={true}
       >
         {({ values, handleChange }) => (
           <Form>
@@ -122,7 +124,7 @@ const Transmission = () => {
             </div>
 
             <div className="flex justify-end mt-6">
-              <Button type="submit">Submit</Button>
+              <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
             </div>
           </Form>
         )}

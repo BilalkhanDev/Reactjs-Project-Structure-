@@ -25,28 +25,29 @@ const validationSchema = Yup.object({
   valves: Yup.string().required('Valves is required'),
 });
 
-const Engine = () => {
+const Engine = ({ isEdit = false, initialData = {}, onClose }) => {
     const initialValues = {
-    engineSummary :"",
-    engineBrand: "",
-    aspiration: "",
-    blockType: "",
-    bore: "",
-    camType: "",
-    compression: "",
-    cylinders: "",
-    displacement: "",
-    fuelInduction: "",
-    maxHP: "",
-    maxTorque: "",
-    redlineRPM: "",
-    stroke: "",
-    valves: ""
+    engineSummary: initialData?.engineSummary || '',
+    engineBrand: initialData?.engineBrand || '',
+    aspiration: initialData?.aspiration || '',
+    blockType: initialData?.blockType || '',
+    bore: initialData?.bore || '',
+    camType: initialData?.camType || '',
+    compression: initialData?.compression || '',
+    cylinders: initialData?.cylinders || '',
+    displacement: initialData?.displacement || '',
+    fuelInduction: initialData?.fuelInduction || '',
+    maxHP: initialData?.maxHP || '',
+    maxTorque: initialData?.maxTorque || '',
+    redlineRPM: initialData?.redlineRPM || '',
+    stroke: initialData?.stroke || '',
+    valves: initialData?.valves || ''
     };
 
     const handleSubmit = (values, { resetForm }) => {
-        console.log("Form Submitted:", values);
-        resetForm()
+        console.log("Submitted:", values);
+        resetForm();
+        onClose?.(); 
     };
 
     return (
@@ -58,6 +59,7 @@ const Engine = () => {
             initialValues={initialValues}
             validationSchema={validationSchema}
             onSubmit={handleSubmit}
+            enableReinitialize={true}
         >
         {({ values, handleChange }) => (
         <Form>
@@ -339,7 +341,7 @@ const Engine = () => {
             </div>
         </div>
         <div className="flex justify-end mt-6">
-            <Button type="submit">Submit</Button>
+            <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
         </div>
         </Form>
         )}

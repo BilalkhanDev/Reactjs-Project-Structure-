@@ -29,18 +29,55 @@ const Specifications = () => {
     fetchData();
   }, [fleetId]);
 
-  const { engine = {}, transmission = {}, weight = {}, wheel = {}, fuel = {} } = specification || {};
+  const { engine = {}, transmission = {}, weight = {}, wheel = {}, fuel = {}, wheelAndTire = {} } = specification || {};
 
   const { dimensions = {} } = basicDetails || {};
 
-   const onEdit = (fuelData) => {
+   const onEditFuel = (fuelData) => {
     navigate(`/fleets/${fleetId}/edit`, {
       state: {
         tabIndex: 4,
-        fuelData,    
+        fuelData,
       },
     });
   };
+
+  const onEditWeight = (weightData) => {
+    navigate(`/fleets/${fleetId}/edit`, {
+      state: {
+        tabIndex: 5,
+        weightData,
+      },
+    });
+  };
+
+  const onEditEngine = (engineData) => {
+    navigate(`/fleets/${fleetId}/edit`, {
+      state: {
+        tabIndex: 3,
+        engineData,
+      },
+    });
+  };
+
+  const onEditTransmission = (transmissionData) => {
+    navigate(`/fleets/${fleetId}/edit`, {
+      state: {
+        tabIndex: 2,
+        transmissionData,
+      },
+    });
+  };
+
+  const onEditWheelAndTire = (wheelAndTireData) => {
+    navigate(`/fleets/${fleetId}/edit`, {
+      state: {
+        tabIndex: 1,
+        wheelAndTireData,
+      },
+    });
+  };
+
 
 
   return (
@@ -60,7 +97,11 @@ const Specifications = () => {
 
         {/* Engine */}
         <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center justify-between mb-4">
           <h3 className="text-md mb-4">Engine</h3>
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditEngine(engine)}
+          />
+          </div>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-zinc-500">Engine Summary</span><span>{engine.engineSummary || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{engine.engineBrand || "-"}</span></div>
@@ -74,7 +115,11 @@ const Specifications = () => {
 
         {/* Weight */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-md mb-4">Weight</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-md mb-4">Weight</h3>
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWeight(weight)}
+          />
+          </div>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-zinc-500">Curb Weight</span><span>{weight.curbWeight || "-"} kg</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Gross Rating</span><span>{weight.grossRating || "-"} kg</span></div>
@@ -85,7 +130,7 @@ const Specifications = () => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-md">Fuel</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEdit(fuel)}
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditFuel(fuel)}
           />
           </div>
           <div className="space-y-2 text-sm">
@@ -99,7 +144,11 @@ const Specifications = () => {
 
         {/* Wheels */}
         <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center justify-between mb-4">
           <h3 className="text-md mb-4">Wheels & Tires</h3>
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWheelAndTire(wheelAndTire)}
+          />
+          </div>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-zinc-500">Drive Type</span><span>{wheel.driveType === 1 ? "AWD" : "FWD"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Front Track Width</span><span>{wheel.frontTrackWidth || "-"}</span></div>
@@ -113,7 +162,11 @@ const Specifications = () => {
 
         {/* Transmission */}
         <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center justify-between mb-4">
           <h3 className="text-md mb-4">Transmission</h3>
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditTransmission(transmission)}
+          />
+          </div>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{transmission.transmissionBrand || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Type</span><span>{transmission.transmissionType === 0 ? "Automatic" : "Manual"}</span></div>
