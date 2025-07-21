@@ -1,21 +1,49 @@
 import React from 'react'
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Field, Label } from '../../../../components/fieldset';
 import { Input } from '../../../../components/input';
 import { Button } from '../../../../components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
+import FleetService from "../../../../services/fleetService/index.js";
 import * as Yup from 'yup';
 
-export default function Weight({ isEdit = false, initialData = {}, onClose }) {
-   const initialValues = {
-          curbWeight: initialData?.curbWeight || '',
-          grossRating: initialData?.grossRating || '',
+export default function Weight({  isEdit = false, initialData = {}, fleetId }) {
+    const navigate = useNavigate();
+
+    const [formValues, setFormValues] = useState({
+        curbWeight: initialData?.curbWeight || '',
+        grossRating: initialData?.grossRating || '',
+    });
+
+    const handleSubmit = async (values, { resetForm }) => {
+        const payload = {
+            weight: {
+            curbWeight: values.curbWeight,
+            grossRating: values.grossRating,
+            },
+        };
+
+        try {
+            await FleetService.addWeight(fleetId, payload);
+            console.log("Submitted:", payload);
+
+            
+            setFormValues({
+            curbWeight: values.curbWeight,
+            grossRating: values.grossRating,
+            });
+
+           
+            resetForm({ values });
+            navigate(`/fleets/${fleetId}`);
+            
+        } catch (error) {
+            console.error("Error submitting weight data:", error);
+        }
     };
-    
-    const handleSubmit = (values, { resetForm }) => {
-      console.log("Submitted:", values);
-      resetForm();
-      onClose?.(); 
-    };
+
+
 
     const validationSchema = Yup.object({
     curbWeight: Yup.string().required('Curb Weight is required'),
@@ -29,10 +57,10 @@ export default function Weight({ isEdit = false, initialData = {}, onClose }) {
         </div>
 
         <Formik
-            initialValues={initialValues}
+            initialValues={formValues}
             validationSchema={validationSchema}
             onSubmit={handleSubmit}
-            enableReinitialize={true}
+            enableReinitialize={false}
         >
         {({ values, handleChange }) => (
             <Form>
@@ -74,7 +102,7 @@ export default function Weight({ isEdit = false, initialData = {}, onClose }) {
                 </div>
             </div>
             <div className="flex justify-end mt-6">
-                <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
+                <Button type="submit">{isEdit ? "submit" : "Submit"}</Button>
             </div>
             </Form>
         )}

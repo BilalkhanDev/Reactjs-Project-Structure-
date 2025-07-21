@@ -16,11 +16,11 @@ import Engine from "./basicDetails/engine";
 import Fuel from "./basicDetails/fuel";
 import Weight from "./basicDetails/weight";
 import Performance from "./basicDetails/performance";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 
 const FleetForm = () => {
-
+  const { id: fleetId } = useParams();
   const location = useLocation();
   const tabIndexFromState = location.state?.tabIndex || 0;
   const fuelDataFromState = location.state?.fuelData || null;
@@ -37,10 +37,10 @@ const FleetForm = () => {
     ]},
     { section: "", tabs: [
       { name: "Wheels and Tires", content: <WheelsAndTires isEdit={!!wheelAndTireDataFromState} initialData={wheelAndTireDataFromState} /> },
-      { name: "Transmission", content: <Transmission isEdit={!!transmissionDataFromState} initialData={transmissionDataFromState} /> },
+      { name: "Transmission", content: <Transmission isEdit={!!transmissionDataFromState} initialData={transmissionDataFromState} fleetId={fleetId} /> },
       { name: "Engine", content: <Engine isEdit={!!engineDataFromState} initialData={engineDataFromState} /> },
       { name: "Fuel / Oil", content: <Fuel isEdit={!!fuelDataFromState} initialData={fuelDataFromState} /> },
-      { name: "Weight", content: <Weight isEdit={!!weightDataFromState} initialData={weightDataFromState} /> },
+      { name: "Weight", content: <Weight isEdit={!!weightDataFromState} initialData={weightDataFromState} fleetId={fleetId} /> },
       { name: "Performance", content: <Performance /> },
     ]}
   ];
