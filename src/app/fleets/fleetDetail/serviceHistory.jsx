@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams,useNavigate } from "react-router-dom";
 import FleetService from "../../../services/fleetService";
 import {
   Table,
@@ -11,6 +11,8 @@ import {
 } from "../../../components/table";
 import AddServiceForm from "./addServiceForm";
 import { Button } from "../../../components/button";
+import TableSkeleton from "../../common/tableSkelton";
+import TableNoData from "../../common/noData";
 
 const ServiceListTable = ({ fleetId }) => {
   const [serviceHistory, setServiceHistory] = useState([]);
@@ -20,6 +22,7 @@ const ServiceListTable = ({ fleetId }) => {
     if (!fleetId) return;
 
     async function fetchServiceHistory() {
+      setLoading(true);
       try {
         const data = await FleetService.getAllServiceHistory(fleetId);
         console.log("Fetched service history:", data);
@@ -34,7 +37,7 @@ const ServiceListTable = ({ fleetId }) => {
     fetchServiceHistory();
   }, [fleetId]);
 
-  const header = ["Service Id", "Odometer", "Vendor", "Start Date", "Completion Date"];
+  const header = ["Service Id", "Odometer", "Repair Priority Class", "Start Date", "Completion Date", "Reference", "Comments"];
 
   return (
     <Table bleed className="[--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]">
@@ -51,7 +54,7 @@ const ServiceListTable = ({ fleetId }) => {
         {loading ? (
           <TableRow>
             <TableCell colSpan={5} className="text-center text-zinc-400">
-              Loading...
+              <TableSkeleton/>
             </TableCell>
           </TableRow>
         ) : serviceHistory && serviceHistory.length > 0 ? (
@@ -59,19 +62,21 @@ const ServiceListTable = ({ fleetId }) => {
             <TableRow key={item._id}>
               <TableCell className="text-zinc-500">{item._id || "-"}</TableCell>
               <TableCell className="text-zinc-500">{item.odometer || "-"}</TableCell>
-              <TableCell className="text-zinc-500">{item.vendor || "-"}</TableCell>
+              <TableCell className="text-zinc-500">{item.repairPriorityClass || "-"}</TableCell>
               <TableCell className="text-zinc-500">
                 {item.startDate ? new Date(item.startDate).toLocaleDateString() : "-"}
               </TableCell>
               <TableCell className="text-zinc-500">
                 {item.completionDate ? new Date(item.completionDate).toLocaleDateString() : "-"}
               </TableCell>
+              <TableCell className="text-zinc-500">{item.reference || "-"}</TableCell>
+              <TableCell className="text-zinc-500">{item.comments || "-"}</TableCell>
             </TableRow>
           ))
         ) : (
           <TableRow>
-            <TableCell colSpan={5} className="text-center text-zinc-400">
-              No data found.
+            <TableCell colSpan={7} className="text-center text-zinc-400">
+              <TableNoData/>
             </TableCell>
           </TableRow>
         )}
@@ -80,16 +85,50 @@ const ServiceListTable = ({ fleetId }) => {
   );
 };
 
+// const ServiceHistory = () => {
+//   const [showAddServiceForm, setShowAddServiceForm] = useState(false);
+//   const { fleetId } = useParams(); // 🚨 Make sure your route includes `:fleetId`
+
+//   return (
+//     <div className="relative space-y-4">
+//       <div className="flex justify-end">
+//         <Button
+//           type="button"
+//           onClick={() => setShowAddServiceForm(true)}
+//           className="bg-black text-white px-4 py-1 rounded hover:bg-gray-800"
+//         >
+//           Add Service Entry
+//         </Button>
+//       </div>
+
+//       <ServiceListTable fleetId={fleetId} />
+
+//       {showAddServiceForm && (
+//         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
+//           <div className="bg-white w-[1200px] max-h-[90vh] overflow-y-auto rounded-xl shadow-lg p-6 relative">
+//             <button
+//               onClick={() => setShowAddServiceForm(false)}
+//               className="absolute top-2 right-2 text-gray-500 hover:text-black text-xl"
+//             >
+//               &times;
+//             </button>
+//             <AddServiceForm onClose={() => setShowAddServiceForm(false)} />
+//           </div>
+//         </div>
+//       )}
+//     </div>
+//   );
+// };
 const ServiceHistory = () => {
-  const [showAddServiceForm, setShowAddServiceForm] = useState(false);
-  const { fleetId } = useParams(); // 🚨 Make sure your route includes `:fleetId`
+  const { fleetId } = useParams();
+  const navigate = useNavigate();
 
   return (
     <div className="relative space-y-4">
       <div className="flex justify-end">
         <Button
           type="button"
-          onClick={() => setShowAddServiceForm(true)}
+          onClick={() => navigate(`/fleet/${fleetId}/add-service`)}
           className="bg-black text-white px-4 py-1 rounded hover:bg-gray-800"
         >
           Add Service Entry
@@ -97,20 +136,6 @@ const ServiceHistory = () => {
       </div>
 
       <ServiceListTable fleetId={fleetId} />
-
-      {showAddServiceForm && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
-          <div className="bg-white w-[1200px] max-h-[90vh] overflow-y-auto rounded-xl shadow-lg p-6 relative">
-            <button
-              onClick={() => setShowAddServiceForm(false)}
-              className="absolute top-2 right-2 text-gray-500 hover:text-black text-xl"
-            >
-              &times;
-            </button>
-            <AddServiceForm onClose={() => setShowAddServiceForm(false)} />
-          </div>
-        </div>
-      )}
     </div>
   );
 };

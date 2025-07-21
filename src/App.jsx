@@ -13,6 +13,7 @@ import FleetInfo from "./app/fleets/fleetForms/basicDetails/fleetInfo";
 import SingleSignOn from "./auth/sos/page";
 import NotFound from "./app/common/notFound";
 import Dashboard from "./app/dashboard/page";
+import ServiceForm from "./app/fleets/serviceForm";
 
 function App() {
   return (
@@ -29,6 +30,8 @@ function App() {
            <Route path="/fleets/add" element={<FleetInfo />} />
            <Route path="/fleet-form" element={<FleetForm />} />
            <Route path="/fleets/:id/edit" element={<FleetForm />} />
+        <Route path="/fleet/:fleetId/add-service" element={<ServiceForm />} />
+
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

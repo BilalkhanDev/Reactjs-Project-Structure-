@@ -119,12 +119,17 @@ async getEquipments() {
     const resp = await api.post("/common/equipment", { token }); 
   } catch (error) {
     console.error("Failed to fetch equipment options", error);
+};
+},
+
+async addServiceHistory(payload) {
+  try {
+    const resp = await api.post("service", payload); // change to POST and pass data
+    return resp.data;
+  } catch (error) {
+    console.error("Service Creation Failed", error);
     throw error;
   }
 }
-
-
-
-
-};
+}
 export default FleetService;

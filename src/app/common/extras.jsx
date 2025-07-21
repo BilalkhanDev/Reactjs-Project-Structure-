@@ -49,6 +49,28 @@ export const capacityOptions = [
   { label: "7", value: 6 },
 ]
 
+export const repairPriorityClass = [
+  { label: "Scheduled", value: 0 },
+  { label: "Non-Scheduled", value: 1 },
+  { label: "Emergency", value: 2 },
+]
+
+export const labels = [
+  { label: "CA01-Santa Fe Springs-Office", value: 0 },
+  { label: "CA10-San Diego County", value: 1 },
+  { label: "CA20-Orange County", value: 2 },
+]
+
+export const reference = [
+  { label: "1", value: 0 },
+  { label: "2", value: 1 },
+  { label: "3", value: 2 },
+  { label: "4", value: 3 },
+  { label: "5", value: 4 },
+  { label: "6", value: 5 },
+  { label: "7", value: 6 },
+]
+
 // FuelType.js
 export const fuelTypes = [
   { label: "petrol", value: 0 },
@@ -108,4 +130,3 @@ export const driverTypes = [
 export const brakeSystems = [
   { label: "hydraulic", value: 0 },
 ]
-
