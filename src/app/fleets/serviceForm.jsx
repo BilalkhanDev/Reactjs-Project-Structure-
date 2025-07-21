@@ -1,4 +1,4 @@
-import React, {useState } from "react";
+import React, {useState , useEffect} from "react";
 import { Field, Label } from "../../components/fieldset";
 import { Input } from "../../components/input";
 import { Button } from "../../components/button";
@@ -8,11 +8,11 @@ import { Formik, Form, ErrorMessage } from "formik";
 import DatePicker from "react-datepicker";
 import { repairPriorityClass } from "../common/extras.jsx";
 import{labels} from "../common/extras.jsx";
-import{reference} from "../common/extras.jsx";
 import{Textarea} from "../../components/textarea"
 import "react-datepicker/dist/react-datepicker.css";
 import { PhotoIcon } from "@heroicons/react/24/solid";
-
+import FleetService from "../../services/fleetService/index.js";
+import { useNavigate } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -25,17 +25,42 @@ import IssueModal from "./issue-modal.jsx";
 
 const validationSchema = Yup.object({
   fleetId: Yup.string().required("FleetId is required"),
-  repairPriorityClass: Yup.string().required("Repair Priority Class is required"),
+  repairPriorityClass: Yup.string().required(
+    "Repair Priority Class is required"
+  ),
   odometer: Yup.string().required("Odometer is required"),
   completionDate: Yup.date().required("Completion Date is required"),
   startDate: Yup.date().required("Start Date is required"),
   reference: Yup.string().required("Reference is required"),
   labels: Yup.string().required("Label is required"),
   comments: Yup.string().required("Comment is required"),
+  photos: Yup.array().min(1, "At least one photo is required"),
+  documents: Yup.array().min(1, "At least one document is required"),
 });
 
 const ServiceForm = () => {
+  const navigate = useNavigate();
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
+  const [fleets, setFleets] = useState([]);
+  const [vendors, setVendors] = useState([]);
+
+
+useEffect(() => {
+    const fetchFleetsAndVendors = async () => {
+      try {
+        const [fleetData, vendorData] = await Promise.all([
+          FleetService.getFleets(),
+          FleetService.getVendor(),
+        ]);
+        setFleets(fleetData || []);
+        setVendors(vendorData?.data || []);
+      } catch (error) {
+        console.error("Failed to fetch data:", error);
+      }
+    };
+
+    fetchFleetsAndVendors();
+  }, []);
 
   const initialValues = {
     fleetId: "",
@@ -46,17 +71,42 @@ const ServiceForm = () => {
     reference: "",
     labels: "",
     comments: "",
-    photos: "",
-    documents: "",
+    photos: [],
+    documents: [],
   };
 
-  const handleSubmit = (values) => {
-    console.log("Form Submitted:", values);
+   const handleSubmit = async (values, { resetForm }) => {
+  try {
+      const formData = new FormData();
+      console.log("Form Values:", values);
+
+      // Append fields
+      formData.append("fleetId", values.fleetId);
+      formData.append("repairPriorityClass", values.repairPriorityClass);
+      formData.append("odometer", values.odometer);
+      formData.append("startDate", values.startDate.toISOString());
+      formData.append("completionDate", values.completionDate.toISOString());
+      formData.append("reference", values.reference);
+      formData.append("labels", values.labels);
+      formData.append("comments", values.comments);
+
+      // Append files
+      values.photos.forEach((file) => formData.append("photos", file));
+      values.documents.forEach((file) => formData.append("documents", file));
+       console.log("Form Data:", values);
+      const response = await FleetService.addServiceHistory(formData, true);
+      console.log("API Response:", response);
+      resetForm();
+      navigate("/fleets");
+    } catch (error) {
+      console.error("Error submitting service:", error);
+    }
   };
+
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">Add Service Entry</h2>
+      <h2 className="text-2xl font-bold mb-6">Add Service</h2>
 
       <Formik
         initialValues={initialValues}
@@ -67,12 +117,20 @@ const ServiceForm = () => {
           <Form className="grid grid-cols-2 gap-4">
             <div>
               <Field>
-                <Label>Fleet Id</Label>
-                <Input
+                <Label>Fleet</Label>
+                <Select
                   name="fleetId"
                   value={values.fleetId}
                   onChange={handleChange}
-                />
+                >
+                  <option value="">Select Fleet</option>
+                  {fleets.map((fleet) => (
+                    <option key={fleet._id} value={fleet._id}>
+                      {fleet?.losDetails?.title}-{fleet?.driverCarNumber}-{fleet?.setiDecall}
+                    </option>
+                  ))}
+                </Select>
+
                 <ErrorMessage
                   name="fleetId"
                   component="div"
@@ -151,7 +209,6 @@ const ServiceForm = () => {
                 />
               </Field>
             </div>
-
             <div>
               <Field>
                 <Label>Vendor</Label>
@@ -160,13 +217,15 @@ const ServiceForm = () => {
                   value={values.reference}
                   onChange={handleChange}
                 >
-                  <option value="">Select Reference</option>
-                  {reference.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
+                  <option value="">Select Vendor</option>
+                  {Array.isArray(vendors) &&
+                    vendors.map((vendor) => (
+                      <option key={vendor._id} value={vendor._id}>
+                        {vendor.name}
+                      </option>
+                    ))}
                 </Select>
+
                 <ErrorMessage
                   name="reference"
                   component="div"
@@ -196,9 +255,20 @@ const ServiceForm = () => {
                 />
               </Field>
             </div>
-
             <div>
-              <Field></Field>
+              <Field>
+                <Label>General Notes</Label>
+                <Textarea
+                  name="comments"
+                  value={values.comments}
+                  onChange={handleChange}
+                />
+                <ErrorMessage
+                  name="comments"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
+              </Field>
             </div>
             <div>
               <Field>
@@ -216,23 +286,19 @@ const ServiceForm = () => {
                       >
                         <span>Upload a file</span>
                         <input
-                          id="file-upload"
+                          id="document-upload"
                           name="documents"
                           type="file"
-                          onChange={(event) => {
+                          multiple
+                          onChange={(e) =>
                             setFieldValue(
                               "documents",
-                              event.currentTarget.files[0]
-                            );
-                          }}
-                          className="sr-only"
+                              Array.from(e.currentTarget.files)
+                            )
+                          }
                         />
                       </label>
-                      <p className="pl-1">or drag and drop</p>
                     </div>
-                    <p className="text-xs text-gray-600">
-                      PDF, DOCX, PNG up to 10MB
-                    </p>
                   </div>
                 </div>
               </Field>
@@ -253,23 +319,19 @@ const ServiceForm = () => {
                       >
                         <span>Upload a file</span>
                         <input
-                          id="file-upload"
-                          name="documents"
+                          id="photo-upload"
+                          name="photos"
                           type="file"
-                          onChange={(event) => {
+                          multiple
+                          onChange={(e) =>
                             setFieldValue(
-                              "documents",
-                              event.currentTarget.files[0]
-                            );
-                          }}
-                          className="sr-only"
+                              "photos",
+                              Array.from(e.currentTarget.files)
+                            )
+                          }
                         />
                       </label>
-                      <p className="pl-1">or drag and drop</p>
                     </div>
-                    <p className="text-xs text-gray-600">
-                      PDF, DOCX, PNG up to 10MB
-                    </p>
                   </div>
                 </div>
               </Field>
@@ -333,15 +395,6 @@ const ServiceForm = () => {
                   </Table>
                 </div>
               </div>
-            </div>
-            <div className="col-span-2 pt-6">
-              <h3 className="text-sm mb-2">General Notes</h3>
-              <Textarea name="comments" rows="4" onChange={handleChange} />
-              <ErrorMessage
-                name="comments"
-                component="div"
-                className="text-red-500 text-xs mt-1"
-              />
             </div>
 
             <div className="col-span-2 flex justify-end pt-6 space-x-3">

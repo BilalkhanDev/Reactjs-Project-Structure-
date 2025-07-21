@@ -14,29 +14,89 @@ function Overview() {
   const [basicDetails, setBasicDetails] = useState({});
   const [driver, setDriver] = useState({});
   const [owner, setOwner] = useState({});
+  const [fundingSourcesList, setFundingSourcesList] = useState([]);
+  const [losList, setLosList] = useState([]);
+  const [serviceAreaList, setserviceAreaList] = useState([]);
+  const [spacetypeList, setspacetypeList] = useState([]);
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        if (!fleetId) {
-          console.error("Fleet ID not found in route params");
-          return;
-        }
 
-        const response = await FleetService.getFleetsOverview(fleetId);
-        //  console.log("Full Fleet Overview API response:", response);
-        setBasicDetails(response || {});
-        setDriver(response || {});
-        setOwner(response?.owner || {});
-      } catch (error) {
-        console.error("Failed to fetch overview data", error);
+
+ useEffect(() => {
+  async function fetchData() {
+    try {
+      if (!fleetId) {
+        console.error("Fleet ID not found in route params");
+        return;
       }
-    }
 
-    fetchData();
-  }, [fleetId]);
-  // console.log("owner",owner)
-  console.log("Fleet Overview Response", basicDetails);
+      const [overviewResponse, fundingSourcesResponse,losResponse,serviceAreaResponse,spaceTypeResponse] = await Promise.all([
+        FleetService.getFleetsOverview(fleetId),
+        FleetService.getFundingSourec(),
+        FleetService.getLos(),
+        FleetService.getServiceArea(),
+        FleetService.getSpaceTypes(),
+      ]);
+
+      setBasicDetails(overviewResponse || {});
+      setDriver(overviewResponse || {});
+      setOwner(overviewResponse?.owner || {});
+      setFundingSourcesList(fundingSourcesResponse || []);
+      setLosList(losResponse || []);
+      setserviceAreaList(serviceAreaResponse || []);
+      setspacetypeList(spaceTypeResponse || []);
+      console.log("Funding Sources List", fundingSourcesResponse);
+      console.log("Los List", losResponse);
+      console.log("Service Area List", serviceAreaResponse);
+      console.log(" space type List",spaceTypeResponse);
+    } catch (error) {
+      console.error("Failed to fetch overview or funding sources", error);
+    }
+  }
+
+  fetchData();
+}, [fleetId]);
+
+function getFundingSourceNamesByIds(ids) {
+  if (!Array.isArray(ids)) return "-";
+  const names = ids.map(id => {
+    const match = fundingSourcesList.find(item => item._id === id);
+    return match?.displayName;
+  });
+  return names
+}
+function getLosNamesByIds(ids) {
+  if (!ids) return "-";
+  const idArray = Array.isArray(ids) ? ids : [ids]; 
+  const los = idArray.map((id) => {
+    const match = losList.find((item) => item._id === id);
+    return match?.title;
+  });
+  return los
+}
+
+function getServiceAreaNamesByIds(ids) {
+  if (!Array.isArray(ids)) return "-";
+  const names = ids.map((id) => {
+    console.log("id", id);
+    const match = serviceAreaList.find((item) => item._id === id);
+    return match?.name;
+  });
+  return names;
+}
+
+function getSpaceTypesNamesByIds(ids) {
+  if (!ids) return "-";
+  const idArray = Array.isArray(ids) ? ids : [ids];
+  const spaceType = idArray.map((id) => {
+    const match = spacetypeList.find((item) => item._id === id);
+    return match?.title;
+  });
+  return spaceType
+}
+
+
+
+
 
 
   return (
@@ -62,23 +122,23 @@ function Overview() {
           <DescriptionTerm>Company</DescriptionTerm>
           <DescriptionDetails>{basicDetails.company || "-"}</DescriptionDetails>
           <DescriptionTerm>Funding Sources</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.fundingSources || "-"}</DescriptionDetails>
-          <DescriptionTerm>Logisticscare</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.logisticscare || "-"}</DescriptionDetails>
+          {/* <DescriptionDetails>{basicDetails.fundingSources || "-"}</DescriptionDetails> */}
+          <DescriptionDetails>{getFundingSourceNamesByIds(basicDetails.fundingSources)}</DescriptionDetails>
           <DescriptionTerm>Los</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.los || "-"}</DescriptionDetails>
+          {/* <DescriptionDetails>{basicDetails.los || "-"}</DescriptionDetails> */}
+          <DescriptionDetails>{getLosNamesByIds(basicDetails?.los)}</DescriptionDetails>
           <DescriptionTerm>ServiceAreas</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.serviceAreas || "-"}</DescriptionDetails>
+          <DescriptionDetails>{getServiceAreaNamesByIds(basicDetails?.serviceAreas)}</DescriptionDetails>
           <DescriptionTerm>SpaceType</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.spaceType || "-"}</DescriptionDetails>
+          <DescriptionDetails>{getSpaceTypesNamesByIds(basicDetails?.spaceType)}</DescriptionDetails>
            <DescriptionTerm>Source</DescriptionTerm>
           <DescriptionDetails>{basicDetails.source || "-"}</DescriptionDetails>
            <DescriptionTerm>CreatedAt</DescriptionTerm>
           <DescriptionDetails>{basicDetails.createdAt || "-"}</DescriptionDetails>
           <DescriptionTerm>UpdatedAt</DescriptionTerm>
           <DescriptionDetails>{basicDetails.updatedAt || "-"}</DescriptionDetails>
-          <DescriptionTerm>lastOdometer</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.lastOdometer || "-"}</DescriptionDetails>
+          {/* <DescriptionTerm>lastOdometer</DescriptionTerm>
+          <DescriptionDetails>{basicDetails.lastOdometer || "-"}</DescriptionDetails> */}
           <DescriptionTerm>Equipments</DescriptionTerm>
           <DescriptionDetails>{basicDetails.equipments || "-"}</DescriptionDetails>
         </DescriptionList>

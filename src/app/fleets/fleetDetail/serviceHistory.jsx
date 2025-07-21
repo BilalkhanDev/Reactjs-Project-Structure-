@@ -131,7 +131,7 @@ const ServiceHistory = () => {
           onClick={() => navigate(`/fleet/${fleetId}/add-service`)}
           className="bg-black text-white px-4 py-1 rounded hover:bg-gray-800"
         >
-          Add Service Entry
+          Add  
         </Button>
       </div>
 
