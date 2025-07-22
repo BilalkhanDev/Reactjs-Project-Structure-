@@ -38,7 +38,7 @@ const FleetForm = () => {
     { section: "", tabs: [
       { name: "Wheels and Tires", content: <WheelsAndTires isEdit={!!wheelAndTireDataFromState} initialData={wheelAndTireDataFromState} /> },
       { name: "Transmission", content: <Transmission isEdit={!!transmissionDataFromState} initialData={transmissionDataFromState} fleetId={fleetId} /> },
-      { name: "Engine", content: <Engine isEdit={!!engineDataFromState} initialData={engineDataFromState} /> },
+      { name: "Engine", content: <Engine isEdit={!!engineDataFromState} initialData={engineDataFromState} fleetId={fleetId} /> },
       { name: "Fuel / Oil", content: <Fuel isEdit={!!fuelDataFromState} initialData={fuelDataFromState} /> },
       { name: "Weight", content: <Weight isEdit={!!weightDataFromState} initialData={weightDataFromState} fleetId={fleetId} /> },
       { name: "Performance", content: <Performance /> },

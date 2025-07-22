@@ -1,9 +1,11 @@
 import React , { useState }from "react";
+import { useNavigate } from 'react-router-dom';
 import { Field, Label } from '../../../../components/fieldset'
 import { Input } from '../../../../components/input'
 import { Button } from '../../../../components/button'
 import { Select } from "../../../../components/select";
 import { Formik, Form, ErrorMessage } from 'formik';
+import FleetService from "../../../../services/fleetService/index.js";
 import * as Yup from 'yup';
 import { fuelInductions, capitalize, campTypes, blockTypes, aspirations } from "../../../common/extras";
 
@@ -25,29 +27,78 @@ const validationSchema = Yup.object({
   valves: Yup.string().required('Valves is required'),
 });
 
-const Engine = ({ isEdit = false, initialData = {}, onClose }) => {
-    const initialValues = {
-    engineSummary: initialData?.engineSummary || '',
-    engineBrand: initialData?.engineBrand || '',
-    aspiration: initialData?.aspiration || '',
-    blockType: initialData?.blockType || '',
-    bore: initialData?.bore || '',
-    camType: initialData?.camType || '',
-    compression: initialData?.compression || '',
-    cylinders: initialData?.cylinders || '',
-    displacement: initialData?.displacement || '',
-    fuelInduction: initialData?.fuelInduction || '',
-    maxHP: initialData?.maxHP || '',
-    maxTorque: initialData?.maxTorque || '',
-    redlineRPM: initialData?.redlineRPM || '',
-    stroke: initialData?.stroke || '',
-    valves: initialData?.valves || ''
-    };
+const Engine = ({  isEdit = false, initialData = {}, fleetId }) => {
+    const navigate = useNavigate();
+    
+    const [formValues, setFormValues] = useState({
+        engineSummary: initialData?.engineSummary || '',
+        engineBrand: initialData?.engineBrand || '',
+        aspiration: initialData?.aspiration || '',
+        blockType: initialData?.blockType || '',
+        bore: initialData?.bore || '',
+        camType: initialData?.camType || '',
+        compression: initialData?.compression || '',
+        cylinders: initialData?.cylinders || '',
+        displacement: initialData?.displacement || '',
+        fuelInduction: initialData?.fuelInduction || '',
+        maxHP: initialData?.maxHP || '',
+        maxTorque: initialData?.maxTorque || '',
+        redlineRPM: initialData?.redlineRPM || '',
+        stroke: initialData?.stroke || '',
+        valves: initialData?.valves || ''
+    });
 
-    const handleSubmit = (values, { resetForm }) => {
-        console.log("Submitted:", values);
-        resetForm();
-        onClose?.(); 
+    const handleSubmit = async (values, { resetForm }) => {
+        const payload = {
+            engine: {
+                engineSummary: initialData?.engineSummary,
+                engineBrand: initialData?.engineBrand,
+                aspiration: initialData?.aspiration,
+                blockType: initialData?.blockType,
+                bore: initialData?.bore,
+                camType: initialData?.camType,
+                compression: initialData?.compression,
+                cylinders: initialData?.cylinders,
+                displacement: initialData?.displacement,
+                fuelInduction: initialData?.fuelInduction,
+                maxHP: initialData?.maxHP,
+                maxTorque: initialData?.maxTorque,
+                redlineRPM: initialData?.redlineRPM,
+                stroke: initialData?.stroke,
+                valves: initialData?.valves
+            },
+        };
+
+        try {
+            await FleetService.addEngine(fleetId, payload);
+            console.log("Submitted:", payload);
+
+            
+            setFormValues({
+                engineSummary: initialData?.engineSummary,
+                engineBrand: initialData?.engineBrand,
+                aspiration: initialData?.aspiration,
+                blockType: initialData?.blockType,
+                bore: initialData?.bore,
+                camType: initialData?.camType,
+                compression: initialData?.compression,
+                cylinders: initialData?.cylinders,
+                displacement: initialData?.displacement,
+                fuelInduction: initialData?.fuelInduction,
+                maxHP: initialData?.maxHP,
+                maxTorque: initialData?.maxTorque,
+                redlineRPM: initialData?.redlineRPM,
+                stroke: initialData?.stroke,
+                valves: initialData?.valves
+            });
+
+           
+            resetForm({ values });
+            navigate(`/fleets/${fleetId}`);
+            
+        } catch (error) {
+            console.error("Error submitting weight data:", error);
+        }
     };
 
     return (
@@ -56,7 +107,7 @@ const Engine = ({ isEdit = false, initialData = {}, onClose }) => {
             <h2 className="text-2xl font-semibold pb-6 pt-6">Engine</h2>
         </div>
         <Formik
-            initialValues={initialValues}
+            initialValues={formValues}
             validationSchema={validationSchema}
             onSubmit={handleSubmit}
             enableReinitialize={true}
@@ -341,7 +392,7 @@ const Engine = ({ isEdit = false, initialData = {}, onClose }) => {
             </div>
         </div>
         <div className="flex justify-end mt-6">
-            <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
+            <Button type="submit">{isEdit ? "submit" : "Submit"}</Button>
         </div>
         </Form>
         )}
