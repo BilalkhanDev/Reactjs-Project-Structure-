@@ -75,6 +75,16 @@ async addServiceHistory(payload) {
   }
 },
 
+async addIssues(payload) {
+  try {
+    const resp = await  apiMultipart.post("issue/create", payload);
+    return resp.data;
+  } catch (error) {
+    console.error("Service Creation Failed", error);
+    throw error;
+  }
+},
+
 async getLos() {
    const token = localStorage.getItem("external-api-token");
   try {

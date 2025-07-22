@@ -13,6 +13,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import { PhotoIcon } from "@heroicons/react/24/solid";
 import FleetService from "../../services/fleetService/index.js";
 import { useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -39,6 +40,8 @@ const validationSchema = Yup.object({
 });
 
 const ServiceForm = () => {
+  const { id } = useParams();
+  const isEditMode = !!id;
   const navigate = useNavigate();
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
   const [fleets, setFleets] = useState([]);
@@ -126,7 +129,8 @@ useEffect(() => {
                   <option value="">Select Fleet</option>
                   {fleets.map((fleet) => (
                     <option key={fleet._id} value={fleet._id}>
-                      {fleet?.losDetails?.title}-{fleet?.driverCarNumber}-{fleet?.setiDecall}
+                      {fleet?.losDetails?.title}-{fleet?.driverCarNumber}-
+                      {fleet?.setiDecall}
                     </option>
                   ))}
                 </Select>
@@ -337,65 +341,69 @@ useEffect(() => {
               </Field>
             </div>
 
-            {/* Issues Section */}
-            <div className="col-span-2 pt-6">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold">Issues</h2>
-                {/* <Button type="button">Add Issue</Button> */}
-                <Button type="button" onClick={() => setIsIssueModalOpen(true)}>
-                  Add Issue
-                </Button>
-              </div>
-              <div className=" rounded-md overflow-hidden">
-                <div className="h-48 overflow-y-auto">
-                  <Table
-                    bleed
-                    className="[--gutter:--spacing(4)] sm:[--gutter:--spacing(6)]"
+            {/* Issues Section - only show in edit mode */}
+            {isEditMode && (
+              <div className="col-span-2 pt-6">
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="text-xl font-semibold">Issues</h2>
+                  <Button
+                    type="button"
+                    onClick={() => setIsIssueModalOpen(true)}
                   >
-                    <TableHead>
-                      <TableRow>
-                        <TableHeader className="text-left text-zinc-900 font-medium">
-                          ID
-                        </TableHeader>
-                        <TableHeader className="text-left text-zinc-900 font-medium">
-                          Inspected By
-                        </TableHeader>
-                        <TableHeader className="text-left text-zinc-900 font-medium">
-                          Date
-                        </TableHeader>
-                        <TableHeader className="text-left text-zinc-900 font-medium">
-                          Name
-                        </TableHeader>
-                        <TableHeader className="text-left text-zinc-900 font-medium">
-                          Description
-                        </TableHeader>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {[...Array(4)].map((_, i) => (
-                        <TableRow key={i}>
-                          <TableCell className="text-zinc-500">
-                            #12345
-                          </TableCell>
-                          <TableCell className="text-zinc-500">
-                            John Doe
-                          </TableCell>
-                          <TableCell className="text-zinc-500">
-                            2025-07-11
-                          </TableCell>
-                          <TableCell className="text-zinc-500">
-                            Brake Issue
-                          </TableCell>
-                          <TableCell className="text-zinc-500">
-                            Brake pads need replacement
-                          </TableCell>
+                    Add Issue
+                  </Button>
+                </div>
+                <div className="rounded-md overflow-hidden">
+                  <div className="h-48 overflow-y-auto">
+                    <Table
+                      bleed
+                      className="[--gutter:--spacing(4)] sm:[--gutter:--spacing(6)]"
+                    >
+                      <TableHead>
+                        <TableRow>
+                          <TableHeader className="text-left text-zinc-900 font-medium">
+                            ID
+                          </TableHeader>
+                          <TableHeader className="text-left text-zinc-900 font-medium">
+                            Inspected By
+                          </TableHeader>
+                          <TableHeader className="text-left text-zinc-900 font-medium">
+                            Date
+                          </TableHeader>
+                          <TableHeader className="text-left text-zinc-900 font-medium">
+                            Name
+                          </TableHeader>
+                          <TableHeader className="text-left text-zinc-900 font-medium">
+                            Description
+                          </TableHeader>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                      </TableHead>
+                      <TableBody>
+                        {[...Array(4)].map((_, i) => (
+                          <TableRow key={i}>
+                            <TableCell className="text-zinc-500">
+                              #12345
+                            </TableCell>
+                            <TableCell className="text-zinc-500">
+                              John Doe
+                            </TableCell>
+                            <TableCell className="text-zinc-500">
+                              2025-07-11
+                            </TableCell>
+                            <TableCell className="text-zinc-500">
+                              Brake Issue
+                            </TableCell>
+                            <TableCell className="text-zinc-500">
+                              Brake pads need replacement
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <div className="col-span-2 flex justify-end pt-6 space-x-3">
               <Button type="submit">Save</Button>

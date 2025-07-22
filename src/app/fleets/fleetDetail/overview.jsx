@@ -20,42 +20,48 @@ function Overview() {
   const [spacetypeList, setspacetypeList] = useState([]);
 
 
-
- useEffect(() => {
-  async function fetchData() {
+ async function fetchAllFleetData(fleetId) {
     try {
+      const overview = await FleetService.getFleetsOverview(fleetId);
+      const fundingSources = await FleetService.getFundingSourec();
+      const los = await FleetService.getLos();
+      const serviceAreas = await FleetService.getServiceArea();
+      const spaceTypes = await FleetService.getSpaceTypes();
+
+      return {
+        overview,
+        fundingSources,
+        los,
+        serviceAreas,
+        spaceTypes,
+      };
+    } catch (error) {
+      console.error("Error fetching fleet data sequentially:", error);
+      return null;
+    }
+  }
+
+   useEffect(() => {
+    async function fetchData() {
       if (!fleetId) {
         console.error("Fleet ID not found in route params");
         return;
       }
 
-      const [overviewResponse, fundingSourcesResponse,losResponse,serviceAreaResponse,spaceTypeResponse] = await Promise.all([
-        FleetService.getFleetsOverview(fleetId),
-        FleetService.getFundingSourec(),
-        FleetService.getLos(),
-        FleetService.getServiceArea(),
-        FleetService.getSpaceTypes(),
-      ]);
+      const data = await fetchAllFleetData(fleetId);
+      if (!data) return;
 
-      setBasicDetails(overviewResponse || {});
-      setDriver(overviewResponse || {});
-      setOwner(overviewResponse?.owner || {});
-      setFundingSourcesList(fundingSourcesResponse || []);
-      setLosList(losResponse || []);
-      setserviceAreaList(serviceAreaResponse || []);
-      setspacetypeList(spaceTypeResponse || []);
-      console.log("Funding Sources List", fundingSourcesResponse);
-      console.log("Los List", losResponse);
-      console.log("Service Area List", serviceAreaResponse);
-      console.log(" space type List",spaceTypeResponse);
-    } catch (error) {
-      console.error("Failed to fetch overview or funding sources", error);
+      setBasicDetails(data.overview || {});
+      setDriver(data.overview || {});
+      setOwner(data.overview?.owner || {});
+      setFundingSourcesList(data.fundingSources || []);
+      setLosList(data.los || []);
+      setserviceAreaList(data.serviceAreas || []);
+      setspacetypeList(data.spaceTypes || []);
     }
-  }
 
-  fetchData();
-}, [fleetId]);
-
+    fetchData();
+  }, [fleetId]);
 function getFundingSourceNamesByIds(ids) {
   if (!Array.isArray(ids)) return "-";
   const names = ids.map(id => {
@@ -107,12 +113,6 @@ function getSpaceTypesNamesByIds(ids) {
         <DescriptionList className="mt-4">
           <DescriptionTerm>ID</DescriptionTerm>
           <DescriptionDetails>{basicDetails._id || "-"}</DescriptionDetails>
-
-          {/* <DescriptionTerm>Name</DescriptionTerm>
-          <DescriptionDetails>
-            {basicDetails.driverCarModel || "-"}
-          </DescriptionDetails> */}
-
           <DescriptionTerm>VIN</DescriptionTerm>
           <DescriptionDetails>{basicDetails.vin || "-"}</DescriptionDetails>
 
@@ -122,10 +122,8 @@ function getSpaceTypesNamesByIds(ids) {
           <DescriptionTerm>Company</DescriptionTerm>
           <DescriptionDetails>{basicDetails.company || "-"}</DescriptionDetails>
           <DescriptionTerm>Funding Sources</DescriptionTerm>
-          {/* <DescriptionDetails>{basicDetails.fundingSources || "-"}</DescriptionDetails> */}
           <DescriptionDetails>{getFundingSourceNamesByIds(basicDetails.fundingSources)}</DescriptionDetails>
           <DescriptionTerm>Los</DescriptionTerm>
-          {/* <DescriptionDetails>{basicDetails.los || "-"}</DescriptionDetails> */}
           <DescriptionDetails>{getLosNamesByIds(basicDetails?.los)}</DescriptionDetails>
           <DescriptionTerm>ServiceAreas</DescriptionTerm>
           <DescriptionDetails>{getServiceAreaNamesByIds(basicDetails?.serviceAreas)}</DescriptionDetails>
@@ -137,8 +135,6 @@ function getSpaceTypesNamesByIds(ids) {
           <DescriptionDetails>{basicDetails.createdAt || "-"}</DescriptionDetails>
           <DescriptionTerm>UpdatedAt</DescriptionTerm>
           <DescriptionDetails>{basicDetails.updatedAt || "-"}</DescriptionDetails>
-          {/* <DescriptionTerm>lastOdometer</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.lastOdometer || "-"}</DescriptionDetails> */}
           <DescriptionTerm>Equipments</DescriptionTerm>
           <DescriptionDetails>{basicDetails.equipments || "-"}</DescriptionDetails>
         </DescriptionList>
