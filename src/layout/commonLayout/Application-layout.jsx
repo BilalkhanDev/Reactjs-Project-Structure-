@@ -87,7 +87,7 @@ export function ApplicationLayout({ events = [], children }) {
       sidebar={
         <Sidebar>
           <SidebarHeader>
-            <div className="flex justify-center items-center">
+            <div className="flex justif-start items-center">
               <NavLink to="/" aria-label="Home">
                 <img
                   src={logo}

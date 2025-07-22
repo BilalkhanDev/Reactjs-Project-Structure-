@@ -27,7 +27,7 @@ const validationSchema = Yup.object({
   valves: Yup.string().required('Valves is required'),
 });
 
-const Engine = ({  isEdit = false, initialData = {}, fleetId }) => {
+const Engine = ({  initialData = {}, fleetId }) => {
     const navigate = useNavigate();
     
     const [formValues, setFormValues] = useState({
@@ -392,7 +392,7 @@ const Engine = ({  isEdit = false, initialData = {}, fleetId }) => {
             </div>
         </div>
         <div className="flex justify-end mt-6">
-            <Button type="submit">{isEdit ? "submit" : "Submit"}</Button>
+            <Button type="submit">Submit</Button>
         </div>
         </Form>
         )}

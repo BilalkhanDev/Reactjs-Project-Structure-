@@ -8,7 +8,7 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import FleetService from "../../../../services/fleetService/index.js";
 import * as Yup from 'yup';
 
-export default function Weight({  isEdit = false, initialData = {}, fleetId }) {
+export default function Weight({  initialData = {}, fleetId }) {
     const navigate = useNavigate();
 
     const [formValues, setFormValues] = useState({
@@ -102,7 +102,7 @@ export default function Weight({  isEdit = false, initialData = {}, fleetId }) {
                 </div>
             </div>
             <div className="flex justify-end mt-6">
-                <Button type="submit">{isEdit ? "submit" : "Submit"}</Button>
+                <Button type="submit">Submit</Button>
             </div>
             </Form>
         )}

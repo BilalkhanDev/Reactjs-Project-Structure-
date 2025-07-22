@@ -23,7 +23,7 @@ const validationSchema = Yup.object({
   rearTirePSI: Yup.string().required('Rear Tire PSI is required'),
 });
 
-const WheelAndTires = ({ isEdit = false, initialData = {}, onClose }) => {
+const WheelAndTires = ({ initialData = {}, onClose }) => {
     const initialValues = {
         driveType: initialData?.driveType || '',
         brakeSystem: initialData?.brakeSystem || '',

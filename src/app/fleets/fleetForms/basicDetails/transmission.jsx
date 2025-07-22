@@ -17,7 +17,7 @@ const validationSchema = Yup.object({
   transmissionGears: Yup.string().required('Transmission Gears are required'),
 });
 
-const Transmission = ({  isEdit = false, initialData = {}, fleetId }) => {
+const Transmission = ({  initialData = {}, fleetId }) => {
   const navigate = useNavigate();
   const [formValues, setFormValues] = useState({
     transmissionSummary: initialData?.transmissionSummary || '',
@@ -153,7 +153,7 @@ const Transmission = ({  isEdit = false, initialData = {}, fleetId }) => {
             </div>
 
             <div className="flex justify-end mt-6">
-              <Button type="submit">{isEdit ? "submit" : "Submit"}</Button>
+              <Button type="submit">Submit</Button>
             </div>
           </Form>
         )}
