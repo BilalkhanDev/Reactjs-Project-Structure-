@@ -4,10 +4,24 @@
 @theme {
   --font-sans: Quicksand, sans-serif;
   --font-sans--font-feature-settings: 'cv11';
-  --color-primary: #3F7D58;
+
+/* color code: #3F7D58 */
+
+  --color-primary: oklch(53.746% 0.08741 155.73);
+  --color-primary-50: oklch(96.874% 0.01072 158.85);
+  --color-primary-100: oklch(92.593% 0.02492 160.57);
+  --color-primary-200: oklch(84.002% 0.05453 159.29);
+  --color-primary-300: oklch(75.444% 0.08502 157.17);
+  --color-primary-400: oklch(66.837% 0.11158 155.62);
+  --color-primary-500: oklch(53.746% 0.08741 155.73);
+  --color-primary-600: oklch(46.264% 0.0736 155.74);
+  --color-primary-700: oklch(38.781% 0.05976 156.32);
+  --color-primary-800: oklch(30.587% 0.04432 156.54);
+  --color-primary-900: oklch(21.808% 0.02733 156.9);
+  --color-primary-950: oklch(17.113% 0.01718 159.66);
+
 }
 
-
-.react-datepicker-wrapper{
+.react-datepicker-wrapper {
   @apply w-full border border-zinc-950/10 hover:border-zinc-950/20;
 }

@@ -1,7 +1,10 @@
 import {
   EyeIcon,
   ChevronDownIcon,
-  FunnelIcon
+  FunnelIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MagnifyingGlassIcon
 } from "@heroicons/react/24/outline";
 import {
   Table,
@@ -14,14 +17,8 @@ import {
 import { StatusBadge, toSentenceCase } from "../../common/extras";
 import { NavLink } from "react-router-dom";
 import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from '../../../components/dropdown';
-import {
-  Pagination,
-  PaginationGap,
-  PaginationList,
-  PaginationNext,
-  PaginationPage,
-  PaginationPrevious,
-} from '../../../components/pagination'
+import { Checkbox, CheckboxField } from '../../../components/checkbox';
+import { Input, InputGroup } from '../../../components/input';
 
 const FleetListTable = ({ fleets }) => {
   const header = [
@@ -41,7 +38,7 @@ const FleetListTable = ({ fleets }) => {
   ];
   return (
     <>
-    <div className="mb-4 bg-gray-100 p-2 rounded-md">
+    <div className="mb-4 bg-gray-100 p-4 rounded-md">
       {/* Tabs */}
       <div className="flex items-center justify-between pb-2">
         <div className="flex gap-4 text-sm font-medium text-gray-600">
@@ -57,11 +54,10 @@ const FleetListTable = ({ fleets }) => {
       <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
         {/* Left controls */}
         <div className="flex gap-2 flex-wrap items-center">
-          <input
-            type="text"
-            placeholder="Search"
-            className="border rounded px-3 py-1 text-sm"
-          />
+          <InputGroup>
+            <MagnifyingGlassIcon />
+            <Input name="search" placeholder="Search&hellip;" aria-label="Search" />
+          </InputGroup>
           <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
             {/* Asset Type */}
             <div className="relative">
@@ -128,14 +124,34 @@ const FleetListTable = ({ fleets }) => {
               </button> */}
             </div>
           </div>
-          </div>
+        </div>  
+        {/* Right controls */}
+        <div className="flex justify-end items-center text-sm gap-2">
+          <span className="text-gray-600">1 – 100 of 150</span>
+
+          <button
+            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+            disabled
+          >
+            <ChevronLeftIcon className="size-4"/>
+          </button>
+
+          <button
+            className="w-8 h-8 flex items-center justify-center border rounded"
+            onClick={() => {/* your next page logic */}}
+          >
+            <ChevronRightIcon className="size-4" />
+          </button>
+        </div>
       </div>
     </div>
-    <Table bleed className="overflow-x-auto border border-gray-200 m-2 rounded-md">
+    <Table bleed className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full">
       <TableHead>
         <TableRow>
-          <TableHeader className="w-4">
-            <input type="checkbox" />
+          <TableHeader className="first:pl-5">
+            <CheckboxField>
+              <Checkbox name="discoverability" value="show_on_events_page" />
+            </CheckboxField>
           </TableHeader>
           {header.slice(1).map((item, index) => (
             <TableHeader key={index} className="text-left">
@@ -147,8 +163,10 @@ const FleetListTable = ({ fleets }) => {
       <TableBody>
       {fleets && fleets.length > 0 && fleets.map((fleet) => (
         <TableRow key={fleet._id}>
-          <TableCell className="w-4">
-            <input type="checkbox" />
+          <TableCell className="first:pl-5">
+            <CheckboxField>
+              <Checkbox name="discoverability" value="show_on_events_page" />
+            </CheckboxField>
           </TableCell>
           <TableCell className="font-medium flex items-center gap-2">
             {fleet?.imageUrl ? (
@@ -191,26 +209,7 @@ const FleetListTable = ({ fleets }) => {
           </TableRow>
         ))}
       </TableBody>
-
-    </Table>
-      {/* Right controls */}
-      <div className="flex justify-end gap-2 items-center text-sm">
-        <Pagination>
-          <PaginationPrevious href="?page=2" />
-          <PaginationList>
-            <PaginationPage href="?page=1" current>1</PaginationPage>
-            <PaginationPage href="?page=2">2</PaginationPage>
-            {/* <PaginationPage href="?page=3">
-              3
-            </PaginationPage>
-            <PaginationPage href="?page=4">4</PaginationPage>
-            <PaginationGap /> */}
-            {/* <PaginationPage href="?page=65">65</PaginationPage>
-            <PaginationPage href="?page=66">66</PaginationPage> */}
-          </PaginationList>
-          <PaginationNext href="?page=4" />
-        </Pagination>
-      </div>
+    </Table> 
     </>
   );
 };
