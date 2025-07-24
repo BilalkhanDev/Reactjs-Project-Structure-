@@ -1,10 +1,13 @@
 import React from "react";
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Field, Label } from '../../../../components/fieldset';
 import { Input } from '../../../../components/input';
 import { Button } from '../../../../components/button';
 import { Select } from "../../../../components/select";
 import { Formik, Form, ErrorMessage } from 'formik';
 import { transmissionTypes, capitalize } from "../../../common/extras";
+import FleetService from "../../../../services/fleetService/index.js";
 import * as Yup from 'yup';
 
 const validationSchema = Yup.object({
@@ -14,18 +17,44 @@ const validationSchema = Yup.object({
   transmissionGears: Yup.string().required('Transmission Gears are required'),
 });
 
-const Transmission = ({ isEdit = false, initialData = {}, onClose }) => {
-  const initialValues = {
+const Transmission = ({  initialData = {}, fleetId }) => {
+  const navigate = useNavigate();
+  const [formValues, setFormValues] = useState({
     transmissionSummary: initialData?.transmissionSummary || '',
     transmissionBrand: initialData?.transmissionBrand || '',
     transmissionType: initialData?.transmissionType || '',
     transmissionGears: initialData?.transmissionGears || '',
+  })
+
+  const handleSubmit = async (values, { resetForm }) => {
+    const payload = {
+      transmission: {
+      transmissionSummary: values.transmissionSummary,
+      transmissionBrand: values.transmissionBrand,
+      transmissionType: values.transmissionType,
+      transmissionGears: values.transmissionGears,
+      },
   };
 
-  const handleSubmit = (values, { resetForm }) => {
-    console.log("Submitted:", values);
-    resetForm();
-    onClose?.(); 
+    try {
+      await FleetService.addTransmission(fleetId, payload);
+      console.log("Submitted:", payload);
+
+      
+      setFormValues({
+      transmissionSummary: values.transmissionSummary,
+      transmissionBrand: values.transmissionBrand,
+      transmissionType: values.transmissionType,
+      transmissionGears: values.transmissionGears,
+      });
+
+      
+      resetForm({ values });
+      navigate(`/fleets/${fleetId}`);
+      
+  } catch (error) {
+      console.error("Error submitting weight data:", error);
+    }
   };
 
   return (
@@ -35,10 +64,10 @@ const Transmission = ({ isEdit = false, initialData = {}, onClose }) => {
       </div>
 
       <Formik
-        initialValues={initialValues}
+        initialValues={formValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
-        enableReinitialize={true}
+        enableReinitialize={false}
       >
         {({ values, handleChange }) => (
           <Form>
@@ -124,7 +153,7 @@ const Transmission = ({ isEdit = false, initialData = {}, onClose }) => {
             </div>
 
             <div className="flex justify-end mt-6">
-              <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
+              <Button type="submit">Submit</Button>
             </div>
           </Form>
         )}

@@ -168,6 +168,7 @@ const Specifications = () => {
           />
           </div>
           <div className="space-y-2 text-sm">
+            <div className="flex justify-between"><span className="text-zinc-500">Summary</span><span>{transmission.transmissionSummary || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{transmission.transmissionBrand || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Type</span><span>{transmission.transmissionType === 0 ? "Automatic" : "Manual"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Gears</span><span>{transmission.transmissionGears || "-"}</span></div>

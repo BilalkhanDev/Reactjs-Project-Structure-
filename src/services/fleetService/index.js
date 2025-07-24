@@ -184,5 +184,80 @@ const FleetService = {
       throw error;
     }
   },
-};
+
+  async getEquipments() {
+  try {
+    const resp = await api.post("/common/equipment", { token }); 
+    return resp.data;
+  } catch (error) {
+    console.error("Failed to fetch equipment options", error);
+  };
+  },
+
+async addServiceHistory(payload) {
+  try {
+    const resp = await api.post("service", payload); // change to POST and pass data
+    return resp.data;
+  } catch (error) {
+    console.error("Service Creation Failed", error);
+    throw error;
+  }
+},
+
+//Weight 
+async addWeight(fleetId, payload) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const response = await api.put(`/specification/${fleetId}`, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Failed to submit form", error.response?.data || error);
+    throw error;
+  }
+},
+
+//Transmission 
+async addTransmission(fleetId, payload) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const response = await api.put(`/specification/${fleetId}`, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Failed to submit form", error.response?.data || error);
+    throw error;
+  }
+},
+
+//Engine 
+async addEngine(fleetId, payload) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const response = await api.put(`/specification/${fleetId}`, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Failed to submit form", error.response?.data || error);
+    throw error;
+  }
+}
+
+
+}
 export default FleetService;

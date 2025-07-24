@@ -87,7 +87,7 @@ export function ApplicationLayout({ events = [], children }) {
       sidebar={
         <Sidebar>
           <SidebarHeader>
-            <div className="flex justify-center items-center">
+            <div className="flex justif-start items-center">
               <NavLink to="/" aria-label="Home">
                 <img
                   src={logo}
@@ -147,10 +147,10 @@ export function ApplicationLayout({ events = [], children }) {
                     alt="User Avatar"
                   />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm/5 font-medium text-zinc-950 dark:text-white">
+                    <span className="block truncate text-sm/5 font-medium text-white dark:text-white">
                       Erica
                     </span>
-                    <span className="block truncate text-xs/5 font-normal text-zinc-500 dark:text-zinc-400">
+                    <span className="block truncate text-xs/5 font-normal text-white dark:text-zinc-400">
                       erica@example.com
                     </span>
                   </span>
