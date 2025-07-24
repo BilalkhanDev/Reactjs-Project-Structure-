@@ -1,112 +1,108 @@
-import React from 'react'
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Field, Label } from '../../../../components/fieldset';
 import { Input } from '../../../../components/input';
 import { Button } from '../../../../components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
-import FleetService from "../../../../services/fleetService/index.js";
+import FleetService from "../../../../services/fleetService";
 import * as Yup from 'yup';
 
-export default function Weight({  initialData = {}, fleetId }) {
-    const navigate = useNavigate();
+export default function Weight({ initialData = {}, fleetId }) {
+  const navigate = useNavigate();
 
-    const [formValues, setFormValues] = useState({
-        curbWeight: initialData?.curbWeight || '',
-        grossRating: initialData?.grossRating || '',
-    });
+  const [formValues, setFormValues] = useState({
+    curbWeight: '',
+    grossRating: '',
+  });
 
-    const handleSubmit = async (values, { resetForm }) => {
-        const payload = {
-            weight: {
-            curbWeight: values.curbWeight,
-            grossRating: values.grossRating,
-            },
-        };
+  const isEditMode = !!(initialData && (initialData.curbWeight || initialData.grossRating));
 
-        try {
-            await FleetService.addWeight(fleetId, payload);
-            console.log("Submitted:", payload);
+  useEffect(() => {
+    if (initialData) {
+      setFormValues(initialData);
+    }
+  }, [initialData]);
 
-            
-            setFormValues({
-            curbWeight: values.curbWeight,
-            grossRating: values.grossRating,
-            });
-
-           
-            resetForm({ values });
-            navigate(`/fleets/${fleetId}`);
-            
-        } catch (error) {
-            console.error("Error submitting weight data:", error);
-        }
+  const handleSubmit = async (values, { resetForm }) => {
+    const payload = {
+      weight: {
+        curbWeight: values.curbWeight,
+        grossRating: values.grossRating,
+      },
     };
 
 
+    try {
+      const resp=  await FleetService.addWeight(fleetId, payload);      
+      setFormValues(values);
+      resetForm({ values });
+      navigate(`/fleets/${fleetId}`);
+    } catch (error) {
+      console.error("Error submitting weight data:", error);
+    }
+  };
 
-    const validationSchema = Yup.object({
+  const validationSchema = Yup.object({
     curbWeight: Yup.string().required('Curb Weight is required'),
     grossRating: Yup.string().required('Gross Vehicle Weight Rating is required'),
-    });
-    
-    return (
-    <>
-        <div>
-        <h2 className="text-2xl font-semibold pb-6 pt-6">Weight</h2>
-        </div>
+  });
 
-        <Formik
-            initialValues={formValues}
-            validationSchema={validationSchema}
-            onSubmit={handleSubmit}
-            enableReinitialize={false}
-        >
+  return (
+    <>
+      <div>
+        <h2 className="text-2xl font-semibold pb-6 pt-6">Weight</h2>
+      </div>
+
+      <Formik
+        initialValues={formValues}
+        validationSchema={validationSchema}
+        onSubmit={handleSubmit}
+        enableReinitialize={true}
+      >
         {({ values, handleChange }) => (
-            <Form>
+          <Form>
             <div className="grid grid-cols-2 gap-4">
-                {/* curb weight */}
-                <div>   
+              <div>
                 <Field>
-                    <Label>Curb Weight</Label>
-                    <Input
+                  <Label>Curb Weight</Label>
+                  <Input
                     type="text"
                     name="curbWeight"
                     value={values.curbWeight}
                     onChange={handleChange}
-                    />
-                    <ErrorMessage
+                  />
+                  <ErrorMessage
                     name="curbWeight"
                     component="div"
                     className="text-red-500 text-xs mt-1"
-                    />
+                  />
                 </Field>
-                </div>
+              </div>
 
-                {/* gross vehicle weight rating */}
-                <div>
+              <div>
                 <Field>
-                    <Label>Gross Vehicle Weight Rating</Label>
-                    <Input
+                  <Label>Gross Vehicle Weight Rating</Label>
+                  <Input
                     type="text"
                     name="grossRating"
                     value={values.grossRating}
                     onChange={handleChange}
-                    />
-                    <ErrorMessage
+                  />
+                  <ErrorMessage
                     name="grossRating"
                     component="div"
                     className="text-red-500 text-xs mt-1"
-                    />
+                  />
                 </Field>
-                </div>
+              </div>
             </div>
+
             <div className="flex justify-end mt-6">
-                <Button type="submit">Submit</Button>
+              <Button type="submit">{isEditMode ? "Update" : "Submit"}</Button>
             </div>
-            </Form>
+          </Form>
         )}
-        </Formik>
+      </Formik>
     </>
-    );
+  );
 }

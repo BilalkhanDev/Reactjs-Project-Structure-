@@ -186,12 +186,13 @@ const FleetService = {
   },
 
   async getEquipments() {
-  try {
-    const resp = await api.post("/common/equipment", { token }); 
-    return resp.data;
-  } catch (error) {
-    console.error("Failed to fetch equipment options", error);
-  };
+    const token = localStorage.getItem("external-api-token");
+    try {
+      const resp = await api.post("/common/equipment", { token }); 
+      return resp.data;
+    } catch (error) {
+      console.error("Failed to fetch equipment options", error);
+    };
   },
 
 async addServiceHistory(payload) {
@@ -256,8 +257,7 @@ async addEngine(fleetId, payload) {
     console.error("Failed to submit form", error.response?.data || error);
     throw error;
   }
-}
-
+},
 
 }
 export default FleetService;

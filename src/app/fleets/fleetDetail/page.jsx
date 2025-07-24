@@ -13,7 +13,7 @@ import { Button } from "../../../components/button";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState, Fragment } from "react";
 import FleetForm from "../../fleets/fleetForms/page.jsx";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 
 function classNames(...classes) {
@@ -44,8 +44,10 @@ export default function FleetDetails() {
     },
   ];
   const navigate = useNavigate();
+  const { fleetId } = useParams();
   const handleCreateFleet = () => {
-    navigate("/fleets/:id/edit"); 
+    console.log("FleetId",fleetId)
+    navigate(`/fleets/${fleetId}/edit`);
   };
 
   return (

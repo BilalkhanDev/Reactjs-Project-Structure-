@@ -105,11 +105,18 @@ const Specifications = () => {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-zinc-500">Engine Summary</span><span>{engine.engineSummary || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{engine.engineBrand || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Aspiration</span><span>{engine.aspiration || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Block Type</span><span>{engine.blockType || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Bore</span><span>{engine.bore || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Compression</span><span>{engine.compression || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Cylinders</span><span>{engine.cylinders || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Displacement</span><span>{engine.displacement || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Fuel Induction</span><span>{engine.fuelInduction || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Max HP</span><span>{engine.maxHP || "-"} </span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Max Torque</span><span>{engine.maxTorque || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Cylinders</span><span>{engine.cylinders || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Compression</span><span>{engine.compression || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Redline RPM</span><span>{engine.redlineRPM || "-"} </span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Stroke</span><span>{engine.stroke || "-"} </span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Valves</span><span>{engine.valves || "-"} </span></div>
           </div>
         </div>
 

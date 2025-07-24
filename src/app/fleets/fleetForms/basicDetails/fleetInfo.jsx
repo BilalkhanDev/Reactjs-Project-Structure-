@@ -8,7 +8,7 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Textarea } from "../../../../components/textarea.jsx";
 import { capacityOptions, capitalize, fuelTypes, bodyTypes } from "../../../common/extras.jsx";
-import FleetService from "../../../../services/fleetService/index.js";
+import { useFleetExtras } from "../../../common/extras.jsx";
 import { useLocation } from "react-router-dom";
 
 
@@ -91,108 +91,18 @@ const FleetInformation = () => {
         resetForm();
     };
 
-    // Service Area
+    const {
+        selectedServiceAreas,
+        setSelectedServiceAreas,
+        serviceAreaOptions,
+        losOptions,
+        selectedFundingSources,
+        setSelectedFundingSources,
+        fundingSourceOptions,
+        spaceTypeOptions,
+        equipmentOptions,
+    } = useFleetExtras();
 
-    const [selectedServiceAreas, setSelectedServiceAreas] = useState([]);
-    const [serviceAreaOptions, setServiceAreaOptions] = useState([]);
-
-    useEffect(() => {
-    async function fetchServiceAreas() {
-        try {
-        const response = await FleetService.getServiceAreas();
-        const formattedOptions = response.map(area => ({
-            label: area.name,
-            value: area.id,
-            color: '#007bff' 
-        }));
-        setServiceAreaOptions(formattedOptions);
-        } catch (error) {
-        console.error("Service Area fetch failed:", error);
-        }
-    }
-
-    fetchServiceAreas();
-    }, []);
-
-    // Level OF Service
-
-    const [losOptions, setLosOptions] = useState([]);
-
-    useEffect(() => {
-        async function fetchLOSOptions() {
-        try {
-            const response = await FleetService.getLOSOptions();
-            setLosOptions(response || []);
-        } catch (error) {
-            console.error("LOS fetch failed:", error);
-        }
-        }
-
-        fetchLOSOptions();
-    }, []);
-
-    //Funding Sources
-
-    const [selectedFundingSources, setSelectedFundingSources] = useState([]);
-    const [fundingSourceOptions, setFundingSourceOptions] = useState([]);
-
-    useEffect(() => {
-    async function fetchFundingSources() {
-        try {
-        const response = await FleetService.getFundingSources();
-        const formatted = response.map(source => ({
-            label: source.name,
-            value: source.id,
-            color: '#6c5ce7' 
-        }));
-        setFundingSourceOptions(formatted);
-        } catch (error) {
-        console.error("Funding source fetch failed:", error);
-        }
-    }
-
-    fetchFundingSources();
-    }, []);
-
-    //Space types
-
-    const [spaceTypeOptions, setSpaceTypeOptions] = useState([]);
-
-    useEffect(() => {
-    async function fetchSpaceTypes() {
-        try {
-        const response = await FleetService.getSpaceTypes();
-        setSpaceTypeOptions(response || []);
-        } catch (error) {
-        console.error("Space Type fetch failed:", error);
-        }
-    }
-
-    fetchSpaceTypes();
-    }, []);
-
-    //Equipments
-
-    const [selectedEquipments, setSelectedEquipments] = useState([]);
-    const [equipmentOptions, setEquipmentOptions] = useState([]);
-
-    useEffect(() => {
-    async function fetchEquipments() {
-        try {
-        const response = await FleetService.getEquipments();
-        const formatted = response.map(e => ({
-            label: e.name,
-            value: e.id,
-            color: '#17a2b8' // optional color
-        }));
-        setEquipmentOptions(formatted);
-        } catch (error) {
-        console.error("Equipment fetch failed:", error);
-        }
-    }
-
-    fetchEquipments();
-    }, []);
     
     const location = useLocation();
 
@@ -211,7 +121,7 @@ const FleetInformation = () => {
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
             >
-                {({ values, handleChange }) => (
+                {({ values, handleChange, setFieldValue }) => (
                     <Form>
                         <div className="grid grid-cols-2 gap-4">
                             <div>
@@ -234,8 +144,9 @@ const FleetInformation = () => {
                                 <Field>
                                     <Label>Service Area(s)</Label>
                                     <MultiSelect
+                                        name="serviceAreas"
                                         options={serviceAreaOptions}
-                                        value={selectedServiceAreas}
+                                        value={values.serviceAreaOptions}
                                         onChange={setSelectedServiceAreas}
                                         placeholder="--Select Service Area(s)--"
                                     />
@@ -250,25 +161,26 @@ const FleetInformation = () => {
                                 <Field>
                                     <Label>Level Of Service</Label>
                                     <Select
-                                        name="losDetails"
-                                        value={values.losDetails?.id || ''}
-                                        onChange={(e) => {
+                                    name="los"
+                                    value={values.los}
+                                    onChange={(e) => {
                                         const selectedId = e.target.value;
-                                        const selectedLOS = losOptions.find(opt => opt.id === parseInt(selectedId));
-                                        setFieldValue("losDetails", selectedLOS);
-                                        }}
+                                        const selectedLOS = losOptions.find(opt => opt.id === selectedId);
+                                        setFieldValue("los", selectedId);
+                                        setFieldValue("losDetails", selectedLOS); 
+                                    }}
                                     >
-                                        <option value="">Select Level Of Service</option>
-                                        {losOptions.map((option) => (
+                                    <option value="">Select Level Of Service</option>
+                                    {losOptions.map((option) => (
                                         <option key={option.id} value={option.id}>
-                                            {option.title}
+                                        {option.title}
                                         </option>
-                                        ))}
+                                    ))}
                                     </Select>
                                     <ErrorMessage
-                                        name="losDetails"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
+                                    name="los"
+                                    component="div"
+                                    className="text-red-500 text-xs mt-1"
                                     />
                                 </Field>
                             </div>
@@ -278,12 +190,17 @@ const FleetInformation = () => {
                                     <Select
                                         name="spaceType"
                                         value={values.spaceType}
-                                        onChange={handleChange}
+                                        onChange={(e) => {
+                                            const selectedId = e.target.value;
+                                            const selectedSpaceType = spaceTypeOptions.find(opt => opt.id === selectedId);
+                                            setFieldValue("spaceType", selectedId);
+                                            setFieldValue("spaceTypeDetails", selectedSpaceType);
+                                        }}
                                     >
                                         <option value="">-- Select Space Type --</option>
                                         {spaceTypeOptions.map((option) => (
                                         <option key={option.id} value={option.id}>
-                                            {option.name}
+                                            {option.title}
                                         </option>
                                         ))}
                                     </Select>
@@ -317,22 +234,23 @@ const FleetInformation = () => {
                                     />
                                 </Field>
                                 </div>
-                            <div>
-                                <Field>
-                                    <Label>Equipments</Label>
-                                    <MultiSelect
-                                        options={equipmentOptions}
-                                        value={selectedEquipments}
-                                        onChange={setSelectedEquipments}
-                                        placeholder="--Select Equipments--"
-                                    />
-                                    <ErrorMessage
-                                        name="equipments"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
+                                <div>
+                                    <Field>
+                                        <Label>Equipments</Label>
+                                        <MultiSelect
+                                            name="equipments"
+                                            options={equipmentOptions}
+                                            value={values.equipments} 
+                                            onChange={(selected) => setFieldValue("equipments", selected)}
+                                            placeholder="--Select Equipments--"
+                                        />
+                                        <ErrorMessage
+                                            name="equipments"
+                                            component="div"
+                                            className="text-red-500 text-xs mt-1"
+                                        />
+                                    </Field>
+                                </div>
                             <div>
                                 <Field>
                                     <Label>Capacity</Label>
@@ -360,9 +278,10 @@ const FleetInformation = () => {
                                 <Field>
                                     <Label>Funding Sources</Label>
                                     <MultiSelect
+                                        name="fundingSources"
                                         options={fundingSourceOptions}
-                                        value={selectedFundingSources}
-                                        onChange={setSelectedFundingSources}
+                                        value={values.fundingSources} 
+                                        onChange={(selected) => setFieldValue("fundingSources", selected)} 
                                         placeholder="--Select Funding Sources--"
                                     />
                                     <ErrorMessage

@@ -9,97 +9,78 @@ import FleetService from "../../../../services/fleetService/index.js";
 import * as Yup from 'yup';
 import { fuelInductions, capitalize, campTypes, blockTypes, aspirations } from "../../../common/extras";
 
-const validationSchema = Yup.object({
-  engineSummary: Yup.string().required('Engine Summary is required'),
-  engineBrand: Yup.string().required('Engine Brand is required'),
-  aspiration: Yup.string().required('Aspiration is required'),
-  blockType: Yup.string().required('Block Type is required'),
-  bore: Yup.string().required('Bore is required'),
-  camType: Yup.string().required('Cam Type is required'),
-  compression: Yup.string().required('Compression is required'),
-  cylinders: Yup.string().required('Cylinders is required'),
-  displacement: Yup.string().required('Displacement is required'),
-  fuelInduction: Yup.string().required('Fuel Induction is required'),
-  maxHP: Yup.string().required('Max HP is required'),
-  maxTorque: Yup.string().required('Max Torque is required'),
-  redlineRPM: Yup.string().required('Redline RPM is required'),
-  stroke: Yup.string().required('Stroke is required'),
-  valves: Yup.string().required('Valves is required'),
-});
 
 const Engine = ({  initialData = {}, fleetId }) => {
     const navigate = useNavigate();
     
     const [formValues, setFormValues] = useState({
-        engineSummary: initialData?.engineSummary || '',
-        engineBrand: initialData?.engineBrand || '',
-        aspiration: initialData?.aspiration || '',
-        blockType: initialData?.blockType || '',
-        bore: initialData?.bore || '',
-        camType: initialData?.camType || '',
-        compression: initialData?.compression || '',
-        cylinders: initialData?.cylinders || '',
-        displacement: initialData?.displacement || '',
-        fuelInduction: initialData?.fuelInduction || '',
-        maxHP: initialData?.maxHP || '',
-        maxTorque: initialData?.maxTorque || '',
-        redlineRPM: initialData?.redlineRPM || '',
-        stroke: initialData?.stroke || '',
-        valves: initialData?.valves || ''
+        engineSummary: '',
+        engineBrand: '',
+        aspiration: '',
+        blockType: '',
+        bore: '',
+        camType: '',
+        compression: '',
+        cylinders: '',
+        displacement: '',
+        fuelInduction: '',
+        maxHP: '',
+        maxTorque: '',
+        redlineRPM: '',
+        stroke: '',
+        valves: ''
     });
 
+    const isEditMode = !!(initialData && (initialData.engineSummary || initialData.engineBrand || initialData.aspiration || initialData.blockType || initialData.bore || initialData.camType || initialData.compression || initialData.cylinders || initialData.displacement || initialData.fuelInduction || initialData.maxHP || initialData.maxTorque || initialData.redlineRPM || initialData.stroke || initialData.valves));
+
     const handleSubmit = async (values, { resetForm }) => {
-        const payload = {
-            engine: {
-                engineSummary: initialData?.engineSummary,
-                engineBrand: initialData?.engineBrand,
-                aspiration: initialData?.aspiration,
-                blockType: initialData?.blockType,
-                bore: initialData?.bore,
-                camType: initialData?.camType,
-                compression: initialData?.compression,
-                cylinders: initialData?.cylinders,
-                displacement: initialData?.displacement,
-                fuelInduction: initialData?.fuelInduction,
-                maxHP: initialData?.maxHP,
-                maxTorque: initialData?.maxTorque,
-                redlineRPM: initialData?.redlineRPM,
-                stroke: initialData?.stroke,
-                valves: initialData?.valves
-            },
-        };
-
-        try {
-            await FleetService.addEngine(fleetId, payload);
-            console.log("Submitted:", payload);
-
-            
-            setFormValues({
-                engineSummary: initialData?.engineSummary,
-                engineBrand: initialData?.engineBrand,
-                aspiration: initialData?.aspiration,
-                blockType: initialData?.blockType,
-                bore: initialData?.bore,
-                camType: initialData?.camType,
-                compression: initialData?.compression,
-                cylinders: initialData?.cylinders,
-                displacement: initialData?.displacement,
-                fuelInduction: initialData?.fuelInduction,
-                maxHP: initialData?.maxHP,
-                maxTorque: initialData?.maxTorque,
-                redlineRPM: initialData?.redlineRPM,
-                stroke: initialData?.stroke,
-                valves: initialData?.valves
-            });
-
-           
-            resetForm({ values });
-            navigate(`/fleets/${fleetId}`);
-            
-        } catch (error) {
-            console.error("Error submitting weight data:", error);
-        }
+    const payload = {
+      engine: {
+        engineSummary: values.engineSummary,
+        aspiration: values.aspiration,
+        blockType: values.blockType,
+        bore: values.bore,
+        camType: values.camType,
+        compression: values.compression,
+        cylinders: values.cylinders,
+        displacement: values.displacement,
+        fuelInduction: values.fuelInduction,
+        maxHP: values.maxHP,
+        maxTorque: values.maxTorque,
+        redlineRPM: values.redlineRPM,
+        stroke: values.stroke,
+        valves: values.valves
+      },
     };
+
+
+    try {
+      const resp=  await FleetService.addEngine(fleetId, payload);      
+      setFormValues(values);
+      resetForm({ values });
+      navigate(`/fleets/${fleetId}`);
+    } catch (error) {
+      console.error("Error submitting engine data:", error);
+    }
+  };
+
+  const validationSchema = Yup.object({
+    engineSummary: Yup.string().required('Engine Summary is required'),
+    engineBrand: Yup.string().required('Engine Brand is required'),
+    aspiration: Yup.string().required('Aspiration is required'),
+    blockType: Yup.string().required('Block Type is required'),
+    bore: Yup.string(),
+    camType: Yup.string().required('Cam Type is required'),
+    compression: Yup.string().required('Compression is required'),
+    cylinders: Yup.string().required('Cylinders is required'),
+    displacement: Yup.string().required('Displacement is required'),
+    fuelInduction: Yup.string().required('Fuel Induction is required'),
+    maxHP: Yup.string().required('Max HP is required'),
+    maxTorque: Yup.string().required('Max Torque is required'),
+    redlineRPM: Yup.string().required('Redline RPM is required'),
+    stroke: Yup.string().required('Stroke is required'),
+    valves: Yup.string().required('Valves is required'),
+});
 
     return (
         <>
@@ -392,7 +373,7 @@ const Engine = ({  initialData = {}, fleetId }) => {
             </div>
         </div>
         <div className="flex justify-end mt-6">
-            <Button type="submit">Submit</Button>
+            <Button type="submit">{isEditMode ? "Update" : "Submit"}</Button>
         </div>
         </Form>
         )}

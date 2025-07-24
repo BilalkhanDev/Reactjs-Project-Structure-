@@ -1,5 +1,4 @@
-import React from "react";
-import { useState } from 'react';
+import React , { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Field, Label } from '../../../../components/fieldset';
 import { Input } from '../../../../components/input';
@@ -10,52 +9,52 @@ import { transmissionTypes, capitalize } from "../../../common/extras";
 import FleetService from "../../../../services/fleetService/index.js";
 import * as Yup from 'yup';
 
-const validationSchema = Yup.object({
-  transmissionSummary: Yup.string().required('Transmission Summary is required'),
-  transmissionBrand: Yup.string().required('Transmission Brand is required'),
-  transmissionType: Yup.string().required('Transmission Type is required'),
-  transmissionGears: Yup.string().required('Transmission Gears are required'),
-});
+
 
 const Transmission = ({  initialData = {}, fleetId }) => {
   const navigate = useNavigate();
+
   const [formValues, setFormValues] = useState({
-    transmissionSummary: initialData?.transmissionSummary || '',
-    transmissionBrand: initialData?.transmissionBrand || '',
-    transmissionType: initialData?.transmissionType || '',
-    transmissionGears: initialData?.transmissionGears || '',
-  })
+    transmissionSummary: '',
+    transmissionBrand:  '',
+    transmissionType:  '',
+    transmissionGears: '',
+  });
+
+  const isEditMode = !!(initialData && (initialData.transmissionSummary || initialData.transmissionBrand || initialData.transmissionType || initialData.transmissionGears));
+
+  useEffect(() => {
+    if (initialData) {
+      setFormValues(initialData);
+    }
+  }, [initialData]);
 
   const handleSubmit = async (values, { resetForm }) => {
     const payload = {
       transmission: {
-      transmissionSummary: values.transmissionSummary,
-      transmissionBrand: values.transmissionBrand,
-      transmissionType: values.transmissionType,
-      transmissionGears: values.transmissionGears,
+        transmissionSummary: values.transmissionSummary,
+        transmissionBrand: values.transmissionBrand,
+        transmissionType: values.transmissionType,
+        transmissionGears: values.transmissionGears,
       },
-  };
+    };
 
     try {
-      await FleetService.addTransmission(fleetId, payload);
-      console.log("Submitted:", payload);
-
-      
-      setFormValues({
-      transmissionSummary: values.transmissionSummary,
-      transmissionBrand: values.transmissionBrand,
-      transmissionType: values.transmissionType,
-      transmissionGears: values.transmissionGears,
-      });
-
-      
+      const resp=  await FleetService.addTransmission(fleetId, payload);   
+      setFormValues(values);
       resetForm({ values });
       navigate(`/fleets/${fleetId}`);
-      
-  } catch (error) {
-      console.error("Error submitting weight data:", error);
+    } catch (error) {
+      console.error("Error submitting transmission data:", error);
     }
   };
+
+  const validationSchema = Yup.object({
+    transmissionSummary: Yup.string().required('Transmission Summary is required'),
+    transmissionBrand: Yup.string().required('Transmission Brand is required'),
+    transmissionType: Yup.string().required('Transmission Type is required'),
+    transmissionGears: Yup.string().required('Transmission Gears are required'),
+  });
 
   return (
     <>
@@ -67,7 +66,7 @@ const Transmission = ({  initialData = {}, fleetId }) => {
         initialValues={formValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
-        enableReinitialize={false}
+        enableReinitialize={true}
       >
         {({ values, handleChange }) => (
           <Form>
@@ -153,7 +152,9 @@ const Transmission = ({  initialData = {}, fleetId }) => {
             </div>
 
             <div className="flex justify-end mt-6">
-              <Button type="submit">Submit</Button>
+              <div className="flex justify-end mt-6">
+                <Button type="submit">{isEditMode ? "Update" : "Submit"}</Button>
+              </div>
             </div>
           </Form>
         )}
