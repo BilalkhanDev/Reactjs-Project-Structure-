@@ -16,132 +16,173 @@ const FleetService = {
     }
   },
 
-async getFleetsOverview(fleetId) {
-  const token = localStorage.getItem("external-api-token");
+  async getFleetsOverview(fleetId) {
+    const token = localStorage.getItem("external-api-token");
 
-  try {
-    const resp = await api.post("fleet/get-specific", {
-      token,
-      id:fleetId
-    });
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+    try {
+      const resp = await api.post("fleet/get-specific", {
+        token,
+        id: fleetId,
+      });
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
 
-async getFleetsSpecifications(fleetId) {
-  try {
-    const resp = await api.get(`specification/${fleetId}`, {
-    });
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+  async getFleetsSpecifications(fleetId) {
+    try {
+      const resp = await api.get(`specification/${fleetId}`, {});
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
 
-async getAllInspections() {
-  try {
-    const resp = await api.get("inspection", {
-    });
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+  async getAllInspections() {
+    try {
+      const resp = await api.get("inspection", {});
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
 
-async getAllServiceHistory(fleetId) {
-  console.log("fleetId",fleetId)
-  try {
-    const resp = await api.get(`service/fleet/${fleetId}`, {
-    });
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+  async getAllServiceHistory(fleetId) {
+    console.log("fleetId", fleetId);
+    try {
+      const resp = await api.get(`service/fleet/${fleetId}`, {});
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
 
-async addServiceHistory(payload) {
-  try {
-    const resp = await  apiMultipart.post("/service", payload);
-    return resp.data;
-  } catch (error) {
-    console.error("Service Creation Failed", error);
-    throw error;
-  }
-},
+  async addServiceHistory(payload) {
+    try {
+      const resp = await apiMultipart.post("/service", payload);
+      return resp.data;
+    } catch (error) {
+      console.error("Service Creation Failed", error);
+      throw error;
+    }
+  },
 
-async addIssues(payload) {
-  try {
-    const resp = await  apiMultipart.post("issue/create", payload);
-    return resp.data;
-  } catch (error) {
-    console.error("Service Creation Failed", error);
-    throw error;
-  }
-},
+  async getServiceHistory(serviceId) {
+    try {
+      const resp = await apiMultipart.get(`service/${serviceId}`);
+      return resp.data;
+    } catch (error) {
+      console.error("Service Creation Failed", error);
+      throw error;
+    }
+  },
 
-async getLos() {
-   const token = localStorage.getItem("external-api-token");
-  try {
-    const resp = await api.post("common/los", { token
-    });
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+  async updateServiceHistory(serviceId, formData) {
+    try {
+      const resp = await apiMultipart.put(`service/${serviceId}`, formData); // or PATCH if that's what your API uses
+      return resp.data;
+    } catch (error) {
+      console.error("Service update failed", error);
+      throw error;
+    }
+  },
 
-async getFundingSourec() {
-   const token = localStorage.getItem("external-api-token");
-  try {
-    const resp = await api.post("common/fs", {token});
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+  async addIssues(payload) {
+    try {
+      const resp = await apiMultipart.post("issue/create", payload);
+      return resp.data;
+    } catch (error) {
+      console.error("Service Creation Failed", error);
+      throw error;
+    }
+  },
+  async getIssues(serviceId) {
+    try {
+      const resp = await apiMultipart.get(`issue/service/${serviceId}`);
+      return resp.data;
+    } catch (error) {
+      console.error("Service Creation Failed", error);
+      throw error;
+    }
+  },
 
-async getServiceArea() {
-  const token = localStorage.getItem("external-api-token");
-  try {
-    const resp = await api.post("common/serviceArea", {token
-    });
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+  async getIssuesById(issueId) {
+    try {
+      const resp = await apiMultipart.get(`issue/${issueId}`);
+      return resp.data;
+    } catch (error) {
+      console.error("Service Creation Failed", error);
+      throw error;
+    }
+  },
 
-async getSpaceTypes() {
-  const token = localStorage.getItem("external-api-token");
-  try {
-    const resp = await api.post("common/spaceTypes", {token
-    });
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+  async updateIssue(issueId) {
+    try {
+      const resp = await apiMultipart.put(`issue/${issueId}`);
+      return resp.data;
+    } catch (error) {
+      console.error("Service Creation Failed", error);
+      throw error;
+    }
+  },
 
-async getVendor() {
-  try {
-    const resp = await api.get("vendor", {
-    });
-    return resp.data;
-  } catch (error) {
-    console.error("Fleet Fetch Failed", error);
-    throw error;
-  }
-},
+  async getLos() {
+    const token = localStorage.getItem("external-api-token");
+    try {
+      const resp = await api.post("common/los", { token });
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
 
+  async getFundingSourec() {
+    const token = localStorage.getItem("external-api-token");
+    try {
+      const resp = await api.post("common/fs", { token });
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
+
+  async getServiceArea() {
+    const token = localStorage.getItem("external-api-token");
+    try {
+      const resp = await api.post("common/serviceArea", { token });
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
+
+  async getSpaceTypes() {
+    const token = localStorage.getItem("external-api-token");
+    try {
+      const resp = await api.post("common/spaceTypes", { token });
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
+
+  async getVendor() {
+    try {
+      const resp = await api.get("vendor", {});
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Fetch Failed", error);
+      throw error;
+    }
+  },
 };
 export default FleetService;

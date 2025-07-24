@@ -38,7 +38,7 @@ export default function SingleSignOn() {
         }
       } catch (err) {
         console.error(err);
-         window.location.href =EXTERNAL_URL
+        //  window.location.href =EXTERNAL_URL
         setError("Something went wrong while processing your secure login.");
       }
     }

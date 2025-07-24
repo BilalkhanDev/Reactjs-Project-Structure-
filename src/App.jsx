@@ -14,6 +14,7 @@ import SingleSignOn from "./auth/sos/page";
 import NotFound from "./app/common/notFound";
 import Dashboard from "./app/dashboard/page";
 import ServiceForm from "./app/fleets/serviceForm";
+import IssueModal from "./app/fleets/issue-modal";
 
 function App() {
   return (
@@ -24,13 +25,16 @@ function App() {
 
       <Route element={<ProtectRoutes />}>
         <Route path="/" element={<RootLayout />}>
-          <Route path="/" element={<Dashboard />} />
+          <Route index element={<Dashboard />} />
            <Route path="/fleets" element={<FleetList />} />
            <Route path="/fleets/:fleetId" element={<FleetDetails/>}/>
            <Route path="/fleets/add" element={<FleetInfo />} />
            <Route path="/fleet-form" element={<FleetForm />} />
            <Route path="/fleets/:id/edit" element={<FleetForm />} />
         <Route path="/fleet/:fleetId/add-service" element={<ServiceForm />} />
+        <Route path="/add-service/:serviceId?" element={<ServiceForm />} />
+         <Route path="/add-issue/:issueId?" element={<IssueModal />} />
+
 
         </Route>
         <Route path="*" element={<NotFound />} />
@@ -41,3 +45,4 @@ function App() {
 }
 
 export default App;
+

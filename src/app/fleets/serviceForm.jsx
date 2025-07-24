@@ -14,6 +14,11 @@ import { PhotoIcon } from "@heroicons/react/24/solid";
 import FleetService from "../../services/fleetService/index.js";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
+// import { useDropzone } from "react-dropzone";
+import { filterFormData } from "../common/utility.jsx";
+import { PencilSquareIcon } from "@heroicons/react/24/outline";
+import { NavLink } from "react-router-dom";
+
 import {
   Table,
   TableBody,
@@ -40,33 +45,15 @@ const validationSchema = Yup.object({
 });
 
 const ServiceForm = () => {
-  const { id } = useParams();
-  const isEditMode = !!id;
+  const { serviceId } = useParams();
+  const isEditMode = serviceId;
   const navigate = useNavigate();
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
   const [fleets, setFleets] = useState([]);
   const [vendors, setVendors] = useState([]);
-
-
-useEffect(() => {
-    const fetchFleetsAndVendors = async () => {
-      try {
-        const [fleetData, vendorData] = await Promise.all([
-          FleetService.getFleets(),
-          FleetService.getVendor(),
-        ]);
-        setFleets(fleetData || []);
-        setVendors(vendorData?.data || []);
-      } catch (error) {
-        console.error("Failed to fetch data:", error);
-      }
-    };
-
-    fetchFleetsAndVendors();
-  }, []);
-
-  const initialValues = {
-    fleetId: "",
+  const [issues, setIssues] = useState([]);
+  const [formInitials, setFormInitials] = useState({
+       fleetId: "",
     repairPriorityClass: "",
     odometer: "",
     completionDate: "",
@@ -76,43 +63,115 @@ useEffect(() => {
     comments: "",
     photos: [],
     documents: [],
-  };
+  });
 
-   const handleSubmit = async (values, { resetForm }) => {
-  try {
-      const formData = new FormData();
-      console.log("Form Values:", values);
+useEffect(() => {
+  const fetchAllData = async () => {
+    try {
+      const fleetData = await FleetService.getFleets();
+      setFleets(fleetData || []);
 
-      // Append fields
-      formData.append("fleetId", values.fleetId);
-      formData.append("repairPriorityClass", values.repairPriorityClass);
-      formData.append("odometer", values.odometer);
-      formData.append("startDate", values.startDate.toISOString());
-      formData.append("completionDate", values.completionDate.toISOString());
-      formData.append("reference", values.reference);
-      formData.append("labels", values.labels);
-      formData.append("comments", values.comments);
+      const vendorResponse = await FleetService.getVendor();
+      setVendors(vendorResponse?.data || []);
 
-      // Append files
-      values.photos.forEach((file) => formData.append("photos", file));
-      values.documents.forEach((file) => formData.append("documents", file));
-       console.log("Form Data:", values);
-      const response = await FleetService.addServiceHistory(formData, true);
-      console.log("API Response:", response);
-      resetForm();
-      navigate("/fleets");
+      // If editing, fetch the service data
+      if (serviceId) {
+        const data = await FleetService.getServiceHistory(serviceId);
+        const formattedData = {
+          ...data,
+          startDate: new Date(data.startDate),
+          completionDate: new Date(data.completionDate),
+          photos: [],
+          documents: [],
+        };
+        setFormInitials(formattedData);
+      }
     } catch (error) {
-      console.error("Error submitting service:", error);
+      console.error("Failed to fetch data:", error);
     }
   };
 
+  fetchAllData();
+}, [serviceId]);
+
+// useEffect(() => {
+//   if (isEditMode && serviceId) {
+//     const fetchServiceData = async () => {
+//       try {
+//         const data = await FleetService.getServiceHistory(serviceId);
+//         const formattedData = {
+//           ...data,
+//           startDate: new Date(data.startDate),
+//           completionDate: new Date(data.completionDate),
+//           photos: [],
+//           documents: [],
+//         };
+//         setFormInitials(formattedData);
+//       } catch (error) {
+//         console.error("Failed to fetch service data:", error);
+//       }
+//     };
+//     fetchServiceData();
+//   } else {
+//     setFormInitials(formInitials)
+//   }}, [isEditMode, serviceId]);
+
+   useEffect(() => {
+  const fetchServiceData = async () => {
+    try {
+      const data = await FleetService.getServiceHistory(serviceId);
+      const formattedData = {
+        ...data,
+        startDate: new Date(data.startDate),
+        completionDate: new Date(data.completionDate),
+        photos: [],
+        documents: [],
+      };
+      setFormInitials(formattedData);
+
+      // Fetch Issues List
+      const issuesData = await FleetService.getIssues(serviceId);
+      setIssues(issuesData || []);
+    } catch (error) {
+      console.error("Failed to fetch service data or issues:", error);
+    }
+  };
+
+  if (isEditMode && serviceId) {
+    fetchServiceData();
+  } else {
+    setFormInitials(formInitials);
+  }
+}, [isEditMode, serviceId]);
+
+
+  const handleSubmit = async (values, { resetForm }) => {
+  try {
+    const formData = filterFormData(values);
+
+    let response;
+    if (isEditMode) {
+      response = await FleetService.updateServiceHistory(serviceId, formData);
+    } else {
+      response = await FleetService.addServiceHistory(formData, true);
+    }
+
+    console.log("API Response:", response);
+    resetForm();
+    navigate("/fleets");
+  } catch (error) {
+    console.error("Error submitting form:", error);
+  }
+};
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">Add Service</h2>
-
+      <h2 className="text-2xl font-bold mb-6">
+        {isEditMode ? "Edit" : "Add Service"}
+      </h2>
       <Formik
-        initialValues={initialValues}
+        initialValues={formInitials}
+        enableReinitialize
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
@@ -125,6 +184,7 @@ useEffect(() => {
                   name="fleetId"
                   value={values.fleetId}
                   onChange={handleChange}
+                  disabled={isEditMode}
                 >
                   <option value="">Select Fleet</option>
                   {fleets.map((fleet) => (
@@ -365,39 +425,67 @@ useEffect(() => {
                             ID
                           </TableHeader>
                           <TableHeader className="text-left text-zinc-900 font-medium">
-                            Inspected By
+                            Priority
                           </TableHeader>
                           <TableHeader className="text-left text-zinc-900 font-medium">
-                            Date
+                            Reported Date
                           </TableHeader>
                           <TableHeader className="text-left text-zinc-900 font-medium">
-                            Name
+                            Assigned To
+                          </TableHeader>
+                          <TableHeader className="text-left text-zinc-900 font-medium">
+                            Reported By
                           </TableHeader>
                           <TableHeader className="text-left text-zinc-900 font-medium">
                             Description
                           </TableHeader>
+                          <TableHeader className="text-left text-zinc-900 font-medium">
+                            Action
+                          </TableHeader>
                         </TableRow>
                       </TableHead>
                       <TableBody>
-                        {[...Array(4)].map((_, i) => (
-                          <TableRow key={i}>
-                            <TableCell className="text-zinc-500">
-                              #12345
-                            </TableCell>
-                            <TableCell className="text-zinc-500">
-                              John Doe
-                            </TableCell>
-                            <TableCell className="text-zinc-500">
-                              2025-07-11
-                            </TableCell>
-                            <TableCell className="text-zinc-500">
-                              Brake Issue
-                            </TableCell>
-                            <TableCell className="text-zinc-500">
-                              Brake pads need replacement
+                        {issues.length > 0 ? (
+                          issues.map((issue) => (
+                            <TableRow>
+                              <TableCell className="text-zinc-500">
+                                {issue._id || "-"}
+                              </TableCell>
+                              <TableCell className="text-zinc-500">
+                                {issue.priority}
+                              </TableCell>
+                              <TableCell className="text-zinc-500">
+                                {new Date(
+                                  issue.reportedDate
+                                ).toLocaleDateString()}
+                              </TableCell>
+                              <TableCell className="text-zinc-500">
+                                {issue.assignedTo || "-"}
+                              </TableCell>
+                              <TableCell className="text-zinc-500">
+                                {issue.reportedBy || "-"}
+                              </TableCell>
+                              <TableCell className="text-zinc-500">
+                                {issue.description}
+                              </TableCell>
+                              <TableCell className="text-zinc-500">
+                                  <NavLink to={`/add-issue/${issue._id}`}>
+                                <PencilSquareIcon className="w-5 h-5 text-zinc-500 cursor-pointer" />
+                                  </NavLink>
+                              </TableCell>
+                               
+                            </TableRow>
+                          ))
+                        ) : (
+                          <TableRow>
+                            <TableCell
+                              colSpan={6}
+                              className="text-center text-zinc-500"
+                            >
+                              No Issues Found
                             </TableCell>
                           </TableRow>
-                        ))}
+                        )}
                       </TableBody>
                     </Table>
                   </div>
@@ -406,7 +494,7 @@ useEffect(() => {
             )}
 
             <div className="col-span-2 flex justify-end pt-6 space-x-3">
-              <Button type="submit">Save</Button>
+              <Button type="submit">{isEditMode ? "Update" : "Save"}</Button>
             </div>
           </Form>
         )}

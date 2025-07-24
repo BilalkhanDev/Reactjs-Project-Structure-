@@ -1,4 +1,4 @@
-import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/16/solid";
+import { MagnifyingGlassIcon, PlusIcon,ChevronDownIcon,} from "@heroicons/react/16/solid";
 import { Heading } from "../../../components/heading";
 import { Input, InputGroup } from "../../../components/input";
 import { Button } from "../../../components/button";
@@ -9,6 +9,12 @@ import FleetService from "../../../services/fleetService";
 import TableNoData from "../../common/noData";
 import TableSkeleton from "../../common/tableSkelton";
 import { useNavigate } from "react-router-dom";
+import {
+  Dropdown,
+  DropdownButton,
+  DropdownItem,
+  DropdownMenu,
+} from "../../../components/dropdown";
 
 const FleetList = () => {
   const [fleets, setFleets] = useState([]);
@@ -74,6 +80,9 @@ const FleetList = () => {
   const handleCreateFleet = () => {
     navigate("/fleets/add"); 
   };
+  const handleCreateService = () => {
+    navigate("/fleet/:fleetId/add-service"); 
+  };
 
   return (
     <>
@@ -106,10 +115,33 @@ const FleetList = () => {
           </div>
         </div>
 
-        <Button onClick={handleCreateFleet}>
-          <PlusIcon className="size-5" />
-          Create
-        </Button>
+        <div className="relative">
+          <Dropdown>
+            <DropdownButton
+              outline
+              className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+            >
+              Create
+              <ChevronDownIcon className="ml-1 w-4 h-4" />
+            </DropdownButton>
+            <DropdownMenu anchor="bottom end">
+              <DropdownItem
+                onClick={handleCreateFleet}
+                className="flex items-center gap-2 cursor-pointer"
+              >
+                <PlusIcon className="size-4 text-gray-600" />
+                <span>Create Fleet</span>
+              </DropdownItem>
+              <DropdownItem
+                onClick={handleCreateService}
+                className="flex items-center gap-2 cursor-pointer"
+              >
+                <PlusIcon className="size-4 text-gray-600" />
+                <span>Create Service</span>
+              </DropdownItem>
+            </DropdownMenu>
+          </Dropdown>
+        </div>
       </div>
 
       <div className="mt-10">

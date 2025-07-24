@@ -1,4 +1,4 @@
-import api from "../../request/api";
+import {api}from "../../request/api";
 
 const authService = {
   async Sos(token) {
