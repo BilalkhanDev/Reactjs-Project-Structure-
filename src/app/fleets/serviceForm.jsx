@@ -16,8 +16,10 @@ import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 // import { useDropzone } from "react-dropzone";
 import { filterFormData } from "../common/utility.jsx";
+import GenericModal from "../common/common-utility.jsx";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { NavLink } from "react-router-dom";
+import IssueModal from "./issue-modal.jsx";
 
 import {
   Table,
@@ -27,7 +29,6 @@ import {
   TableHeader,
   TableRow,
 } from "../../components/table";
-import IssueModal from "./issue-modal.jsx";
 
 const validationSchema = Yup.object({
   fleetId: Yup.string().required("FleetId is required"),
@@ -40,8 +41,8 @@ const validationSchema = Yup.object({
   reference: Yup.string().required("Reference is required"),
   labels: Yup.string().required("Label is required"),
   comments: Yup.string().required("Comment is required"),
-  photos: Yup.array().min(1, "At least one photo is required"),
-  documents: Yup.array().min(1, "At least one document is required"),
+  // photos: Yup.array().min(1, "At least one photo is required"),
+  // documents: Yup.array().min(1, "At least one document is required"),
 });
 
 const ServiceForm = () => {
@@ -52,6 +53,7 @@ const ServiceForm = () => {
   const [fleets, setFleets] = useState([]);
   const [vendors, setVendors] = useState([]);
   const [issues, setIssues] = useState([]);
+  const [issueId, setIssueId] = useState([]);
   const [formInitials, setFormInitials] = useState({
        fleetId: "",
     repairPriorityClass: "",
@@ -94,49 +96,26 @@ useEffect(() => {
   fetchAllData();
 }, [serviceId]);
 
-// useEffect(() => {
-//   if (isEditMode && serviceId) {
-//     const fetchServiceData = async () => {
-//       try {
-//         const data = await FleetService.getServiceHistory(serviceId);
-//         const formattedData = {
-//           ...data,
-//           startDate: new Date(data.startDate),
-//           completionDate: new Date(data.completionDate),
-//           photos: [],
-//           documents: [],
-//         };
-//         setFormInitials(formattedData);
-//       } catch (error) {
-//         console.error("Failed to fetch service data:", error);
-//       }
-//     };
-//     fetchServiceData();
-//   } else {
-//     setFormInitials(formInitials)
-//   }}, [isEditMode, serviceId]);
+ const fetchServiceData = async () => {
+   try {
+     const data = await FleetService.getServiceHistory(serviceId);
+     const formattedData = {
+       ...data,
+       startDate: new Date(data.startDate),
+       completionDate: new Date(data.completionDate),
+       photos: [],
+       documents: [],
+     };
+     setFormInitials(formattedData);
 
+     // Fetch Issues List
+     // const issuesData = await FleetService.getIssues(serviceId);
+     setIssues(data.issues || []);
+   } catch (error) {
+     console.error("Failed to fetch service data or issues:", error);
+   }
+ };
    useEffect(() => {
-  const fetchServiceData = async () => {
-    try {
-      const data = await FleetService.getServiceHistory(serviceId);
-      const formattedData = {
-        ...data,
-        startDate: new Date(data.startDate),
-        completionDate: new Date(data.completionDate),
-        photos: [],
-        documents: [],
-      };
-      setFormInitials(formattedData);
-
-      // Fetch Issues List
-      const issuesData = await FleetService.getIssues(serviceId);
-      setIssues(issuesData || []);
-    } catch (error) {
-      console.error("Failed to fetch service data or issues:", error);
-    }
-  };
-
   if (isEditMode && serviceId) {
     fetchServiceData();
   } else {
@@ -145,18 +124,45 @@ useEffect(() => {
 }, [isEditMode, serviceId]);
 
 
-  const handleSubmit = async (values, { resetForm }) => {
+const handleSubmit = async (values, { resetForm }) => {
   try {
-    const formData = filterFormData(values);
+    let formData;
 
-    let response;
     if (isEditMode) {
-      response = await FleetService.updateServiceHistory(serviceId, formData);
+      // --- EDIT CASE ---
+      formData = filterFormData(values);
+      console.log("Form Data (Edit):", formData);
+      const response = await FleetService.updateServiceHistory(serviceId, formData);
+      console.log("API Response:", response);
     } else {
-      response = await FleetService.addServiceHistory(formData, true);
+      // --- ADD CASE: Append Fields ---
+      formData = new FormData();
+
+      Object.entries(values).forEach(([key, value]) => {
+        if (value === null || value === undefined || value === "") return;
+
+        // Handle Date fields
+        if (value instanceof Date) {
+          formData.append(key, value.toISOString());
+        }
+        // Handle Files Arrays (if any, like photos/documents)
+        else if (Array.isArray(value) && (key === "photos" || key === "documents")) {
+          value.forEach((file) => {
+            if (file) formData.append(key, file);
+          });
+        }
+        // Normal Fields
+        else {
+          formData.append(key, value);
+        }
+      });
+
+      // Debug FormData Entries
+
+      const response = await FleetService.addServiceHistory(formData, true);
+      console.log("API Response (Add):", response);
     }
 
-    console.log("API Response:", response);
     resetForm();
     navigate("/fleets");
   } catch (error) {
@@ -164,6 +170,16 @@ useEffect(() => {
   }
 };
 
+
+  const closeModal = () => {
+    console.log("Modal Close Function Called from Parent");
+    setIsIssueModalOpen(false);
+  };
+  const handleIssueModalOpen = (id) => {
+    console.log("Issue Modal Open Function Called from Parent");
+    setIsIssueModalOpen(true);
+    setIssueId(id);
+  }
   return (
     <div>
       <h2 className="text-2xl font-bold mb-6">
@@ -408,7 +424,10 @@ useEffect(() => {
                   <h2 className="text-xl font-semibold">Issues</h2>
                   <Button
                     type="button"
-                    onClick={() => setIsIssueModalOpen(true)}
+                    onClick={() => {
+                      setIssueId(null); // 🟢 Reset issueId to null for Add Mode
+                      setIsIssueModalOpen(true);
+                    }}
                   >
                     Add Issue
                   </Button>
@@ -469,11 +488,13 @@ useEffect(() => {
                                 {issue.description}
                               </TableCell>
                               <TableCell className="text-zinc-500">
-                                  <NavLink to={`/add-issue/${issue._id}`}>
-                                <PencilSquareIcon className="w-5 h-5 text-zinc-500 cursor-pointer" />
-                                  </NavLink>
+                                <PencilSquareIcon
+                                  className="w-5 h-5 text-zinc-500 cursor-pointer"
+                                  onClick={() =>
+                                    handleIssueModalOpen(issue?._id)
+                                  }
+                                />
                               </TableCell>
-                               
                             </TableRow>
                           ))
                         ) : (
@@ -494,13 +515,23 @@ useEffect(() => {
             )}
 
             <div className="col-span-2 flex justify-end pt-6 space-x-3">
-              <Button type="submit">{isEditMode ? "Update" : "Save"}</Button>
+              <Button type="submit">Submit</Button>
             </div>
           </Form>
         )}
       </Formik>
       {isIssueModalOpen && (
-        <IssueModal onClose={() => setIsIssueModalOpen(false)} />
+        <GenericModal
+          isOpen={isIssueModalOpen}
+          title={issueId ? "Edit" : "Add"}
+          onClose={closeModal}
+        >
+          <IssueModal
+            closeModal={closeModal}
+            issueId={issueId}
+            fetchServiceData={fetchServiceData}
+          />
+        </GenericModal>
       )}
     </div>
   );
