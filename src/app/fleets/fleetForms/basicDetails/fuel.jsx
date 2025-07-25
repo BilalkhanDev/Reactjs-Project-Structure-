@@ -1,36 +1,65 @@
-import React from "react";
+import React, { useEffect, useState } from 'react';
 import { Field, Label } from '../../../../components/fieldset';
 import { Input } from '../../../../components/input';
 import { Button } from '../../../../components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
+import { useNavigate } from "react-router";
+import FleetService from "../../../../services/fleetService";
 
-export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
+export default function Fuel({ initialData = {}, fleetId }) {
+    const navigate = useNavigate();
 
-    const initialValues = {
-        fuelQuality: initialData?.fuelQuality || '',
-        fuelTank1Capacity: initialData?.fuelTank1Capacity || '',
-        fuelTank2Capacity: initialData?.fuelTank2Capacity || '',
-        oilCapacity: initialData?.oilCapacity || '',
-        epaCity: initialData?.epaCity || '',
-        epaHighway: initialData?.epaHighway || '',
-        epaCombined: initialData?.epaCombined || '',
-      };
+    const [formValues, setFormValues] = useState({
+      quality: '',
+      primary_tank_capacity: '',
+      secondary_tank_capacity: '',
+      fuelEconomy: {
+        epa_city: 0 ,
+        epa_highway: 0 ,
+        epa_combined: 0 
+      },
+      oilCapacity: 0
+    });
     
-      const handleSubmit = (values, { resetForm }) => {
-      console.log("Submitted:", values);
-      resetForm();
-      onClose?.(); 
+    useEffect(() => {
+      if (initialData) {
+        setFormValues(prev => {
+          const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
+          return isSame ? prev : initialData;
+        });
+      }
+    }, [initialData]);
+
+    const handleSubmit = async (values, { resetForm }) => {
+      const payload = {
+        fuel: {
+          quality: values.quality,
+          primary_tank_capacity: values.primary_tank_capacity,
+          secondary_tank_capacity: values.secondary_tank_capacity,
+          fuelEconomy: {
+            epa_city: values.epa_city ,
+            epa_highway: values.epa_highway,
+            epa_combined: values.epa_combined 
+          },
+          oilCapacity: values.oilCapacity
+        },
+      };
+
+
+      try {
+        const resp=  await FleetService.addFuelAndOil(fleetId, payload);      
+        setFormValues(values);
+        resetForm({ values });
+        navigate(`/fleets/${fleetId}`);
+      } catch (error) {
+        console.error("Error submitting fuel data:", error);
+      }
     };
 
     const validationSchema = Yup.object({
-      fuelQuality: Yup.string().required('Fuel Quality is required'),
-      fuelTank1Capacity: Yup.string().required('Fuel Tank 1 Capacity is required'),
-      fuelTank2Capacity: Yup.string().required('Fuel Tank 2 Capacity is required'),
-      oilCapacity: Yup.string().required('Oil Capacity is required'),
-      epaCity: Yup.string().required('EPA City is required'),
-      epaHighway: Yup.string().required('EPA Highway is required'),
-      epaCombined: Yup.string().required('EPA Combined is required'),
+      quality: Yup.string().required('Fuel quality is required'),
+      primary_tank_capacity: Yup.string().required('Primary tank capacity is required'),
     });
     
   return (
@@ -40,7 +69,7 @@ export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
         </div>
   
         <Formik
-          initialValues={initialValues}
+          initialValues={formValues}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
           enableReinitialize={true}
@@ -54,12 +83,12 @@ export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
                     <Label>Fuel Quality</Label>
                     <Input
                       type="text"
-                      name="fuelQuality"
-                      value={values.fuelQuality}
+                      name="quality"
+                      value={values.quality}
                       onChange={handleChange}
                     />
                     <ErrorMessage
-                      name="fuelQuality"
+                      name="quality"
                       component="div"
                       className="text-red-500 text-xs mt-1"
                     />
@@ -69,15 +98,15 @@ export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
                 {/* Fuel Tank 1 capacity */}
                 <div>
                   <Field>
-                    <Label>Fuel Tank 1 Capacity</Label>
+                    <Label>Primary Tank Capacity</Label>
                     <Input
                       type="text"
-                      name="fuelTank1Capacity"
-                      value={values.fuelTank1Capacity}
+                      name="primary_tank_capacity"
+                      value={values.primary_tank_capacity}
                       onChange={handleChange}
                     />
                     <ErrorMessage
-                      name="fuelTank1Capacity"
+                      name="primary_tank_capacity"
                       component="div"
                       className="text-red-500 text-xs mt-1"
                     />
@@ -87,15 +116,15 @@ export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
                 {/* Fuel Tank 2 capacity */}
                 <div>
                   <Field>
-                    <Label>Fuel Tank 2 Capacity</Label>
+                    <Label>Secondary Tank Capacity</Label>
                     <Input
                       type="text"
-                      name="fuelTank2Capacity"
-                      value={values.fuelTank2Capacity}
+                      name="secondary_tank_capacity"
+                      value={values.secondary_tank_capacity}
                       onChange={handleChange}
                     />
                     <ErrorMessage
-                      name="fuelTank2Capacity"
+                      name="secondary_tank_capacity"
                       component="div"
                       className="text-red-500 text-xs mt-1"
                     />
@@ -132,12 +161,12 @@ export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
                     <Label>EPA City</Label>
                     <Input
                       type="text"
-                      name="epaCity"
-                      value={values.epaCity}
+                      name="epa_city"
+                      value={values.epa_city}
                       onChange={handleChange}
                     />
                     <ErrorMessage
-                      name="epaCity"
+                      name="epa_city"
                       component="div"
                       className="text-red-500 text-xs mt-1"
                     />
@@ -149,12 +178,12 @@ export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
                     <Label>EPA Highway</Label>
                     <Input
                       type="text"
-                      name="epaHighway"
-                      value={values.epaHighway}
+                      name="epa_highway"
+                      value={values.epa_highway}
                       onChange={handleChange}
                     />
                     <ErrorMessage
-                      name="epaHighway"
+                      name="epa_highway"
                       component="div"
                       className="text-red-500 text-xs mt-1"
                     />
@@ -166,12 +195,12 @@ export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
                     <Label>EPA Combined</Label>
                     <Input
                       type="text"
-                      name="epaCombined"
-                      value={values.epaCombined}
+                      name="epa_combined"
+                      value={values.epa_combined}
                       onChange={handleChange}
                     />
                     <ErrorMessage
-                      name="epaCombined"
+                      name="epa_combined"
                       component="div"
                       className="text-red-500 text-xs mt-1"
                     />
@@ -181,7 +210,7 @@ export default function Fuel({ isEdit = false, initialData = {}, onClose }) {
                 </div>
               {/* form fields as before */}
             <div className="flex justify-end mt-6">
-              <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
+              <Button type="submit">Submit</Button>
             </div>
             </Form>
           )}

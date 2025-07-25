@@ -259,5 +259,60 @@ async addEngine(fleetId, payload) {
   }
 },
 
+//WheelAndTire 
+async addWheelAndTire(fleetId, payload) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const response = await api.put(`/specification/${fleetId}`, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Failed to submit form", error.response?.data || error);
+    throw error;
+  }
+},
+
+//Fuel / oil 
+async addFuelAndOil(fleetId, payload) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const response = await api.put(`/specification/${fleetId}`, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Failed to submit form", error.response?.data || error);
+    throw error;
+  }
+},
+
+//Fleet Information
+async addFleetInfo(fleetId, payload) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const response = await api.put(`/fleet/${fleetId}`, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Failed to submit form", error.response?.data || error);
+    throw error;
+  }
+},
+
+
 }
 export default FleetService;

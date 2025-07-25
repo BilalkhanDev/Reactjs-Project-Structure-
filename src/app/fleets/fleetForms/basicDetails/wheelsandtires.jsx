@@ -1,4 +1,4 @@
-import React , { useState }from "react";
+import React , { useState, useEffect }from "react";
 import { Field, Label } from '../../../../components/fieldset'
 import { Input } from '../../../../components/input'
 import { Button } from '../../../../components/button'
@@ -7,43 +7,81 @@ import { driverTypes, capitalize, brakeSystems } from "../../../common/extras";
 import MultiSelect from "../../../../components/multi-select";
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
+import { useNavigate } from "react-router";
+import FleetService from "../../../../services/fleetService";
 
-const validationSchema = Yup.object({
-  driveType: Yup.string().required('Drive Type is required'),
-  brakeSystem: Yup.string().required('Brake System is required'),
-  frontTrackWidth: Yup.string().required('Front Track Width is required'),
-  rearTrackWidth: Yup.string().required('Rear Track Width is required'),
-  wheelbase: Yup.string().required('Wheel Base is required'),
-  frontWheelDiameter: Yup.string().required('Front Wheel Diameter is required'),
-  rearWheelDiameter: Yup.string().required('Rear Wheel Diameter is required'),
-  rearAxle: Yup.string().required('Rear Axle is required'),
-  frontTireType: Yup.string().required('Front Tire Type is required'),
-  frontTirePSI: Yup.string().required('Front Tire PSI is required'),
-  rearTireType: Yup.string().required('Rear Tire Type is required'),
-  rearTirePSI: Yup.string().required('Rear Tire PSI is required'),
+
+const WheelAndTires = ({ initialData = {}, fleetId }) => {
+    const navigate = useNavigate();
+
+    const [formValues, setFormValues] = useState({
+        driveType: '',
+        brakeSystem: '',
+        frontTrackWidth: '',
+        rearTrackWidth: '',
+        wheelbase: '',
+        frontWheelDiameter: '',
+        rearWheelDiameter: '',
+        rearAxle: '',
+        frontTireType: '',
+        frontTirePSI: '',
+        rearTireType: '',
+        rearTirePSI: ''
+    });
+
+    useEffect(() => {
+        if (initialData) {
+            setFormValues(prev => {
+                const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
+                return isSame ? prev : initialData;
+            });
+        }
+    }, [initialData]);
+
+
+    const handleSubmit = async (values, { resetForm }) => {
+    const payload = {
+      wheel: {
+        driveType: values.driveType,
+        brakeSystem: values.brakeSystem,
+        frontTrackWidth: values.frontTrackWidth,
+        rearTrackWidth: values.rearTrackWidth,
+        wheelbase: values.wheelbase,
+        frontWheelDiameter: values.frontWheelDiameter,
+        rearWheelDiameter: values.rearWheelDiameter,
+        rearAxle: values.rearAxle,
+        frontTireType: values.frontTireType,
+        frontTirePSI: values.frontTirePSI,
+        rearTireType: values.rearTireType,
+        rearTirePSI: values.rearTirePSI,
+      },
+    };
+
+
+    try {
+        const resp=  await FleetService.addWheelAndTire(fleetId, payload);      
+        setFormValues(values);
+        resetForm({ values });
+        navigate(`/fleets/${fleetId}`);
+        } catch (error) {
+        console.error("Error submitting weight data:", error);
+        }
+    };
+
+  const validationSchema = Yup.object({
+    driveType: Yup.string().required('Drive Type is required'),
+    brakeSystem: Yup.string().required('Brake System is required'),
+    frontTrackWidth: Yup.string().required('Front Track Width is required'),
+    rearTrackWidth: Yup.string().required('Rear Track Width is required'),
+    wheelbase: Yup.string().required('Wheel Base is required'),
+    frontWheelDiameter: Yup.string().required('Front Wheel Diameter is required'),
+    rearWheelDiameter: Yup.string().required('Rear Wheel Diameter is required'),
+    rearAxle: Yup.string().required('Rear Axle is required'),
+    frontTireType: Yup.string().required('Front Tire Type is required'),
+    frontTirePSI: Yup.string().required('Front Tire PSI is required'),
+    rearTireType: Yup.string().required('Rear Tire Type is required'),
+    rearTirePSI: Yup.string().required('Rear Tire PSI is required'),
 });
-
-const WheelAndTires = ({ initialData = {}, onClose }) => {
-    const initialValues = {
-        driveType: initialData?.driveType || '',
-        brakeSystem: initialData?.brakeSystem || '',
-        frontTrackWidth: initialData?.frontTrackWidth || '',
-        rearTrackWidth: initialData?.rearTrackWidth || '',
-        wheelbase: initialData?.wheelbase || '',
-        frontWheelDiameter: initialData?.frontWheelDiameter || '',
-        rearWheelDiameter: initialData?.rearWheelDiameter || '',
-        rearAxle: initialData?.rearAxle || '',
-        frontTireType: initialData?.frontTireType || '',
-        frontTirePSI: initialData?.frontTirePSI || '',
-        rearTireType: initialData?.rearTireType || '',
-        rearTirePSI: initialData?.rearTirePSI || ''
-    };
-    
-    const handleSubmit = (values, {resetForm}) => {
-        console.log("Submitted:", values);
-        resetForm();
-        onClose?.(); 
-    };
 
     return (
         <>
@@ -51,7 +89,7 @@ const WheelAndTires = ({ initialData = {}, onClose }) => {
             <h2 className="text-2xl font-semibold pb-6 pt-6">Wheels And Tires</h2>
             </div>
             <Formik
-                    initialValues={initialValues}
+                    initialValues={formValues}
                     validationSchema={validationSchema}
                     onSubmit={handleSubmit}
                     enableReinitialize={true}
@@ -140,8 +178,8 @@ const WheelAndTires = ({ initialData = {}, onClose }) => {
                 <div>
                     <Field>
                         <Label>Wheel Base</Label>
-                        <Select
-                        type="text"
+                        <Input
+                        type="number"
                         name="wheelbase"
                         value={values.wheelbase}
                         onChange={handleChange}
@@ -236,7 +274,7 @@ const WheelAndTires = ({ initialData = {}, onClose }) => {
                 <div>
                     <Field>
                         <Label>Rear Tire Type</Label>
-                        <Select
+                        <Input
                         type="text"
                         name="rearTireType"
                         value={values.rearTireType}
@@ -252,7 +290,7 @@ const WheelAndTires = ({ initialData = {}, onClose }) => {
                 <div>
                     <Field>
                         <Label>Rear Tire PSI</Label>
-                        <Select
+                        <Input
                         type="number"
                         name="rearTirePSI"
                         value={values.rearTirePSI}
@@ -267,7 +305,7 @@ const WheelAndTires = ({ initialData = {}, onClose }) => {
                 </div>
             </div>
             <div className="flex justify-end mt-6">
-                <Button type="submit">{isEdit ? "Update" : "Submit"}</Button>
+                <Button type="submit">Submit</Button>
             </div>
             </Form>
             )}

@@ -1,4 +1,4 @@
-import React , { useState }from "react";
+import React , { useState, useEffect }from "react";
 import { useNavigate } from 'react-router-dom';
 import { Field, Label } from '../../../../components/fieldset'
 import { Input } from '../../../../components/input'
@@ -31,7 +31,14 @@ const Engine = ({  initialData = {}, fleetId }) => {
         valves: ''
     });
 
-    const isEditMode = !!(initialData && (initialData.engineSummary || initialData.engineBrand || initialData.aspiration || initialData.blockType || initialData.bore || initialData.camType || initialData.compression || initialData.cylinders || initialData.displacement || initialData.fuelInduction || initialData.maxHP || initialData.maxTorque || initialData.redlineRPM || initialData.stroke || initialData.valves));
+    useEffect(() => {
+        if (initialData) {
+        setFormValues(prev => {
+            const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
+            return isSame ? prev : initialData;
+        });
+        }
+    }, [initialData]);
 
     const handleSubmit = async (values, { resetForm }) => {
     const payload = {
@@ -69,7 +76,7 @@ const Engine = ({  initialData = {}, fleetId }) => {
     engineBrand: Yup.string().required('Engine Brand is required'),
     aspiration: Yup.string().required('Aspiration is required'),
     blockType: Yup.string().required('Block Type is required'),
-    bore: Yup.string(),
+    bore: Yup.number().required(),
     camType: Yup.string().required('Cam Type is required'),
     compression: Yup.string().required('Compression is required'),
     cylinders: Yup.string().required('Cylinders is required'),
@@ -183,6 +190,9 @@ const Engine = ({  initialData = {}, fleetId }) => {
                         <Input
                             {...field}
                             type="number"
+                            name="bore"
+                            value={values.bore}
+                            onChange={handleChange} 
                         />
                         <span className="absolute right-8 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
                             in
@@ -373,7 +383,7 @@ const Engine = ({  initialData = {}, fleetId }) => {
             </div>
         </div>
         <div className="flex justify-end mt-6">
-            <Button type="submit">{isEditMode ? "Update" : "Submit"}</Button>
+            <Button type="submit">Submit</Button>
         </div>
         </Form>
         )}

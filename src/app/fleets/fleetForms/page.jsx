@@ -59,7 +59,7 @@ const FleetForm = () => {
         { name: "Fleet Information", content: <FleetInformation /> },
         {
           name: "Wheels and Tires",
-          content: <WheelsAndTires isEdit={!!wheelAndTireData} initialData={specificationDetails.wheel} />,
+          content: <WheelsAndTires isEdit={!!wheelAndTireData} initialData={specificationDetails.wheel} fleetId={fleetId} />,
         },
         {
           name: "Transmission",
@@ -71,7 +71,7 @@ const FleetForm = () => {
         },
         {
           name: "Fuel / Oil",
-          content: <Fuel isEdit={!!fuelData} initialData={fuelData} />,
+          content: <Fuel isEdit={!!fuelData} initialData={specificationDetails.fuel} fleetId={fleetId} />,
         },
         {
           name: "Weight",

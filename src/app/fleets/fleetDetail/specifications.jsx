@@ -9,28 +9,41 @@ const Specifications = () => {
   const { fleetId } = useParams();
   const navigate = useNavigate();
   const [basicDetails, setBasicDetails] = useState({});
-  const [specification, setSpecification] = useState(null);
+  const [specification, setSpecification] = useState({
+  engine: {},
+  transmission: {},
+  weight: {},
+  wheel: {},
+  fuel: {},
+  wheelAndTire: {},
+});
+async function fetchData() {
+    try {
+      const overviewResponse = await FleetService.getFleetsOverview(fleetId);
+      const specificationResponse = await FleetService.getFleetsSpecifications(fleetId);
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        if (!fleetId) return;
-
-        const overviewResponse = await FleetService.getFleetsOverview(fleetId);
-        const specificationResponse = await FleetService.getFleetsSpecifications(fleetId);
-
-        setBasicDetails(overviewResponse || {});
-        setSpecification(specificationResponse || {});
-      } catch (error) {
-        console.error("Failed to fetch specifications", error);
-      }
+      setBasicDetails(overviewResponse || {});
+      console.log("specfication esp",specificationResponse)
+      // Merge default keys with fetched data to prevent undefined
+     setSpecification({
+        engine: specificationResponse?.engine || {},
+        transmission: specificationResponse?.transmission || {},
+        weight: specificationResponse?.weight || {},
+        wheel: specificationResponse?.wheel || {},
+        fuel: specificationResponse?.fuel || {},
+        wheelAndTire: specificationResponse?.wheelAndTire || {},
+      });} catch (error) {
+      console.error("Failed to fetch specifications", error);
     }
+  }
 
-    fetchData();
-  }, [fleetId]);
+useEffect(() => {  
 
-  const { engine = {}, transmission = {}, weight = {}, wheel = {}, fuel = {}, wheelAndTire = {} } = specification || {};
+  fetchData();
+}, [fleetId]);
 
+
+  // const { engine = {}, transmission = {}, weight = {}, wheel = {}, fuel = {}, wheelAndTire = {} } = specification || {};s
   const { dimensions = {} } = basicDetails || {};
 
    const onEditFuel = (fuelData) => {
@@ -84,39 +97,39 @@ const Specifications = () => {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Dimensions */}
-        <div className="bg-white rounded-lg shadow p-6">
+        {/* <div className="bg-white rounded-lg shadow p-6">
           <h3 className="text-md mb-4">Dimensions</h3>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Length</span><span>{dimensions.length || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Width</span><span>{dimensions.width || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Height</span><span>{dimensions.height || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Ramp Width</span><span>{dimensions.rampWidth || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Ground Clearance</span><span>{dimensions.groundClearance || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Length</span><span>{specification.dimensions.length || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Width</span><span>{specification.dimensions.width || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Height</span><span>{specification.dimensions.height || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Ramp Width</span><span>{specification.dimensions.rampWidth || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Ground Clearance</span><span>{specification.dimensions.groundClearance || "-"}</span></div>
           </div>
-        </div>
+        </div> */}
 
         {/* Engine */}
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
           <h3 className="text-md mb-4">Engine</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditEngine(engine)}
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditEngine("engine")}
           />
           </div>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Engine Summary</span><span>{engine.engineSummary || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{engine.engineBrand || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Aspiration</span><span>{engine.aspiration || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Block Type</span><span>{engine.blockType || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Bore</span><span>{engine.bore || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Compression</span><span>{engine.compression || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Cylinders</span><span>{engine.cylinders || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Displacement</span><span>{engine.displacement || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Fuel Induction</span><span>{engine.fuelInduction || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Max HP</span><span>{engine.maxHP || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Max Torque</span><span>{engine.maxTorque || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Redline RPM</span><span>{engine.redlineRPM || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Stroke</span><span>{engine.stroke || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Valves</span><span>{engine.valves || "-"} </span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Engine Summary</span><span>{specification?.engine?.engineSummary || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{specification?.engine?.engineBrand || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Aspiration</span><span>{specification?.engine?.aspiration || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Block Type</span><span>{specification?.engine?.blockType || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Bore</span><span>{specification?.engine?.bore || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Compression</span><span>{specification?.engine?.compression || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Cylinders</span><span>{specification?.engine?.cylinders || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Displacement</span><span>{specification?.engine?.displacement || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Fuel Induction</span><span>{specification?.engine?.fuelInduction || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Max HP</span><span>{specification?.engine?.maxHP || "-"} </span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Max Torque</span><span>{specification?.engine?.maxTorque || "-"} </span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Redline RPM</span><span>{specification?.engine?.redlineRPM || "-"} </span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Stroke</span><span>{specification?.engine?.stroke || "-"} </span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Valves</span><span>{specification?.engine?.valves || "-"} </span></div>
           </div>
         </div>
 
@@ -124,12 +137,12 @@ const Specifications = () => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-md mb-4">Weight</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWeight(weight)}
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWeight("weight")}
           />
           </div>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Curb Weight</span><span>{weight.curbWeight || "-"} kg</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Gross Rating</span><span>{weight.grossRating || "-"} kg</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Curb Weight</span><span>{specification?.weight?.curbWeight || "-"} kg</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Gross Rating</span><span>{specification?.weight?.grossRating || "-"} kg</span></div>
           </div>
         </div>
 
@@ -137,15 +150,17 @@ const Specifications = () => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-md">Fuel</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditFuel(fuel)}
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditFuel("fuel")}
           />
           </div>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Fuel Type</span><span>Petrol</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Fuel Tank</span><span>45 L</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Mileage</span><span>15 km/l</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">CO2 Emission</span><span>120 g/km</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Fuel Grade</span><span>Regular</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Fuel Quality</span><span>{specification?.fuel?.quality || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Primary Tank Capacity</span><span>{specification?.fuel?.primary_tank_capacity || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Secondary Tank Capacity</span><span>{specification?.fuel?.secondary_tank_capacity || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Epa City</span><span>{specification?.fuel?.fuelEconomy?.epa_city || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Epa Highway</span><span>{specification?.fuel?.fuelEconomy?.epa_highway || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Epa Combined</span><span>{specification?.fuel?.fuelEconomy?.epa_combined || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Oil Capacity</span><span>{specification?.fuel?.oilCapacity || "-"}</span></div>
           </div>
         </div>
 
@@ -153,17 +168,17 @@ const Specifications = () => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
           <h3 className="text-md mb-4">Wheels & Tires</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWheelAndTire(wheelAndTire)}
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWheelAndTire("wheel")}
           />
           </div>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Drive Type</span><span>{wheel.driveType === 1 ? "AWD" : "FWD"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Front Track Width</span><span>{wheel.frontTrackWidth || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Rear Track Width</span><span>{wheel.rearTrackWidth || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Wheelbase</span><span>{wheel.wheelbase || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Front Tire</span><span>{wheel.frontTireType || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Rear Tire</span><span>{wheel.rearTireType || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Rear Axle</span><span>{wheel.rearAxle || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Drive Type</span><span>{specification?.wheel.driveType === 1 ? "AWD" : "FWD"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Front Track Width</span><span>{specification?.wheel?.frontTrackWidth || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Rear Track Width</span><span>{specification?.wheel?.rearTrackWidth || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Wheelbase</span><span>{specification?.wheel?.wheelbase || "-"} </span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Front Tire</span><span>{specification?.wheel?.frontTireType || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Rear Tire</span><span>{specification?.wheel?.rearTireType || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Rear Axle</span><span>{specification?.wheel?.rearAxle || "-"}</span></div>
           </div>
         </div>
 
@@ -171,14 +186,14 @@ const Specifications = () => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
           <h3 className="text-md mb-4">Transmission</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditTransmission(transmission)}
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditTransmission("transmission")}
           />
           </div>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Summary</span><span>{transmission.transmissionSummary || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{transmission.transmissionBrand || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Type</span><span>{transmission.transmissionType === 0 ? "Automatic" : "Manual"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Gears</span><span>{transmission.transmissionGears || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Summary</span><span>{specification?.transmission?.transmissionSummary || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{specification?.transmission?.transmissionBrand || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Type</span><span>{specification?.transmission?.transmissionType === 0 ? "Automatic" : "Manual"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Gears</span><span>{specification?.transmission?.transmissionGears || "-"}</span></div>
           </div>
         </div>
       </div>

@@ -15,11 +15,13 @@ export default function Weight({ initialData = {}, fleetId }) {
     grossRating: '',
   });
 
-  const isEditMode = !!(initialData && (initialData.curbWeight || initialData.grossRating));
 
   useEffect(() => {
     if (initialData) {
-      setFormValues(initialData);
+      setFormValues(prev => {
+        const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
+        return isSame ? prev : initialData;
+      });
     }
   }, [initialData]);
 
@@ -98,7 +100,7 @@ export default function Weight({ initialData = {}, fleetId }) {
             </div>
 
             <div className="flex justify-end mt-6">
-              <Button type="submit">{isEditMode ? "Update" : "Submit"}</Button>
+              <Button type="submit">Submit</Button>
             </div>
           </Form>
         )}
