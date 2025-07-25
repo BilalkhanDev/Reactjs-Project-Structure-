@@ -1,6 +1,4 @@
 
-
-
 import React, { useEffect, useState } from "react";
 import FleetService from "../../../services/fleetService";
 import {
@@ -45,64 +43,69 @@ const Inspection = () => {
   ];
 
   return (
-    <div className="p-4 bg-white rounded-lg shadow">
-      {loading ? (
-        <TableCell colSpan={5} className="text-center text-zinc-400">
-              <TableSkeleton/>
-            </TableCell>
-      ) : (
-        <Table
-          bleed
-          className="[--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]"
-        >
-          <TableHead>
+  <div className="p-4 bg-white rounded-lg shadow">
+    {loading ? (
+      <TableSkeleton columns={6} rows={5} />
+    ) : (
+      <Table
+        bleed
+        className="[--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]"
+      >
+        <TableHead>
+          <TableRow>
+            {header.map((item, index) => (
+              <TableHeader
+                key={index}
+                className="text-left text-zinc-900 font-medium"
+              >
+                {item}
+              </TableHeader>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {inspections && inspections.length > 0 ? (
+            inspections.map((item) => (
+              <TableRow key={item._id}>
+                <TableCell className="text-zinc-500">
+                  {item?.inspectedBy?.userId || "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item?.inspectedBy?.name || "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item?.inspectedBy?.email || "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.inspectionDate
+                    ? new Date(item.inspectionDate).toLocaleDateString()
+                    : "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.name || "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.description || "-"}
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
             <TableRow>
-              {header.map((item, index) => (
-                <TableHeader
-                  key={index}
-                  className="text-left text-zinc-900 font-medium"
-                >
-                  {item}
-                </TableHeader>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {inspections && inspections.length > 0 ? (
-              inspections.map((item) => (
-                <TableRow key={item._id}>
-                  <TableCell className="text-zinc-500">
-                    {item?.inspectedBy?.userId}
-                  </TableCell>
-                  <TableCell className="text-zinc-500">
-                    {item?.inspectedBy?.name || "-"}
-                  </TableCell>
-                  <TableCell className="text-zinc-500">
-                    {item?.inspectedBy?.email || "-"}
-                  </TableCell>
-                  <TableCell className="text-zinc-500">
-                    {item.inspectionDate
-                      ? new Date(item.inspectionDate).toLocaleDateString()
-                      : "-"}
-                  </TableCell>
-                  <TableCell className="text-zinc-500">
-                    {item.name || "-"}
-                  </TableCell>
-                  <TableCell className="text-zinc-500">
-                    {item.description || "-"}
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableCell colSpan={7} className="text-center text-zinc-400">
+              <TableCell
+                colSpan={header.length}
+                className="text-center text-zinc-400 py-6"
+              >
                 <TableNoData />
               </TableCell>
-            )}
-          </TableBody>
-        </Table>
-      )}
-    </div>
-  );
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    )}
+  </div>
+);
+
+
 };
 
 export default Inspection;

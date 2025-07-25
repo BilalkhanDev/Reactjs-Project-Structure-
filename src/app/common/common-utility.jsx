@@ -16,5 +16,5 @@ const GenericModal = ({ isOpen, title, children, onClose }) => {
   );
 };
 
-
 export default GenericModal;
+

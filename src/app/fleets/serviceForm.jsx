@@ -18,8 +18,8 @@ import { useParams } from "react-router-dom";
 import { filterFormData } from "../common/utility.jsx";
 import GenericModal from "../common/common-utility.jsx";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
-import { NavLink } from "react-router-dom";
 import IssueModal from "./issue-modal.jsx";
+import Spinner from "../../components/spinner.jsx";
 
 import {
   Table,
@@ -191,7 +191,7 @@ const handleSubmit = async (values, { resetForm }) => {
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
-        {({ values, handleChange, setFieldValue }) => (
+        {({ values, handleChange, setFieldValue, isSubmitting }) => (
           <Form className="grid grid-cols-2 gap-4">
             <div>
               <Field>
@@ -515,7 +515,17 @@ const handleSubmit = async (values, { resetForm }) => {
             )}
 
             <div className="col-span-2 flex justify-end pt-6 space-x-3">
-              <Button type="submit">Submit</Button>
+              {/* <Button type="submit">Submit</Button> */}
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <div className="flex items-center space-x-2">
+                    <Spinner size="sm" variant="primary" />
+                    <span>Submitting...</span>
+                  </div>
+                ) : (
+                  "Submit"
+                )}
+              </Button>
             </div>
           </Form>
         )}

@@ -8,6 +8,7 @@ import {
 } from "../../../components/description-list";
 import { Subheading } from "../../../components/heading";
 import FleetService from "../../../services/fleetService";
+import { CardSkeletonLayout } from "../../common/cardSkelton";
 
 function Overview() {
   const { fleetId } = useParams();
@@ -18,7 +19,7 @@ function Overview() {
   const [losList, setLosList] = useState([]);
   const [serviceAreaList, setserviceAreaList] = useState([]);
   const [spacetypeList, setspacetypeList] = useState([]);
-
+  const [loading, setLoading] = useState(true);
 
  async function fetchAllFleetData(fleetId) {
     try {
@@ -47,9 +48,13 @@ function Overview() {
         console.error("Fleet ID not found in route params");
         return;
       }
+      setLoading(true); 
 
       const data = await fetchAllFleetData(fleetId);
-      if (!data) return;
+      if (!data) {
+        setLoading(false); // Even if failed, stop loading
+        return;
+      }
 
       setBasicDetails(data.overview || {});
       setDriver(data.overview || {});
@@ -58,6 +63,7 @@ function Overview() {
       setLosList(data.los || []);
       setserviceAreaList(data.serviceAreas || []);
       setspacetypeList(data.spaceTypes || []);
+      setLoading(false);
     }
 
     fetchData();
@@ -100,13 +106,13 @@ function getSpaceTypesNamesByIds(ids) {
   return spaceType
 }
 
-
-
-
-
-
   return (
+     <>
+    {loading ? (
+      <CardSkeletonLayout />
+    ) : (
     <div className="flex flex-col lg:flex-row gap-8 mt-6">
+
       {/* Left Section – Fleet Basic Details */}
       <div className="bg-white rounded-lg shadow p-6 w-full lg:w-2/3">
         <Subheading>Fleet Basic Details</Subheading>
@@ -191,7 +197,8 @@ function getSpaceTypesNamesByIds(ids) {
         </div>
       </div>
     </div>
-  );
+   )}
+  </>
+);
 }
-
 export default Overview;

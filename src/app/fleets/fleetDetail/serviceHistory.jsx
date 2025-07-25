@@ -49,73 +49,74 @@ const ServiceListTable = ({ fleetId }) => {
 
   const header = ["Service Id", "Odometer", "Repair Priority Class", "Start Date", "Completion Date", "Reference", "Comments","Issues Count","Actions",];
 
-  return (
-    <Table bleed className="[--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]">
-      <TableHead>
-        <TableRow>
-          {header.map((item, index) => (
-            <TableHeader
-              key={index}
-              className="text-left text-zinc-900 font-medium"
-            >
-              {item}
-            </TableHeader>
-          ))}
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {loading ? (
+ return (
+  <>
+    {loading ? (
+      <TableSkeleton columns={9} rows={5} />
+    ) : (
+      <Table bleed className="[--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]">
+        <TableHead>
           <TableRow>
-            <TableCell colSpan={5} className="text-center text-zinc-400">
-              <TableSkeleton />
-            </TableCell>
+            {header.map((item, index) => (
+              <TableHeader
+                key={index}
+                className="text-left text-zinc-900 font-medium"
+              >
+                {item}
+              </TableHeader>
+            ))}
           </TableRow>
-        ) : serviceHistory && serviceHistory.length > 0 ? (
-          serviceHistory.map((item) => (
-            <TableRow key={item._id}>
-              <TableCell className="text-zinc-500">{item._id || "-"}</TableCell>
-              <TableCell className="text-zinc-500">
-                {item.odometer || "-"}
-              </TableCell>
-              <TableCell className="text-zinc-500">
-                {item.repairPriorityClass || "-"}
-              </TableCell>
-              <TableCell className="text-zinc-500">
-                {item.startDate
-                  ? new Date(item.startDate).toLocaleDateString()
-                  : "-"}
-              </TableCell>
-              <TableCell className="text-zinc-500">
-                {item.completionDate
-                  ? new Date(item.completionDate).toLocaleDateString()
-                  : "-"}
-              </TableCell>
-              <TableCell className="text-zinc-500">
-                {item.reference || "-"}
-              </TableCell>
-              <TableCell className="text-zinc-500">
-                {item.comments || "-"}
-              </TableCell>
-              <TableCell className="text-zinc-500">
-                <Badge>{item.issuesCount || "-"}</Badge>
-              </TableCell>
-              <TableCell className="flex items-center justify-start ">
-                <NavLink to={`/add-service/${item._id}`}>
-                  <PencilSquareIcon height={30} width={30} className="w-5 h-5 text-zinc-500 cursor-pointer"/>
-                </NavLink>
+        </TableHead>
+        <TableBody>
+          {serviceHistory && serviceHistory.length > 0 ? (
+            serviceHistory.map((item) => (
+              <TableRow key={item._id}>
+                <TableCell className="text-zinc-500">{item._id || "-"}</TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.odometer || "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.repairPriorityClass || "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.startDate
+                    ? new Date(item.startDate).toLocaleDateString()
+                    : "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.completionDate
+                    ? new Date(item.completionDate).toLocaleDateString()
+                    : "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.reference || "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  {item.comments || "-"}
+                </TableCell>
+                <TableCell className="text-zinc-500">
+                  <Badge>{item.issuesCount || "-"}</Badge>
+                </TableCell>
+                <TableCell className="flex items-center justify-start ">
+                  <NavLink to={`/add-service/${item._id}`}>
+                    <PencilSquareIcon height={30} width={30} className="w-5 h-5 text-zinc-500 cursor-pointer"/>
+                  </NavLink>
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={header.length} className="text-center text-zinc-400">
+                <TableNoData />
               </TableCell>
             </TableRow>
-          ))
-        ) : (
-          <TableRow>
-            <TableCell colSpan={7} className="text-center text-zinc-400">
-              <TableNoData />
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
-  );
+          )}
+        </TableBody>
+      </Table>
+    )}
+  </>
+);
+
 };
 
 const ServiceHistory = () => {

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import FleetService from "../../../services/fleetService";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
+import { SpecificationsSkeleton } from "../../common/cardSkelton";
 
 
 const Specifications = () => {
@@ -10,6 +11,7 @@ const Specifications = () => {
   const navigate = useNavigate();
   const [basicDetails, setBasicDetails] = useState({});
   const [specification, setSpecification] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchData() {
@@ -21,6 +23,7 @@ const Specifications = () => {
 
         setBasicDetails(overviewResponse || {});
         setSpecification(specificationResponse || {});
+        setLoading(false);
       } catch (error) {
         console.error("Failed to fetch specifications", error);
       }
@@ -79,8 +82,11 @@ const Specifications = () => {
   };
 
 
-
   return (
+     <>
+    {loading ? (
+      <SpecificationsSkeleton />
+    ) : (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Dimensions */}
@@ -176,7 +182,9 @@ const Specifications = () => {
         </div>
       </div>
     </div>
-  );
+   )}
+  </>
+);
 };
 
 export default Specifications;

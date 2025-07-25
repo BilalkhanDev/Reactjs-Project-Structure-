@@ -15,6 +15,7 @@ import { repairPriorityClass } from "../common/extras.jsx";
 import{labels} from "../common/extras.jsx";
 import FleetService from "../../services/fleetService/index.js";
 import { filterUpdateFields } from "../common/utility.jsx";
+import Spinner from "../../components/spinner";
 // Validation Schema
 const issueValidationSchema = Yup.object({
   fleetId: Yup.string().required("Fleet ID is required"),
@@ -131,272 +132,280 @@ const IssueModal = ({closeModal, issueId,fetchServiceData }) => {
 
 
   return (
-          <Formik
-            enableReinitialize={true}
-            initialValues={formInitials}
-            validationSchema={issueValidationSchema}
-            onSubmit={handleIssueSubmit}
-          >
-            {({ values, handleChange, setFieldValue }) => (
-              <Form className="space-y-4">
-                {/* Basic Fields */}
-                <div className="grid grid-cols-2 gap-4">
-                  <Field>
-                    <Label>Fleet ID</Label>
-                    <Input
-                      name="fleetId"
-                      value={values.fleetId}
-                      onChange={handleChange}
-                      disabled={issueId}
-                    />
-                    <ErrorMessage
-                      name="fleetId"
-                      component="div"
-                      className="text-red-500 text-xs"
-                    />
-                  </Field>
+    <Formik
+      enableReinitialize={true}
+      initialValues={formInitials}
+      validationSchema={issueValidationSchema}
+      onSubmit={handleIssueSubmit}
+    >
+      {({ values, handleChange, setFieldValue, isSubmitting }) => (
+        <Form className="space-y-4">
+          {/* Basic Fields */}
+          <div className="grid grid-cols-2 gap-4">
+            <Field>
+              <Label>Fleet ID</Label>
+              <Input
+                name="fleetId"
+                value={values.fleetId}
+                onChange={handleChange}
+                disabled={issueId}
+              />
+              <ErrorMessage
+                name="fleetId"
+                component="div"
+                className="text-red-500 text-xs"
+              />
+            </Field>
 
-                  <Field>
-                    <Label>Service ID</Label>
-                    <Input
-                      name="serviceId"
-                      value={values.serviceId}
-                      onChange={handleChange}
-                      disabled={issueId}
-                    />
-                    <ErrorMessage
-                      name="serviceId"
-                      component="div"
-                      className="text-red-500 text-xs"
-                    />
-                  </Field>
+            <Field>
+              <Label>Service ID</Label>
+              <Input
+                name="serviceId"
+                value={values.serviceId}
+                onChange={handleChange}
+                disabled={issueId}
+              />
+              <ErrorMessage
+                name="serviceId"
+                component="div"
+                className="text-red-500 text-xs"
+              />
+            </Field>
 
-                  <Field>
-                    <Label> Priority</Label>
-                    <Select
-                      name="priority"
-                      value={values.priority}
-                      onChange={handleChange}
+            <Field>
+              <Label> Priority</Label>
+              <Select
+                name="priority"
+                value={values.priority}
+                onChange={handleChange}
+              >
+                <option value="">Select priority</option>
+                {repairPriorityClass.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+              <ErrorMessage
+                name="priority"
+                component="div"
+                className="text-red-500 text-xs mt-1"
+              />
+            </Field>
+
+            <Field>
+              <Label>Labels</Label>
+              <Select
+                name="labels"
+                value={values.labels}
+                onChange={handleChange}
+              >
+                <option value="">Select Label</option>
+                {labels.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+              <ErrorMessage
+                name="labels"
+                component="div"
+                className="text-red-500 text-xs mt-1"
+              />
+            </Field>
+
+            <Field>
+              <Label>Primary Meter</Label>
+              <Input
+                name="primaryMeter"
+                value={values.primaryMeter}
+                onChange={handleChange}
+              />
+              <ErrorMessage
+                name="primaryMeter"
+                component="div"
+                className="text-red-500 text-xs"
+              />
+            </Field>
+            <Field>
+              <Label>Primary Meter Due</Label>
+              <Input
+                name="primaryMeterDue"
+                value={values.primaryMeterDue}
+                onChange={handleChange}
+              />
+              <ErrorMessage
+                name="primaryMeterDue"
+                component="div"
+                className="text-red-500 text-xs"
+              />
+            </Field>
+
+            <Field>
+              <Label>Reported By</Label>
+              <Input
+                name="reportedBy"
+                value={values.reportedBy}
+                onChange={handleChange}
+              />
+              <ErrorMessage
+                name="reportedBy"
+                component="div"
+                className="text-red-500 text-xs"
+              />
+            </Field>
+
+            <Field>
+              <Label>Assigned To</Label>
+              <Input
+                name="assignedTo"
+                value={values.assignedTo}
+                onChange={handleChange}
+              />
+              <ErrorMessage
+                name="assignedTo"
+                component="div"
+                className="text-red-500 text-xs"
+              />
+            </Field>
+            <Field>
+              <Label>Reported Date</Label>
+              <DatePicker
+                selected={values.reportedDate}
+                onChange={(date) => setFieldValue("reportedDate", date)}
+                dateFormat="yyyy/MM/dd"
+                placeholderText="Select date"
+                className="w-full  border border-zinc-950/10 hover:border-zinc-950/20 dark:border-white/10 dark:hover:border-white/20 p-2 before:absolute before:inset-px before:rounded-[calc(var(--radius-lg)-1px)] before:bg-white before:shadow-sm rounded-lg"
+              />
+              <ErrorMessage
+                name="reportedDate"
+                component="div"
+                className="text-red-500 text-xs mt-1"
+              />
+            </Field>
+            <Field>
+              <Label>Due Date</Label>
+              <DatePicker
+                selected={values.dueDate}
+                onChange={(date) => setFieldValue("dueDate", date)}
+                dateFormat="yyyy/MM/dd"
+                placeholderText="Select  date"
+                className="w-full  border border-zinc-950/10 hover:border-zinc-950/20 dark:border-white/10 dark:hover:border-white/20 p-2 before:absolute before:inset-px before:rounded-[calc(var(--radius-lg)-1px)] before:bg-white before:shadow-sm rounded-lg"
+              />
+              <ErrorMessage
+                name="dueDate"
+                component="div"
+                className="text-red-500 text-xs mt-1"
+              />
+            </Field>
+            <Field>
+              <Label>Summary</Label>
+              <Textarea
+                name="summary"
+                value={values.summary}
+                onChange={handleChange}
+              />
+              <ErrorMessage
+                name="summary"
+                component="div"
+                className="text-red-500 text-xs"
+              />
+            </Field>
+
+            <Field>
+              <Label>Description</Label>
+              <Textarea
+                name="description"
+                value={values.description}
+                onChange={handleChange}
+              />
+              <ErrorMessage
+                name="description"
+                component="div"
+                className="text-red-500 text-xs"
+              />
+            </Field>
+
+            {/* File Upload: Documents */}
+            <Field>
+              <Label>Upload Document</Label>
+              <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
+                <div className="text-center">
+                  <PhotoIcon
+                    aria-hidden="true"
+                    className="mx-auto size-12 text-gray-300"
+                  />
+                  <div className="mt-4 flex text-sm text-gray-600">
+                    <label
+                      htmlFor="file-upload"
+                      className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500"
                     >
-                      <option value="">Select priority</option>
-                      {repairPriorityClass.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </Select>
-                    <ErrorMessage
-                      name="priority"
-                      component="div"
-                      className="text-red-500 text-xs mt-1"
-                    />
-                  </Field>
+                      <input
+                        id="document-upload"
+                        name="documents"
+                        type="file"
+                        multiple
+                        onChange={(e) =>
+                          setFieldValue(
+                            "documents",
+                            Array.from(e.currentTarget.files)
+                          )
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </Field>
 
-                  <Field>
-                    <Label>Labels</Label>
-                    <Select
-                      name="labels"
-                      value={values.labels}
-                      onChange={handleChange}
+            {/* File Upload: Photos */}
+            <Field>
+              <Label>Upload Photo</Label>
+              <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
+                <div className="text-center">
+                  <PhotoIcon
+                    aria-hidden="true"
+                    className="mx-auto size-12 text-gray-300"
+                  />
+                  <div className="mt-4 flex text-sm text-gray-600">
+                    <label
+                      htmlFor="file-upload"
+                      className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500"
                     >
-                      <option value="">Select Label</option>
-                      {labels.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </Select>
-                    <ErrorMessage
-                      name="labels"
-                      component="div"
-                      className="text-red-500 text-xs mt-1"
-                    />
-                  </Field>
-
-                  <Field>
-                    <Label>Primary Meter</Label>
-                    <Input
-                      name="primaryMeter"
-                      value={values.primaryMeter}
-                      onChange={handleChange}
-                    />
-                    <ErrorMessage
-                      name="primaryMeter"
-                      component="div"
-                      className="text-red-500 text-xs"
-                    />
-                  </Field>
-                  <Field>
-                    <Label>Primary Meter Due</Label>
-                    <Input
-                      name="primaryMeterDue"
-                      value={values.primaryMeterDue}
-                      onChange={handleChange}
-                    />
-                    <ErrorMessage
-                      name="primaryMeterDue"
-                      component="div"
-                      className="text-red-500 text-xs"
-                    />
-                  </Field>
-
-                  <Field>
-                    <Label>Reported By</Label>
-                    <Input
-                      name="reportedBy"
-                      value={values.reportedBy}
-                      onChange={handleChange}
-                    />
-                    <ErrorMessage
-                      name="reportedBy"
-                      component="div"
-                      className="text-red-500 text-xs"
-                    />
-                  </Field>
-
-                  <Field>
-                    <Label>Assigned To</Label>
-                    <Input
-                      name="assignedTo"
-                      value={values.assignedTo}
-                      onChange={handleChange}
-                    />
-                    <ErrorMessage
-                      name="assignedTo"
-                      component="div"
-                      className="text-red-500 text-xs"
-                    />
-                  </Field>
-                  <Field>
-                    <Label>Reported Date</Label>
-                    <DatePicker
-                      selected={values.reportedDate}
-                      onChange={(date) => setFieldValue("reportedDate", date)}
-                      dateFormat="yyyy/MM/dd"
-                      placeholderText="Select date"
-                      className="w-full  border border-zinc-950/10 hover:border-zinc-950/20 dark:border-white/10 dark:hover:border-white/20 p-2 before:absolute before:inset-px before:rounded-[calc(var(--radius-lg)-1px)] before:bg-white before:shadow-sm rounded-lg"
-                    />
-                    <ErrorMessage
-                      name="reportedDate"
-                      component="div"
-                      className="text-red-500 text-xs mt-1"
-                    />
-                  </Field>
-                  <Field>
-                    <Label>Due Date</Label>
-                    <DatePicker
-                      selected={values.dueDate}
-                      onChange={(date) => setFieldValue("dueDate", date)}
-                      dateFormat="yyyy/MM/dd"
-                      placeholderText="Select  date"
-                      className="w-full  border border-zinc-950/10 hover:border-zinc-950/20 dark:border-white/10 dark:hover:border-white/20 p-2 before:absolute before:inset-px before:rounded-[calc(var(--radius-lg)-1px)] before:bg-white before:shadow-sm rounded-lg"
-                    />
-                    <ErrorMessage
-                      name="dueDate"
-                      component="div"
-                      className="text-red-500 text-xs mt-1"
-                    />
-                  </Field>
-                  <Field>
-                    <Label>Summary</Label>
-                    <Textarea
-                      name="summary"
-                      value={values.summary}
-                      onChange={handleChange}
-                    />
-                    <ErrorMessage
-                      name="summary"
-                      component="div"
-                      className="text-red-500 text-xs"
-                    />
-                  </Field>
-
-                  <Field>
-                    <Label>Description</Label>
-                    <Textarea
-                      name="description"
-                      value={values.description}
-                      onChange={handleChange}
-                    />
-                    <ErrorMessage
-                      name="description"
-                      component="div"
-                      className="text-red-500 text-xs"
-                    />
-                  </Field>
-
-                  {/* File Upload: Documents */}
-                  <Field>
-                    <Label>Upload Document</Label>
-                    <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
-                      <div className="text-center">
-                        <PhotoIcon
-                          aria-hidden="true"
-                          className="mx-auto size-12 text-gray-300"
-                        />
-                        <div className="mt-4 flex text-sm text-gray-600">
-                          <label
-                            htmlFor="file-upload"
-                            className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500"
-                          >
-                            <input
-                              id="document-upload"
-                              name="documents"
-                              type="file"
-                              multiple
-                              onChange={(e) =>
-                                setFieldValue(
-                                  "documents",
-                                  Array.from(e.currentTarget.files)
-                                )
-                              }
-                            />
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                  </Field>
-
-                  {/* File Upload: Photos */}
-                  <Field>
-                    <Label>Upload Photo</Label>
-                    <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
-                      <div className="text-center">
-                        <PhotoIcon
-                          aria-hidden="true"
-                          className="mx-auto size-12 text-gray-300"
-                        />
-                        <div className="mt-4 flex text-sm text-gray-600">
-                          <label
-                            htmlFor="file-upload"
-                            className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500"
-                          >
-                            <input
-                              id="document-upload"
-                              name="photos"
-                              type="file"
-                              multiple
-                              onChange={(e) =>
-                                setFieldValue(
-                                  "photos",
-                                  Array.from(e.currentTarget.files)
-                                )
-                              }
-                            />
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                  </Field>
+                      <input
+                        id="document-upload"
+                        name="photos"
+                        type="file"
+                        multiple
+                        onChange={(e) =>
+                          setFieldValue(
+                            "photos",
+                            Array.from(e.currentTarget.files)
+                          )
+                        }
+                      />
+                    </label>
+                  </div>
                 </div>
-
-                {/* Buttons */}
-                <div className="flex justify-end space-x-2 pt-4">
-                  <Button type="submit">Submit</Button>
+              </div>
+            </Field>
+          </div>
+          {/* Buttons */}
+          <div className="flex justify-end space-x-2 pt-4">
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <div className="flex items-center space-x-2">
+                  <Spinner size="sm" variant="primary" />
+                  <span>Submitting...</span>
                 </div>
-              </Form>
-            )}
-          </Formik>
+              ) : (
+                "Submit"
+              )}
+            </Button>
+          </div>
+        </Form>
+      )}
+    </Formik>
   );
 };
 
