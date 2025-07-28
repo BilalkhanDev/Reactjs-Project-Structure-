@@ -10,6 +10,7 @@ const Specifications = () => {
   const { fleetId } = useParams();
   const navigate = useNavigate();
   const [basicDetails, setBasicDetails] = useState({});
+  const [loading, setLoading] = useState(true);
   const [specification, setSpecification] = useState({
   engine: {},
   transmission: {},
@@ -18,33 +19,38 @@ const Specifications = () => {
   fuel: {},
   wheelAndTire: {},
 });
-async function fetchData() {
+  async function fetchData() {
+    setLoading(true)
     try {
+
       const overviewResponse = await FleetService.getFleetsOverview(fleetId);
       const specificationResponse = await FleetService.getFleetsSpecifications(fleetId);
 
       setBasicDetails(overviewResponse || {});
-      console.log("specfication esp",specificationResponse)
+      console.log("specfication esp", specificationResponse)
       // Merge default keys with fetched data to prevent undefined
-     setSpecification({
+      setSpecification({
         engine: specificationResponse?.engine || {},
         transmission: specificationResponse?.transmission || {},
         weight: specificationResponse?.weight || {},
         wheel: specificationResponse?.wheel || {},
         fuel: specificationResponse?.fuel || {},
         wheelAndTire: specificationResponse?.wheelAndTire || {},
-      });} catch (error) {
+      });
+      setLoading(false)
+
+    } catch (error) {
       console.error("Failed to fetch specifications", error);
+      setLoading(false)
+
     }
+
   }
+  useEffect(() => {
 
-useEffect(() => {  
+    fetchData();
+  }, [fleetId]);
 
-  fetchData();
-}, [fleetId]);
-
-
-  // const { engine = {}, transmission = {}, weight = {}, wheel = {}, fuel = {}, wheelAndTire = {} } = specification || {};s
   const { dimensions = {} } = basicDetails || {};
 
    const onEditFuel = (fuelData) => {
