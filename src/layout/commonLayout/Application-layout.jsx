@@ -66,7 +66,7 @@ function AccountDropdownMenu({ anchor }) {
   );
 }
 
-export function ApplicationLayout({ events = [], children }) {
+export function ApplicationLayout({ children }) {
   const { pathname } = useLocation();
   const isFleetSubpath = pathname.includes("/fleets");
   return (

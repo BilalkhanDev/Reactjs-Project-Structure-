@@ -13,12 +13,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../../../components/table";
-import { StatusBadge, toSentenceCase } from "../../common/extras";
+} from "components/table";
 import { NavLink } from "react-router-dom";
-import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from '../../../components/dropdown';
-import { Checkbox, CheckboxField } from '../../../components/checkbox';
-import { Input, InputGroup } from '../../../components/input';
+import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from 'components/dropdown';
+import { Checkbox, CheckboxField } from 'components/checkbox';
+import { Input, InputGroup } from 'components/input';
+import { StatusBadge } from "../../../components/badges/StatusBadge";
+
 
 const FleetListTable = ({ fleets }) => {
   const header = [

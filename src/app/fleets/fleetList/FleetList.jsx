@@ -1,13 +1,10 @@
-import { MagnifyingGlassIcon, PlusIcon,ChevronDownIcon,} from "@heroicons/react/16/solid";
+import {PlusIcon,ChevronDownIcon,} from "@heroicons/react/16/solid";
 import { Heading } from "../../../components/heading";
-import { Input, InputGroup } from "../../../components/input";
-import { Button } from "../../../components/button";
-import { Select } from "../../../components/select";
 import FleetListTable from "./FleetListTable";
 import { useEffect, useState, useMemo } from "react";
 import FleetService from "../../../services/fleetService";
 import TableNoData from "../../common/noData";
-import TableSkeleton from "../../common/tableSkelton";
+import TableSkeleton from "../../../components/skeltons/tableSkelton";
 import { useNavigate } from "react-router-dom";
 import {
   Dropdown,

@@ -7,15 +7,15 @@ import {
   TabPanel,
 } from "@headlessui/react";
 
-import FleetInformation from "./basicDetails/fleetInfo";
-import WheelsAndTires from "./basicDetails/wheelsandtires";
-import Transmission from "./basicDetails/transmission";
-import Engine from "./basicDetails/engine";
-import Fuel from "./basicDetails/fuel";
-import Weight from "./basicDetails/weight";
-import Performance from "./basicDetails/performance";
+import FleetInformation from "./basicInfo/page";
+import Transmission from "./specification/transmission";
+import Engine from "./specification/engine";
+import Fuel from "./specification/fuel";
+import Weight from "./specification/weight";
+import Performance from "./specification/performance";
 import { useParams } from "react-router-dom";
 import FleetService from "../../../services/fleetService";
+import Wheels from "./specification/Wheel";
 
 const FleetForm = () => {
   const { id: fleetId } = useParams();
@@ -42,7 +42,6 @@ const FleetForm = () => {
       await FleetService.getFleetsOverview(fleetId)
     }else{
       const response=await FleetService.getFleetsSpecifications(fleetId)
-      console.log("resp",response)
       setSpecfDetail(response || {})
       
     }
@@ -59,7 +58,7 @@ const FleetForm = () => {
         { name: "Fleet Information", content: <FleetInformation /> },
         {
           name: "Wheels and Tires",
-          content: <WheelsAndTires isEdit={!!wheelAndTireData} initialData={specificationDetails.wheel} fleetId={fleetId} />,
+          content: <Wheels isEdit={!!wheelAndTireData} initialData={specificationDetails.wheel} fleetId={fleetId} />,
         },
         {
           name: "Transmission",
