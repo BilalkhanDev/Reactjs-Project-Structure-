@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import FleetService from "../../../services/fleetService";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
+import { SpecificationsSkeleton } from "../../common/cardSkelton";
 
 
 const Specifications = () => {
@@ -92,8 +93,11 @@ useEffect(() => {
   };
 
 
-
   return (
+     <>
+    {loading ? (
+      <SpecificationsSkeleton />
+    ) : (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Dimensions */}
@@ -198,7 +202,9 @@ useEffect(() => {
         </div>
       </div>
     </div>
-  );
+   )}
+  </>
+);
 };
 
 export default Specifications;

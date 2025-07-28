@@ -121,9 +121,9 @@ const FleetService = {
     }
   },
 
-  async updateIssue(issueId) {
+  async updateIssue(issueId,formData) {
     try {
-      const resp = await apiMultipart.put(`issue/${issueId}`);
+      const resp = await apiMultipart.patch(`issue/${issueId}`,formData);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);
@@ -195,15 +195,15 @@ const FleetService = {
     };
   },
 
-async addServiceHistory(payload) {
-  try {
-    const resp = await api.post("service", payload); // change to POST and pass data
-    return resp.data;
-  } catch (error) {
-    console.error("Service Creation Failed", error);
-    throw error;
-  }
-},
+// async addServiceHistory(payload) {
+//   try {
+//     const resp = await api.post("service", payload); // change to POST and pass data
+//     return resp.data;
+//   } catch (error) {
+//     console.error("Service Creation Failed", error);
+//     throw error;
+//   }
+// },
 
 //Weight 
 async addWeight(fleetId, payload) {

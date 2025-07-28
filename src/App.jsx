@@ -33,8 +33,7 @@ function App() {
            <Route path="/fleets/:id/edit" element={<FleetForm />} />
         <Route path="/fleet/:fleetId/add-service" element={<ServiceForm />} />
         <Route path="/add-service/:serviceId?" element={<ServiceForm />} />
-         <Route path="/add-issue/:issueId?" element={<IssueModal />} />
-
+      
 
         </Route>
         <Route path="*" element={<NotFound />} />

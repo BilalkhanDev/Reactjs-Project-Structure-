@@ -4,6 +4,7 @@ import FleetService from "../../../services/fleetService";
 import { DescriptionList, DescriptionTerm, DescriptionDetails } from "../../../components/description-list";
 import { Subheading } from "../../../components/heading";
 import { StatusBadge } from "../../common/extras";
+import { CardSkeletonLayout } from "../../common/cardSkelton";
 
 const Overview = () => {
   const { fleetId } = useParams();
@@ -16,6 +17,7 @@ const Overview = () => {
   const [spacetypeList, setspacetypeList] = useState([]);
   const [equipmentsList, setEquipmentsList] = useState([]);
 
+  const [loading, setLoading] = useState(true);
 
  async function fetchAllFleetData(fleetId) {
     try {
@@ -46,9 +48,13 @@ const Overview = () => {
         console.error("Fleet ID not found in route params");
         return;
       }
+      setLoading(true); 
 
       const data = await fetchAllFleetData(fleetId);
-      if (!data) return;
+      if (!data) {
+        setLoading(false); // Even if failed, stop loading
+        return;
+      }
 
       setBasicDetails(data.overview || {});
       setDriver(data.overview || {});
@@ -58,6 +64,7 @@ const Overview = () => {
       setserviceAreaList(data.serviceAreas || []);
       setspacetypeList(data.spaceTypes || []);
       setEquipmentsList(data.equipments || []);
+      setLoading(false);
     }
 
     fetchData();
@@ -109,9 +116,51 @@ const Overview = () => {
     });
     return equipments
   }
+function getFundingSourceNamesByIds(ids) {
+  if (!Array.isArray(ids)) return "-";
+  const names = ids.map(id => {
+    const match = fundingSourcesList.find(item => item._id === id);
+    return match?.displayName;
+  });
+  return names
+}
+function getLosNamesByIds(ids) {
+  if (!ids) return "-";
+  const idArray = Array.isArray(ids) ? ids : [ids]; 
+  const los = idArray.map((id) => {
+    const match = losList.find((item) => item._id === id);
+    return match?.title;
+  });
+  return los
+}
+
+function getServiceAreaNamesByIds(ids) {
+  if (!Array.isArray(ids)) return "-";
+  const names = ids.map((id) => {
+    console.log("id", id);
+    const match = serviceAreaList.find((item) => item._id === id);
+    return match?.name;
+  });
+  return names;
+}
+
+function getSpaceTypesNamesByIds(ids) {
+  if (!ids) return "-";
+  const idArray = Array.isArray(ids) ? ids : [ids];
+  const spaceType = idArray.map((id) => {
+    const match = spacetypeList.find((item) => item._id === id);
+    return match?.title;
+  });
+  return spaceType
+}
 
   return (
+     <>
+    {loading ? (
+      <CardSkeletonLayout />
+    ) : (
     <div className="flex flex-col lg:flex-row gap-8 mt-6">
+
       {/* Left Section – Fleet Basic Details */}
       <div className="bg-white rounded-lg shadow p-6 w-full lg:w-2/3">
         <Subheading>Fleet Basic Details</Subheading>
@@ -242,9 +291,10 @@ const Overview = () => {
         </div>
       </div>
     </div>
-  );
-};
-
+   )}
+  </>
+);
+}
 export default Overview;
 
 function StatCard({ label, value, sub, color = "gray" }) {
