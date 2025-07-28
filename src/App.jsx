@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import Login from "./auth/login/page";
+
 import AuthLayout from "./components/auth-layout";
 import RootLayout from "./layout/commonLayout/Layout";
 import ProtectRoutes from "./hooks/protectedRoutes";
@@ -15,12 +15,16 @@ import NotFound from "./app/common/notFound";
 import Dashboard from "./app/dashboard/page";
 import ServiceForm from "./app/fleets/serviceForm";
 import IssueModal from "./app/fleets/issue-modal";
+import Login from "./auth/login/page";
+
 
 function App() {
   return (
     <Routes>
       <Route element={<AuthLayout />}>
         <Route path="/sos" element={<SingleSignOn />} />
+            <Route path="/login" element={<Login />} />
+
       </Route>
 
       <Route element={<ProtectRoutes />}>
