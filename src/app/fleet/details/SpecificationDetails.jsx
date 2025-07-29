@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
-import { SpecificationsSkeleton } from "components/skeltons/cardSkelton";
 import fleetService from "../service/fleet.service";
+import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
 
 
 const SpecificationDetails = () => {
@@ -101,7 +101,7 @@ const SpecificationDetails = () => {
   return (
      <>
     {loading ? (
-      <SpecificationsSkeleton />
+      <SkeletonGrid rows={2} colsPerRow={3} />
     ) : (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">

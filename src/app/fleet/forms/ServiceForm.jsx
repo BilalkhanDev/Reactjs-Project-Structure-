@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, {useState , useEffect} from "react";
 import { Field, Label } from "components/fieldset";
 import { Input } from "components/input";
 import { Button } from "components/button";
@@ -6,13 +6,14 @@ import { Select } from "components/select";
 import * as Yup from "yup";
 import { Formik, Form, ErrorMessage } from "formik";
 import DatePicker from "react-datepicker";
-import { Textarea } from "components/textarea"
+import{Textarea} from "components/textarea"
 import "react-datepicker/dist/react-datepicker.css";
 import { PhotoIcon } from "@heroicons/react/24/solid";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
-import { filterFormData } from "utils/dataFilterationUtils.js";
+import Spinner from "components/spinner.jsx";
+import {useDropzone} from "react-dropzone";
 import {
   Table,
   TableBody,
@@ -21,12 +22,12 @@ import {
   TableHeader,
   TableRow,
 } from "components/table";
-import Spinner from "components/spinner.jsx";
-
-import { labels, repairPriorityClass } from "../../../constant/index.js";
-import IssueForm from "./IssueForm.jsx";
-import fleetService from "../service/fleet.service.js";
-
+import fleetService from "../service/fleet.service";
+import FileUpload from "../../common/FileUpload";
+import { labels, repairPriorityClass } from "../../../constant/options";
+import IssueForm from "./IssueForm";
+import GenericModal from "../../../theme/components/modals/genericModal";
+import { filterFormData } from "../../../utils/dataFilterationUtils";
 
 const validationSchema = Yup.object({
   fleetId: Yup.string().required("FleetId is required"),
@@ -39,8 +40,11 @@ const validationSchema = Yup.object({
   reference: Yup.string().required("Reference is required"),
   labels: Yup.string().required("Label is required"),
   comments: Yup.string().required("Comment is required"),
-  // photos: Yup.array().min(1, "At least one photo is required"),
-  // documents: Yup.array().min(1, "At least one document is required"),
+  documents: Yup.array()
+  .of(Yup.mixed())
+  .min(1, " document is required")
+  .max(3, "Cannot upload more than 3 documents"),
+
 });
 
 const ServiceForm = () => {
@@ -61,7 +65,6 @@ const ServiceForm = () => {
     reference: "",
     labels: "",
     comments: "",
-    photos: [],
     documents: [],
   });
 
@@ -81,8 +84,7 @@ useEffect(() => {
           ...data,
           startDate: new Date(data.startDate),
           completionDate: new Date(data.completionDate),
-          photos: [],
-          documents: [],
+          documents: Array.isArray(data.documents) ? data.documents : []
         };
         setFormInitials(formattedData);
       }
@@ -101,8 +103,7 @@ useEffect(() => {
        ...data,
        startDate: new Date(data.startDate),
        completionDate: new Date(data.completionDate),
-       photos: [],
-       documents: [],
+       documents: Array.isArray(data.documents) ? data.documents : []
      };
      setFormInitials(formattedData);
 
@@ -123,51 +124,46 @@ useEffect(() => {
 
 
 const handleSubmit = async (values, { resetForm }) => {
+  console.log("Form Values:", values);
   try {
     let formData;
 
     if (isEditMode) {
-      // --- EDIT CASE ---
       formData = filterFormData(values);
       console.log("Form Data (Edit):", formData);
-      const response = await fleetService.updateServiceHistory(serviceId, formData);
+      const response = await fleetService.updateServiceHistory(
+        serviceId,
+        formData
+      );
       console.log("API Response:", response);
     } else {
-      // --- ADD CASE: Append Fields ---
       formData = new FormData();
-
       Object.entries(values).forEach(([key, value]) => {
         if (value === null || value === undefined || value === "") return;
 
-        // Handle Date fields
         if (value instanceof Date) {
           formData.append(key, value.toISOString());
-        }
-        // Handle Files Arrays (if any, like photos/documents)
-        else if (Array.isArray(value) && (key === "photos" || key === "documents")) {
-          value.forEach((file) => {
-            if (file) formData.append(key, file);
-          });
-        }
-        // Normal Fields
-        else {
+        } else {
           formData.append(key, value);
         }
       });
-
-      // Debug FormData Entries
-
+      console.log("FormData Payload:");
+      for (let [key, value] of formData.entries()) {
+        if (value instanceof File) {
+          console.log(`${key}: File ->`, value.name);
+        } else {
+          console.log(`${key}:`, value);
+        }
+      }
       const response = await fleetService.addServiceHistory(formData, true);
       console.log("API Response (Add):", response);
     }
-
     resetForm();
     navigate("/fleets");
   } catch (error) {
     console.error("Error submitting form:", error);
   }
 };
-
 
   const closeModal = () => {
     console.log("Modal Close Function Called from Parent");
@@ -180,16 +176,14 @@ const handleSubmit = async (values, { resetForm }) => {
   }
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">
-        {isEditMode ? "Edit" : "Add Service"}
-      </h2>
+      <h2 className="text-2xl font-bold mb-6">{isEditMode ? "Edit" : "Add"}</h2>
       <Formik
         initialValues={formInitials}
         enableReinitialize
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
-        {({ values, handleChange, setFieldValue, isSubmitting }) => (
+        {({ values, handleChange, setFieldValue,validateField, isSubmitting }) => (
           <Form className="grid grid-cols-2 gap-4">
             <div>
               <Field>
@@ -351,67 +345,18 @@ const handleSubmit = async (values, { resetForm }) => {
             <div>
               <Field>
                 <Label>Upload Document</Label>
-                <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
-                  <div className="text-center">
-                    <PhotoIcon
-                      aria-hidden="true"
-                      className="mx-auto size-12 text-gray-300"
-                    />
-                    <div className="mt-4 flex text-sm text-gray-600">
-                      <label
-                        htmlFor="file-upload"
-                        className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500"
-                      >
-                        <span>Upload a file</span>
-                        <input
-                          id="document-upload"
-                          name="documents"
-                          type="file"
-                          multiple
-                          onChange={(e) =>
-                            setFieldValue(
-                              "documents",
-                              Array.from(e.currentTarget.files)
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </Field>
-            </div>
-            <div>
-              <Field>
-                <Label>Upload Photo</Label>
-                <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
-                  <div className="text-center">
-                    <PhotoIcon
-                      aria-hidden="true"
-                      className="mx-auto size-12 text-gray-300"
-                    />
-                    <div className="mt-4 flex text-sm text-gray-600">
-                      <label
-                        htmlFor="file-upload"
-                        className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500"
-                      >
-                        <span>Upload a file</span>
-                        <input
-                          id="photo-upload"
-                          name="photos"
-                          type="file"
-                          multiple
-                          onChange={(e) =>
-                            setFieldValue(
-                              "photos",
-                              Array.from(e.currentTarget.files)
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-                  </div>
-                </div>
+                <FileUpload
+                  setFieldValue={setFieldValue}
+                  validateField={validateField}
+                  files={values.documents}
+                  fieldName="documents"
+                  accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                />
+                <ErrorMessage
+                  name="documents"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
             </div>
 
@@ -537,6 +482,8 @@ const handleSubmit = async (values, { resetForm }) => {
           <IssueForm
             closeModal={closeModal}
             issueId={issueId}
+            fleetId={formInitials.fleetId}
+            serviceId={serviceId}
             fetchServiceData={fetchServiceData}
           />
         </GenericModal>

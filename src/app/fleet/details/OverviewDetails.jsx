@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useParams} from "react-router-dom";
 import { DescriptionList, DescriptionTerm, DescriptionDetails } from "components/description-list";
-import { CardSkeletonLayout } from "components/skeltons/cardSkelton";
 import { StatusBadge } from "components/badges/StatusBadge";
 import { Subheading } from "components/heading";
 import fleetService from "../service/fleet.service";
+import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
 
 const OverviewDetails = () => {
   const { fleetId } = useParams();
@@ -157,7 +157,7 @@ function getSpaceTypesNamesByIds(ids) {
   return (
      <>
     {loading ? (
-      <CardSkeletonLayout />
+      <SkeletonGrid rows={1} colsPerRow={2} />
     ) : (
     <div className="flex flex-col lg:flex-row gap-8 mt-6">
 

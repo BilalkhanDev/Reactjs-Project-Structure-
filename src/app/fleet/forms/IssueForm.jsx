@@ -1,20 +1,23 @@
 
 import React from "react";
 import { useState, useEffect } from "react";
-import { Input } from "components/input.jsx";
-import { Textarea } from "components/textarea.jsx";
-import { Button } from "components/button.jsx";
-import { Field, Label } from "components/fieldset.jsx";
+import { Input } from "components/input";
+import { Textarea } from "components/textarea";
+import { Button } from "components/button";
+import { Field, Label } from "components/fieldset";
 import { Select } from "components/select";
 import * as Yup from "yup";
 import { Formik, Form, ErrorMessage } from "formik";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { PhotoIcon } from "@heroicons/react/24/solid";
-import Spinner from "components/spinner.jsx";
-import { filterUpdateFields } from "../../../utils/dataFilterationUtils.js";
-import { labels, repairPriorityClass } from "../../../constant/index.js";
-import fleetService from "../service/fleet.service.js";
+import Spinner from "components/spinner";
+import fleetService from "../service/fleet.service";
+import { filterUpdateFields } from "../../../utils/dataFilterationUtils";
+import FileUpload from "../../common/FileUpload";
+import { labels, repairPriorityClass } from "../../../constant/options";
+
+
 // Validation Schema
 const issueValidationSchema = Yup.object({
   fleetId: Yup.string().required("Fleet ID is required"),
@@ -29,28 +32,53 @@ const issueValidationSchema = Yup.object({
   primaryMeterDue: Yup.string().required("Primary Meter Due To is required"),
   dueDate: Yup.date().required("Due Date is required"),
   reportedDate: Yup.date().required("Reported Date is required"),
-  // photos: Yup.array().min(1, "At least one photo is required"),
-  // documents: Yup.array().min(1, "At least one document is required"),
+   documents: Yup.array()
+    .of(Yup.mixed())
+    .min(1, " document is required")
+    .max(3, "Cannot upload more than 3 documents"),
 });
 
-const IssueForm = ({closeModal, issueId,fetchServiceData }) => {
-
+const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => {
+  const [fleets, setFleets] = useState([]);
+   const [services, setService] = useState([]);
+   console.log("serviceId", serviceId);
   const [formInitials, setFormInitials] = useState({
-    fleetId: "",
-    serviceId: "",
     priority: "",
     summary: "",
     description: "",
     labels: "",
     primaryMeter: "",
-    reportedBy: "",
+    reportedBy: "",         
     assignedTo: "",
     primaryMeterDue: "",
     dueDate: null,
     reportedDate: null,
-    photos: [],
     documents: [],
   });
+
+  useEffect(() => {
+    const fetchFleetData = async () => {
+      try {
+        const fleetData = await fleetService.getFleets();
+        setFleets(fleetData || []);
+      } catch (error) {
+        console.error("Failed to fetch fleet data:", error);
+      }
+    };
+    fetchFleetData();
+  }, []); 
+
+    useEffect(() => {
+    const fetchServiceId = async () => {
+      try {
+        const serviceData = await fleetService.getAllServiceHistory(fleetId);
+        setService(serviceData || []);
+      } catch (error) {
+        console.error("Failed to fetch fleet data:", error);
+      }
+    };
+    fetchServiceId();
+  }, []); 
 
   useEffect(() => {
     const fetchServiceData = async () => {
@@ -59,10 +87,10 @@ const IssueForm = ({closeModal, issueId,fetchServiceData }) => {
         console.log("Fetched Issue Data:", data);
         const formattedData = {
           ...data,
+          fleetId: data.fleetId || fleetId,
           dueDate: data.dueDate ? new Date(data.dueDate) : null,
           reportedDate: data.reportedDate ? new Date(data.reportedDate) : null,
-          photos: [],
-          documents: [],
+          documents: Array.isArray(data.documents) ? data.documents : []
         };
         setFormInitials(formattedData);
       } catch (error) {
@@ -77,51 +105,50 @@ const IssueForm = ({closeModal, issueId,fetchServiceData }) => {
     }
   }, [issueId]);
 
-  // const handlecloseModal = () => {
-  //   console.log("Modal Close Clicked");
-  //   closeModal();
-  // };
-  //
 
-  const handleIssueSubmit = async (values, { resetForm }) => {
+const handleIssueSubmit = async (values, { resetForm }) => {
   console.log("Form Data to Submit:", values);
 
   try {
-    let formData;
-
     if (issueId) {
-      // --- UPDATE CASE: Existing logic ---
-      formData = filterUpdateFields(values);
-      const response = await fleetService.updateIssue(issueId, formData);
-      console.log("Issue Updated Successfully", response);
-    } else {
-      // --- ADD CASE: Append All Fields to FormData ---
-      formData = new FormData();
+      const normalFields = filterUpdateFields(values);
+      console.log("Filtered Fields for Update:", normalFields);
 
-      Object.entries(values).forEach(([key, value]) => {
-        if (value === null || value === undefined || value === "") return;
+      const formData = new FormData();
 
-        // Handle Date fields
+      Object.entries(normalFields).forEach(([key, value]) => {
+      
         if (value instanceof Date) {
           formData.append(key, value.toISOString());
-        }
-        // Handle Files Arrays (photos, documents)
-        else if (Array.isArray(value) && (key === "photos" || key === "documents")) {
-          value.forEach((file) => {
-            if (file) formData.append(key, file);
-          });
-        }
-        // Normal Fields
-        else {
+        } else {
           formData.append(key, value);
         }
       });
 
-      // --- Debug: Log FormData Content ---
-      const response = await fleetService.addIssues(formData);
-      console.log("Issue Created Successfully", response);
+      if (Array.isArray(values.documents)) {
+        values.documents.forEach((doc) => {
+          if (doc instanceof File) {
+            formData.append("documents", doc);
+          }
+        });
+      }
+
+      for (let [key, value] of formData.entries()) {
+        if (value instanceof File) {
+          console.log(`${key}: File ->`, value.name);
+        } else {
+          console.log(`${key}:`, value);
+        }
+      }
+         console.log("Formdata", formData)
+  
+      const response = await fleetService.updateIssue(issueId, formData);
+      console.log("Issue Updated Successfully", response);
+    } else {
+      // (Add Case Code)
     }
-    fetchServiceData()
+
+    fetchServiceData();
     resetForm();
     closeModal();
   } catch (error) {
@@ -137,33 +164,48 @@ const IssueForm = ({closeModal, issueId,fetchServiceData }) => {
       validationSchema={issueValidationSchema}
       onSubmit={handleIssueSubmit}
     >
-      {({ values, handleChange, setFieldValue, isSubmitting }) => (
+      {({ values, handleChange, setFieldValue,validateField, isSubmitting }) => (
+       
         <Form className="space-y-4">
           {/* Basic Fields */}
           <div className="grid grid-cols-2 gap-4">
             <Field>
               <Label>Fleet ID</Label>
-              <Input
+              <Select
                 name="fleetId"
-                value={values.fleetId}
+                value={fleetId} 
                 onChange={handleChange}
-                disabled={issueId}
-              />
+                disabled={!!values.fleetId}
+              >
+                <option value="">Select Fleet</option>
+                {fleets.map((fleet) => (
+                  <option key={fleet._id} value={fleet._id}>
+                    {fleet?.losDetails?.title}-{fleet?.driverCarNumber}-
+                    {fleet?.setiDecall}
+                  </option>
+                ))}
+              </Select>
               <ErrorMessage
                 name="fleetId"
                 component="div"
                 className="text-red-500 text-xs"
               />
             </Field>
-
             <Field>
               <Label>Service ID</Label>
-              <Input
+              <Select
                 name="serviceId"
-                value={values.serviceId}
+                value={serviceId}
                 onChange={handleChange}
-                disabled={issueId}
-              />
+                disabled={!!values.serviceId}
+              >
+                <option value="">Select Service Id</option>
+                {services.map((service) => (
+                  <option key={service._id} value={service._id}>
+                    {service?._id}
+                  </option>
+                ))}
+              </Select>
               <ErrorMessage
                 name="serviceId"
                 component="div"
@@ -327,67 +369,20 @@ const IssueForm = ({closeModal, issueId,fetchServiceData }) => {
 
             {/* File Upload: Documents */}
             <Field>
-              <Label>Upload Document</Label>
-              <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
-                <div className="text-center">
-                  <PhotoIcon
-                    aria-hidden="true"
-                    className="mx-auto size-12 text-gray-300"
-                  />
-                  <div className="mt-4 flex text-sm text-gray-600">
-                    <label
-                      htmlFor="file-upload"
-                      className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500"
-                    >
-                      <input
-                        id="document-upload"
-                        name="documents"
-                        type="file"
-                        multiple
-                        onChange={(e) =>
-                          setFieldValue(
-                            "documents",
-                            Array.from(e.currentTarget.files)
-                          )
-                        }
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </Field>
-
-            {/* File Upload: Photos */}
-            <Field>
-              <Label>Upload Photo</Label>
-              <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
-                <div className="text-center">
-                  <PhotoIcon
-                    aria-hidden="true"
-                    className="mx-auto size-12 text-gray-300"
-                  />
-                  <div className="mt-4 flex text-sm text-gray-600">
-                    <label
-                      htmlFor="file-upload"
-                      className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500"
-                    >
-                      <input
-                        id="document-upload"
-                        name="photos"
-                        type="file"
-                        multiple
-                        onChange={(e) =>
-                          setFieldValue(
-                            "photos",
-                            Array.from(e.currentTarget.files)
-                          )
-                        }
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </Field>
+                <Label>Upload Document</Label>
+                <FileUpload
+                  setFieldValue={setFieldValue}
+                  validateField={validateField}
+                  files={values.documents}
+                  fieldName="documents"
+                  accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                />
+                <ErrorMessage
+                  name="documents"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
+              </Field>
           </div>
           {/* Buttons */}
           <div className="flex justify-end space-x-2 pt-4">

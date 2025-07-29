@@ -1,29 +1,44 @@
 import { Tab, TabGroup, TabList, TabPanels, TabPanel } from "@headlessui/react";
+
+
+import { Link } from "react-router-dom";
 import { ChevronLeftIcon, HashtagIcon } from "@heroicons/react/16/solid";
 import { Heading } from "components/heading";
 import { Button } from "components/button";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState, Fragment } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { Badge } from "components/badges/badge";
-import OverviewDetails from "./details/OverviewDetails";
-import SpecificationDetails from "./details/SpecificationDetails";
-import InspectionDetails from "./details/InspectionDetails";
-import ServiceDetails from "./details/ServiceDetails";
+import { useNavigate, useParams } from "react-router-dom";
+import { MagnifyingGlassIcon, PlusIcon,ChevronDownIcon,} from "@heroicons/react/16/solid";
+import OverviewDetails from './details/OverviewDetails.jsx'
+
+import {
+  Dropdown,
+  DropdownButton,
+  DropdownItem,
+  DropdownMenu,
+} from "components/dropdown";
+import SpecificationDetails from "./details/SpecificationDetails.jsx";
+import InspectionDetails from "./details/InspectionDetails.jsx";
+import ServiceDetails from "./details/ServiceDetails.jsx";
+import GenericModal from "../../theme/components/modals/genericModal.jsx";
+import IssueForm from "./forms/IssueForm.jsx";
+import { Badge } from "components/badges/badge.jsx";
 
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-export default function Fleet() {
-
+export default function FleetDetails() {
+  const { fleetId } = useParams();
+  // console.log("Fleet ID:", fleetId);
+ const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
   let [hoveredIndex, setHoveredIndex] = useState(null);
   let timeoutRef = useRef(null);
   const tabs = [
     {
       name: "Overview",
-      content: <OverviewDetails />,
+      content: <OverviewDetails/>,
     },
     {
       name: "Specifications",
@@ -40,26 +55,34 @@ export default function Fleet() {
     },
   ];
   const navigate = useNavigate();
-  const { fleetId } = useParams();
   const handleCreateFleet = () => {
-    console.log("FleetId",fleetId)
-    navigate(`/fleets/${fleetId}/edit`);
+    navigate("/fleets/add"); 
   };
+    const handleCreateService = () => {
+      navigate(`/fleet/${fleetId}/add-service`);
+    };
+
+  const handleCreateIssue = () => {
+  setIsIssueModalOpen(true);
+};
+
+const closeIssueModal = () => {
+  setIsIssueModalOpen(false);
+};
 
   return (
-  <div>
-    <div className="max-lg:hidden">
-      
-      <Link
-        to="/fleets"
-        className="inline-flex items-center gap-2 text-sm/6 text-zinc-500 dark:text-zinc-400"
-      >
-        <ChevronLeftIcon className="size-4 fill-zinc-400 dark:fill-zinc-500" />
-        Fleets
-      </Link>
-    </div>
+    <div>
+      <div className="max-lg:hidden">
+        <Link
+          to="/fleets"
+          className="inline-flex items-center gap-2 text-sm/6 text-zinc-500 dark:text-zinc-400"
+        >
+          <ChevronLeftIcon className="size-4 fill-zinc-400 dark:fill-zinc-500" />
+          Fleets
+        </Link>
+      </div>
       <>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-wrap items-center gap-6">
             <div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -72,8 +95,51 @@ export default function Fleet() {
               </div>
             </div>
           </div>
-          <div className="flex gap-4">
+
+          <div className="flex gap-2">
             <Button onClick={handleCreateFleet}>Edit</Button>
+            {/* <Button onClick={handleCreateFleet}>Create</Button> */}
+            <div className="relative">
+              <Dropdown>
+                <DropdownButton
+              outline
+              className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+            >
+              Add
+              <ChevronDownIcon className="ml-1 w-4 h-4" />
+            </DropdownButton>
+                <DropdownMenu anchor="bottom end">
+                  {/* <DropdownItem
+                    onClick={handleCreateFleet}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <PlusIcon className="size-4 text-gray-600" />
+                    <span>Add Fleet</span>
+                  </DropdownItem> */}
+                  <DropdownItem
+                    onClick={handleCreateService}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <PlusIcon className="size-4 text-gray-600" />
+                    <span>Add Service</span>
+                  </DropdownItem>
+                  <DropdownItem
+                    onClick={handleCreateIssue}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <PlusIcon className="size-4 text-gray-600" />
+                    <span>Add Issue</span>
+                  </DropdownItem>
+                  <DropdownItem
+                    onClick={handleCreateService}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <PlusIcon className="size-4 text-gray-600" />
+                    <span>Add Inspection</span>
+                  </DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
+            </div>
           </div>
         </div>
 
@@ -130,7 +196,7 @@ export default function Fleet() {
                           />
                         )}
                       </AnimatePresence>
-                    <span className="relative z-10"> {tab.name}</span>
+                      <span className="relative z-10"> {tab.name}</span>
                     </div>
                   )}
                 </Tab>
@@ -143,8 +209,17 @@ export default function Fleet() {
             ))}
           </TabPanels>
         </TabGroup>
+        {isIssueModalOpen && (
+          <GenericModal
+            isOpen={isIssueModalOpen}
+            title="Add"
+            onClose={closeIssueModal}
+          >
+            <IssueForm   fleetId={fleetId} closeModal={closeIssueModal} />
+          </GenericModal>
+        )}
       </>
-  </div>
-);
+    </div>
+  );
 
 }

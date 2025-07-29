@@ -15,7 +15,7 @@ export const filterFormData = (formValues) => {
       formData.append(key, value);
     }
   });
-  ["photos", "documents"].forEach((fileKey) => {
+  ["documents"].forEach((fileKey) => {
     const files = formValues[fileKey];
     if (Array.isArray(files)) {
       files.forEach((file) => {
@@ -29,9 +29,6 @@ export const filterFormData = (formValues) => {
 
 
 export const filterUpdateFields = (formValues) => {
-  const formData = new FormData();
-
-  // Fields NOT allowed in update
   const excludedKeys = [
     "fleetId",
     "serviceId",
@@ -42,31 +39,19 @@ export const filterUpdateFields = (formValues) => {
     "primaryMeterDue",
     "createdAt",
     "updatedAt",
-    "void",  
-    "_id"    
+    "void",
+    "_id",
+    "photoes"
   ];
 
-  Object.entries(formValues).forEach(([key, value]) => {
-    if (key.startsWith("_") || excludedKeys.includes(key)) return;
+  const filteredValues = {};
 
+  Object.entries(formValues).forEach(([key, value]) => {
+    if (excludedKeys.includes(key) || key.startsWith("_")) return;
     if (value === null || value === undefined || value === "") return;
 
-    if (key === "dueDate") {
-      formData.append(key, new Date(value).toISOString());
-    } else if (key !== "photos" && key !== "documents") {
-      formData.append(key, value);
-    }
+    filteredValues[key] = value;
   });
 
-  // Handle photos & documents arrays
-  ["photos", "documents"].forEach((fileKey) => {
-    const files = formValues[fileKey];
-    if (Array.isArray(files)) {
-      files.forEach((file) => {
-        if (file) formData.append(fileKey, file);
-      });
-    }
-  });
-
-  return formData;
+  return filteredValues;
 };
