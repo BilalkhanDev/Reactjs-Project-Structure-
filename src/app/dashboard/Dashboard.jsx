@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Button } from ".components/button";
+import { Button } from "components/button";
 import {
   ArrowRightIcon,
   ChevronUpIcon,

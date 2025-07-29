@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import FleetService from "../../services/fleetService/index.js";
+import fleetService from "../fleet/service/fleet.service";
+
 
 export function useFleetExtras() {
   // Service Area
@@ -9,7 +10,7 @@ export function useFleetExtras() {
   useEffect(() => {
     async function fetchServiceAreas() {
       try {
-        const response = await FleetService.getServiceArea();
+        const response = await fleetService.getServiceArea();
         const formatted = response.map(area => ({
           label: area.name,
           value: area._id,
@@ -28,7 +29,7 @@ export function useFleetExtras() {
   useEffect(() => {
     async function fetchLOSOptions() {
       try {
-        const response = await FleetService.getLos();
+        const response = await fleetService.getLos();
         setLosOptions(response || []);
       } catch (error) {
         console.error("LOS fetch failed:", error);
@@ -43,7 +44,7 @@ export function useFleetExtras() {
   useEffect(() => {
     async function fetchFundingSources() {
       try {
-        const response = await FleetService.getFundingSourec();
+        const response = await fleetService.getFundingSourec();
         const formatted = response.map(source => ({
           label: source.displayName,
           value: source._id,
@@ -62,7 +63,7 @@ export function useFleetExtras() {
   useEffect(() => {
     async function fetchSpaceTypes() {
       try {
-        const response = await FleetService.getSpaceTypes();
+        const response = await fleetService.getSpaceTypes();
         setSpaceTypeOptions(response || []);
       } catch (error) {
         console.error("Space Type fetch failed:", error);
@@ -78,7 +79,7 @@ const [equipmentOptions, setEquipmentOptions] = useState([]);
 useEffect(() => {
   async function fetchEquipments() {
     try {
-      const response = await FleetService.getEquipments();
+      const response = await fleetService.getEquipments();
       if (Array.isArray(response)) {
         const formatted = response.map((item) => ({
           label: item.title,

@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import {jwtDecode} from 'jwt-decode'
 import moment from 'moment'
-import { useLocalStorage } from '../hooks/common/useLocalStorage' 
-import FullScreenLoader from '../components/loaders/fullScreenLoader'
+import { useLocalStorage } from './useLocalStorage' 
+import FullScreenLoader from 'components/loaders/fullScreenLoader'
 
-export default function ProtectRoutes() {
+export default function ProtectedRoutes() {
   const [token, setToken] = useLocalStorage('auth-token', null)
   const [isLoading, setIsLoading] = useState(true)
   const [isAuthenticated, setIsAuthenticated] = useState(false)

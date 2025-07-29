@@ -1,0 +1,169 @@
+import { useLocation, Link, NavLink } from "react-router-dom";
+
+import { Avatar } from "components/avatar";
+import {
+  Dropdown,
+  DropdownButton,
+  DropdownDivider,
+  DropdownItem,
+  DropdownLabel,
+  DropdownMenu,
+} from "components/dropdown";
+import {
+  Navbar,
+  NavbarItem,
+  NavbarSection,
+  NavbarSpacer,
+} from "components/navbar";
+import {
+  Sidebar,
+  SidebarBody,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarHeading,
+  SidebarItem,
+  SidebarLabel,
+  SidebarSection,
+  SidebarSpacer,
+} from "components/sidebar";
+import { SidebarLayout } from "components/sidebar-layout";
+
+import {
+  ArrowRightStartOnRectangleIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  Cog8ToothIcon,
+  LightBulbIcon,
+  PlusIcon,
+  ShieldCheckIcon,
+  UserCircleIcon,
+} from "@heroicons/react/16/solid";
+
+import {
+  Cog6ToothIcon,
+  HomeIcon,
+  QuestionMarkCircleIcon,
+  SparklesIcon,
+  Square2StackIcon,
+  TicketIcon,
+} from "@heroicons/react/20/solid";
+import { SidebarGroupItem } from "components/nestedSidebarItems";
+import logo from "/nemt-logo.png";
+function AccountDropdownMenu({ anchor }) {
+  return (
+    <DropdownMenu className="min-w-64" anchor={anchor}>
+      <DropdownItem to="/account">
+        <UserCircleIcon />
+        <DropdownLabel>My account</DropdownLabel>
+      </DropdownItem>
+      <DropdownDivider />
+
+      <DropdownItem to="/login">
+        <ArrowRightStartOnRectangleIcon />
+        <DropdownLabel>Sign out</DropdownLabel>
+      </DropdownItem>
+    </DropdownMenu>
+  );
+}
+
+export function ApplicationLayout({ children }) {
+  const { pathname } = useLocation();
+  const isFleetSubpath = pathname.includes("/fleets");
+  return (
+    <SidebarLayout
+      navbar={
+        <Navbar>
+          <NavbarSpacer />
+          <NavbarSection>
+            <Dropdown>
+              <DropdownButton as={NavbarItem}>
+                <Avatar src="/users/erica.jpg" square />
+              </DropdownButton>
+              <AccountDropdownMenu anchor="bottom end" />
+            </Dropdown>
+          </NavbarSection>
+        </Navbar>
+      }
+      sidebar={
+        <Sidebar>
+          <SidebarHeader>
+            <div className="flex justif-start items-center">
+              <NavLink to="/" aria-label="Home">
+                <img
+                  src={logo}
+                  alt="NEMT Fleets Logo"
+                  className="h-12 w-auto" // auto width to preserve aspect ratio
+                />
+              </NavLink>
+            </div>
+          </SidebarHeader>
+
+          <SidebarBody>
+            <SidebarSection>
+              <SidebarItem to="/" current={pathname === "/"} href="/">
+                <HomeIcon />
+                <SidebarLabel>Dashboard</SidebarLabel>
+              </SidebarItem>
+              <SidebarGroupItem
+                icon={Square2StackIcon}
+                label="Fleets"
+                isActive={pathname.startsWith("/fleets")}
+              >
+                <SidebarItem
+                  to="/fleets"
+                  href="/fleets"
+                  current={pathname === "/fleets"}
+                >
+                  Fleet List
+                </SidebarItem>
+                <SidebarItem
+                  to="/fleets/drivers"
+                  current={pathname === "/fleets/drivers"}
+                >
+                  Drivers
+                </SidebarItem>
+              </SidebarGroupItem>
+
+              <SidebarItem
+                to="/assignments"
+                current={pathname.startsWith("/assignments")}
+              >
+                <TicketIcon />
+                <SidebarLabel>Assignments</SidebarLabel>
+              </SidebarItem>
+            </SidebarSection>
+
+            <SidebarSpacer />
+          </SidebarBody>
+
+          <SidebarFooter className="max-lg:hidden">
+            <Dropdown>
+              <DropdownButton as={SidebarItem}>
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar
+                    src="/user2.jpg"
+                    className="size-10"
+                    square
+                    alt="User Avatar"
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm/5 font-medium text-white dark:text-white">
+                      Erica
+                    </span>
+                    <span className="block truncate text-xs/5 font-normal text-white dark:text-zinc-400">
+                      erica@example.com
+                    </span>
+                  </span>
+                </span>
+                <ChevronUpIcon />
+              </DropdownButton>
+              <AccountDropdownMenu anchor="top start" />
+            </Dropdown>
+          </SidebarFooter>
+        </Sidebar>
+      }
+    >
+      {children}
+    </SidebarLayout>
+  );
+}

@@ -1,6 +1,4 @@
 import axios from "axios";
-
-// Base URL from env
 const baseURL = import.meta.env.VITE_API_BASE_URL;
 const External_Url = import.meta.env.External_Url;
 

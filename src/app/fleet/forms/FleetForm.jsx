@@ -1,0 +1,124 @@
+import React, { useEffect, useState } from "react";
+import {
+  Tab,
+  TabGroup,
+  TabList,
+  TabPanels,
+  TabPanel,
+} from "@headlessui/react";
+
+
+import Transmission from "./specification/TransmissionForm";
+import Engine from "./specification/EngineForm";
+import Fuel from "./specification/FuelForm";
+import Weight from "./specification/WeightForm";
+import Performance from "./specification/PerformanceForm";
+import { useParams } from "react-router-dom";
+import Wheels from "./specification/WheelForm";
+import OverviewForm from "./OverviewForm";
+import fleetService from "../service/fleet.service";
+
+const FleetForm = () => {
+  const { id: fleetId } = useParams();
+
+  const [activeTabIndex, setActiveTabIndex] = useState(0);
+
+  // State for fetched data
+  const [engineData, setEngineData] = useState(null);
+  const [fuelData, setFuelData] = useState(null);
+  const [weightData, setWeightData] = useState(null);
+  const [transmissionData, setTransmissionData] = useState(null);
+  const [wheelAndTireData, setWheelAndTireData] = useState(null);
+  const [specificationDetails, setSpecfDetail]=useState({
+    engine:{},
+    fuel:{},
+    transmission:{},
+    wheel:{},
+    weight:{}
+  })
+
+
+ const getDetails = async () => {
+    if(activeTabIndex === 0){
+      await fleetService.getFleetsOverview(fleetId)
+    }else{
+      const response=await fleetService.getFleetsSpecifications(fleetId)
+      setSpecfDetail(response || {})
+      
+    }
+  }
+  useEffect(()=>{
+  if(fleetId && fleetId !==undefined){
+     getDetails()
+  }
+  },[fleetId,activeTabIndex])
+  const tabs = [
+    {
+      section: "",
+      tabs: [
+        { name: "Fleet Information", content: <OverviewForm /> },
+        {
+          name: "Wheels and Tires",
+          content: <Wheels isEdit={!!wheelAndTireData} initialData={specificationDetails.wheel} fleetId={fleetId} />,
+        },
+        {
+          name: "Transmission",
+          content: <Transmission isEdit={!!transmissionData} initialData={specificationDetails.transmission} fleetId={fleetId} />,
+        },
+        {
+          name: "Engine",
+          content: <Engine isEdit={!!engineData} initialData={specificationDetails.engine} fleetId={fleetId} />,
+        },
+        {
+          name: "Fuel / Oil",
+          content: <Fuel isEdit={!!fuelData} initialData={specificationDetails.fuel} fleetId={fleetId} />,
+        },
+        {
+          name: "Weight",
+          content: <Weight isEdit={!!weightData} initialData={specificationDetails.weight} fleetId={fleetId} />,
+        },
+        {
+          name: "Performance",
+          content: <Performance />,
+        },
+      ],
+    },
+  ];
+
+  const allTabs = [...tabs[0].tabs];
+
+  return (
+    <div>
+      <TabGroup selectedIndex={activeTabIndex} onChange={setActiveTabIndex} as="div" className="grid grid-cols-[210px_1fr]">
+        {/* Sidebar */}
+        <div className="sticky top-6 h-fit rounded-lg p-6">
+          <TabList className="flex flex-col gap-1">
+            {allTabs.map((tab, idx) => (
+              <Tab
+                key={tab.name}
+                className={({ selected }) =>
+                  `block text-left px-3 py-1.5 font-medium transition-all duration-200 rounded-r-md border-l-4 focus:outline-none focus:ring-0 ${
+                    selected
+                      ? "text-gray-600 border-gray-500 bg-gray-100"
+                      : "text-gray-600 border-transparent hover:text-gray-500 hover:border-gray-300 hover:bg-white/60"
+                  }`
+                }
+              >
+                {tab.name}
+              </Tab>
+            ))}
+          </TabList>
+        </div>
+
+        {/* Tab Panels */}
+        <TabPanels className="rounded px-6 bg-white">
+          {allTabs.map((tab, idx) => (
+            <TabPanel key={idx}>{tab.content}</TabPanel>
+          ))}
+        </TabPanels>
+      </TabGroup>
+    </div>
+  );
+};
+
+export default FleetForm;

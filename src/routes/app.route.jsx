@@ -1,0 +1,28 @@
+// routes/appRoutes.js
+import { Route } from 'react-router-dom'
+
+import ProtectedRoutes from 'hooks/ProtectedRoutes'
+
+import Dashboard from '../app/dashboard/Dashboard'
+import RootLayout from '../layout/common/RootLayout'
+import FleetList from '../app/fleet/list/FleetList'
+import FleetForm from '../app/fleet/forms/FleetForm'
+import ServiceForm from '../app/fleet/forms/ServiceForm'
+import Fleet from '../app/fleet/Fleet'
+
+const AppRoutes = (
+  <Route element={<ProtectedRoutes />}>
+    <Route path="/" element={<RootLayout />}>
+      <Route index element={<Dashboard />} />
+      <Route path="fleets" element={<FleetList />} />
+      <Route path="fleets/add" element={<FleetForm />} />
+      <Route path="fleets/:fleetId" element={<Fleet/>} />
+      <Route path="fleet-form" element={<FleetForm />} />
+      <Route path="fleets/:id/edit" element={<FleetForm />} />
+      <Route path="fleet/:fleetId/add-service" element={<ServiceForm />} />
+      <Route path="add-service/:serviceId?" element={<ServiceForm />} />
+    </Route>
+  </Route>
+)
+
+export default AppRoutes

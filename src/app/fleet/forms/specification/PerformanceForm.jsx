@@ -1,0 +1,82 @@
+import React from 'react'
+import { Field, Label } from 'components/fieldset';
+import { Input } from 'components/input';
+import { Button } from 'components/button';
+import { Formik, Form, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
+
+export default function PerformanceForm() {
+    const initialValues = {
+        towingCapacity: '',
+        maxPayload: '',
+    };
+    
+    const handleSubmit = (values, { resetForm }) => {
+        console.log("Form Submitted:", values);
+        resetForm();
+    };
+
+    const validationSchema = Yup.object({
+    towingCapacity: Yup.string().required('Towing Capacity is required'),
+    maxPayload: Yup.string().required('Max Payload is required'),
+    });
+    
+    return (
+    <>
+        <div>
+        <h2 className="text-2xl font-semibold pb-6 pt-6">Performance</h2>
+        </div>
+
+        <Formik
+        initialValues={initialValues}
+        validationSchema={validationSchema}
+        onSubmit={handleSubmit}
+        >
+        {({ values, handleChange }) => (
+            <Form>
+            <div className="grid grid-cols-2 gap-4">
+                {/* towing Capacity */}
+                <div>   
+                <Field>
+                    <Label>Towing Capacity</Label>
+                    <Input
+                    type="text"
+                    name="towingCapacity"
+                    value={values.towingCapacity}
+                    onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="towingCapacity"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
+                    />
+                </Field>
+                </div>
+
+                {/* max Payload */}
+                <div>
+                <Field>
+                    <Label>Max Payload</Label>
+                    <Input
+                    type="text"
+                    name="maxPayload"
+                    value={values.maxPayload}
+                    onChange={handleChange}
+                    />
+                    <ErrorMessage
+                    name="maxPayload"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
+                    />
+                </Field>
+                </div>
+            </div>
+            <div className="flex justify-end mt-6">
+                <Button type="submit">Submit</Button>
+            </div>
+            </Form>
+        )}
+        </Formik>
+    </>
+    );
+}
