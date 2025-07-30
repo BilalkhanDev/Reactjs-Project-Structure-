@@ -5,6 +5,7 @@ import { StatusBadge } from "components/badges/StatusBadge";
 import { Subheading } from "components/heading";
 import fleetService from "../service/fleet.service";
 import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
+import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant";
 
 const OverviewDetails = () => {
   const { fleetId } = useParams();
@@ -177,7 +178,16 @@ function getSpaceTypesNamesByIds(ids) {
           </DescriptionDetails>
 
           <DescriptionTerm>ServiceAreas</DescriptionTerm>
-          <DescriptionDetails>{getServiceAreaNamesByIds(basicDetails?.serviceAreas)}</DescriptionDetails>
+          <DescriptionDetails className="flex flex-wrap gap-2">
+            {getServiceAreaNamesByIds(basicDetails?.serviceAreas || []).map((name, index) => (
+              <span 
+                key={index} 
+                className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full"
+              >
+                {name}
+              </span>
+            ))}
+          </DescriptionDetails>
 
           <DescriptionTerm>Level of Service</DescriptionTerm>
           <DescriptionDetails>{getLosNamesByIds(basicDetails?.los)}</DescriptionDetails>
@@ -186,16 +196,25 @@ function getSpaceTypesNamesByIds(ids) {
           <DescriptionDetails>{getSpaceTypesNamesByIds(basicDetails?.spaceType)}</DescriptionDetails>
 
           <DescriptionTerm>Body Type</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.bodyType || "-"}</DescriptionDetails>
+          <DescriptionDetails>{bodyTypes.find(ft => ft.value == basicDetails?.bodyType)?.label || "-"}</DescriptionDetails>
 
           <DescriptionTerm>Equipments</DescriptionTerm>
           <DescriptionDetails>{getEquimentsByIds(basicDetails.equipments)}</DescriptionDetails>
 
           <DescriptionTerm>Capacity</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.capacity || "-"}</DescriptionDetails>
+          <DescriptionDetails>{capacityOptions.find(ft => ft.value == basicDetails?.capacity)?.label || "-"}</DescriptionDetails>
 
           <DescriptionTerm>Funding Sources</DescriptionTerm>
-          <DescriptionDetails>{getFundingSourceNamesByIds(basicDetails.fundingSources)}</DescriptionDetails>
+          <DescriptionDetails className="flex flex-wrap gap-2">
+            {getFundingSourceNamesByIds(basicDetails?.fundingSources || []).map((name, index) => (
+              <span 
+                key={index} 
+                className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full"
+              >
+                {name}
+              </span>
+            ))}
+          </DescriptionDetails>
 
           <DescriptionTerm>VIN</DescriptionTerm>
           <DescriptionDetails>{basicDetails.vin || "-"}</DescriptionDetails>
@@ -216,7 +235,7 @@ function getSpaceTypesNamesByIds(ids) {
           <DescriptionDetails>{basicDetails.driverCarColor || "-"}</DescriptionDetails>
 
           <DescriptionTerm>Fuel Type</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.fuelType || "-"}</DescriptionDetails>
+          <DescriptionDetails>{fuelTypes.find(ft => ft.value == basicDetails?.fuelType)?.label || "-"}</DescriptionDetails>
 
           <DescriptionTerm>Gas Card Number</DescriptionTerm>
           <DescriptionDetails>{basicDetails.gasCardNumber || "-"}</DescriptionDetails>

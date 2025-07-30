@@ -19,24 +19,29 @@ import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from 'components
 import { Checkbox, CheckboxField } from 'components/checkbox';
 import { Input, InputGroup } from 'components/input';
 import { StatusBadge } from "components/badges/StatusBadge";
+import { fuelTypes } from "../../../constant/options/index.js";
+import { useState } from "react";
 
 
 const FleetListTable = ({ fleets }) => {
+  const [statusFilter, setStatusFilter] = useState();
   const header = [
     "",
     "Name",
     "Operator",
     "Year",
-    "Make",
-    "Model",
+    "Make & Model",
     "VIN",
     "Status",
-    "Type",
+    "Fuel Type",
     "Group",
     "Current Meter",
     "License Plate",
     "Actions",
   ];
+  const filteredFleets = statusFilter
+    ? fleets.filter((fleet) => (fleet.status || "").toLowerCase() === statusFilter.toLowerCase())
+    : fleets;
   return (
     <>
     <div className="mb-4 bg-gray-100 p-4 rounded-md">
@@ -93,14 +98,17 @@ const FleetListTable = ({ fleets }) => {
             {/* Asset Status */}
             <div className="relative">
               <Dropdown>
-                <DropdownButton outline className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200">
-                  Asset Status
+                <DropdownButton
+                  outline
+                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+                >
+                  {statusFilter || "Status"}
                   <ChevronDownIcon className="ml-1 w-4 h-4" />
                 </DropdownButton>
+
                 <DropdownMenu>
-                  <DropdownItem>Active</DropdownItem>
-                  <DropdownItem>Inactive</DropdownItem>
-                  <DropdownItem>Archived</DropdownItem>
+                  <DropdownItem onClick={() => setStatusFilter("Active")}>Active</DropdownItem>
+                  <DropdownItem onClick={() => setStatusFilter("Inactive")}>Inactive</DropdownItem>
                 </DropdownMenu>
               </Dropdown>
             </div>
@@ -162,56 +170,59 @@ const FleetListTable = ({ fleets }) => {
         </TableRow>
       </TableHead>
       <TableBody>
-      {fleets && fleets.length > 0 && fleets.map((fleet) => (
-        <TableRow key={fleet._id}>
-          <TableCell className="first:pl-5">
-            <CheckboxField>
-              <Checkbox name="discoverability" value="show_on_events_page" />
-            </CheckboxField>
-          </TableCell>
-          <TableCell className="font-medium flex items-center gap-2">
-            {fleet?.imageUrl ? (
-              <img
-                src={fleet.imageUrl}
-                alt="Fleet"
-                className="w-8 h-8 object-cover"
-              />
-            ) : (
-              <div className="w-8 h-8 bg-gray-300 rounded-md flex items-center justify-center text-xs font-semibold text-white">
-                {fleet?.tag?.charAt(0) || "FHY"}
-              </div>
-            )}
-
-            <div className="flex flex-col">
-              {/* <span className="bg-gray-200 text-gray-800 text-xs font-bold px-2 py-0.5 rounded">
-                {fleet?.tag || "HYB"}
-              </span> */}
-              <span>#{fleet?.number || fleet?.name || "000"}</span>
-            </div>
-          </TableCell>
-          <TableCell>{fleet?.operator || "Unassigned"}</TableCell>
-          <TableCell>{fleet?.driverCarYear || ""}</TableCell>
-          <TableCell>{fleet?.make || ""}</TableCell>
-          <TableCell>{fleet?.driverCarModel || ""}</TableCell>
-          <TableCell>{fleet?.vin || ""}</TableCell>
-          <TableCell>
-            <StatusBadge action={fleet?.status} />
-          </TableCell>
-          <TableCell>{fleet?.type || ""}Hybrid Sedan</TableCell>
-          <TableCell>{fleet?.group || ""}St pauls</TableCell>
-          <TableCell>{fleet?.currentMeter || "0 mi"}</TableCell>
-          <TableCell>{fleet?.licensePlate || ""}LRH-0927</TableCell>
-          <TableCell>
-            <NavLink to={`/fleets/${fleet._id}`}>
-            
-              <EyeIcon className="cursor-pointer size-5" />
-            </NavLink>
-          </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table> 
+          {filteredFleets && filteredFleets.length > 0 ? (
+            filteredFleets.map((fleet) => (
+              <TableRow key={fleet._id}>
+                <TableCell className="first:pl-5">
+                  <CheckboxField>
+                    <Checkbox name="discoverability" value="show_on_events_page" />
+                  </CheckboxField>
+                </TableCell>
+                <TableCell className="font-medium flex items-center gap-2">
+                  {fleet?.imageUrl ? (
+                    <img
+                      src={fleet.imageUrl}
+                      alt="Fleet"
+                      className="w-8 h-8 object-cover"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 bg-gray-300 rounded-md flex items-center justify-center text-xs font-semibold text-white">
+                      {fleet?.tag?.charAt(0) || "F"}
+                    </div>
+                  )}
+                  <div className="flex flex-col">
+                    <span>#{fleet?.number || fleet?.name || "000"}</span>
+                  </div>
+                </TableCell>
+                <TableCell>{fleet?.operator || "Unassigned"}</TableCell>
+                <TableCell>{fleet?.driverCarYear || ""}</TableCell>
+                <TableCell>{fleet?.driverCarModel || ""}</TableCell>
+                <TableCell>{fleet?.vin || ""}</TableCell>
+                <TableCell>
+                  <StatusBadge action={fleet?.status} />
+                </TableCell>
+                <TableCell>{fuelTypes.find(ft => ft.value == fleet?.fuelType)?.label || ""}</TableCell>
+                <TableCell>{fleet?.group || "St pauls"}</TableCell>
+                <TableCell>{fleet?.realOdometer || "0 mi"}</TableCell>
+                <TableCell>{fleet?.driverCarNumber || ""}</TableCell>
+                <TableCell>
+                  <NavLink to={`/fleets/${fleet._id}`}>
+                    <EyeIcon className="cursor-pointer size-5" />
+                  </NavLink>
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={header.length} className="text-center py-4">
+                No fleets found for this status
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table> 
     </>
   );
 };
+
 export default FleetListTable;

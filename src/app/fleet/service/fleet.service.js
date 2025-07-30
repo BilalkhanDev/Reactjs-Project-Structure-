@@ -204,11 +204,7 @@ const fleetService = {
       token: token, 
     };
 
-    const resp = await api.post("fleet/create", requestBody, {
-      headers: {
-        Authorization: `Bearer ${token}`, 
-      },
-    });
+    const resp = await api.post("fleet/create", requestBody)
 
     return resp.data;
   } catch (error) {
@@ -311,14 +307,15 @@ async addFuelAndOil(fleetId, payload) {
 async addFleetInfo(fleetId, payload) {
   const token = localStorage.getItem("external-api-token");
 
-  try {
-    const response = await api.put(`/fleet/${fleetId}`, payload, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+   try {
+    const requestBody = {
+      ...payload,
+      token: token, 
+    };
 
-    return response.data;
+    const resp = await api.put(`fleet/update/${fleetId}`, requestBody)
+
+    return resp.data;
   } catch (error) {
     console.error("Failed to submit form", error.response?.data || error);
     throw error;

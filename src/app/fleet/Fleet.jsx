@@ -56,7 +56,7 @@ export default function FleetDetails() {
   ];
   const navigate = useNavigate();
   const handleCreateFleet = () => {
-    navigate("/fleets/add"); 
+    navigate(`/fleets/${fleetId}/edit`); 
   };
     const handleCreateService = () => {
       navigate(`/fleet/${fleetId}/add-service`);

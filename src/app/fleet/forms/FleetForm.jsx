@@ -29,18 +29,20 @@ const FleetForm = () => {
   const [weightData, setWeightData] = useState(null);
   const [transmissionData, setTransmissionData] = useState(null);
   const [wheelAndTireData, setWheelAndTireData] = useState(null);
+  const [basicDeltailsData, setBasicDeltailsData] = useState(null);
   const [specificationDetails, setSpecfDetail]=useState({
     engine:{},
     fuel:{},
     transmission:{},
     wheel:{},
-    weight:{}
+    weight:{},
   })
 
 
  const getDetails = async () => {
     if(activeTabIndex === 0){
-      await fleetService.getFleetsOverview(fleetId)
+     const response=  await fleetService.getFleetsOverview(fleetId)
+     setBasicDeltailsData(response)
     }else{
       const response=await fleetService.getFleetsSpecifications(fleetId)
       setSpecfDetail(response || {})
@@ -56,7 +58,7 @@ const FleetForm = () => {
     {
       section: "",
       tabs: [
-        { name: "Fleet Information", content: <OverviewForm /> },
+        { name: "Fleet Information", content: <OverviewForm isEdit={!!basicDeltailsData}  initialData={basicDeltailsData} fleetId={fleetId}/> },
         {
           name: "Wheels and Tires",
           content: <Wheels isEdit={!!wheelAndTireData} initialData={specificationDetails.wheel} fleetId={fleetId} />,

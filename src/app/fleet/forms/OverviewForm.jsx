@@ -8,7 +8,7 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Textarea } from "components/textarea.jsx";
 // import { capacityOptions, capitalize, fuelTypes, bodyTypes } from "../../../common/extras.jsx";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant/index.js";
 import { capitalize } from "../../../utils";
 import fleetService from "../service/fleet.service.js";
@@ -45,7 +45,7 @@ const validationSchema = Yup.object({
     })
 });
 
-const OverviewForm = ({initialData}) => {
+const OverviewForm = ({ initialData = {}, fleetId }) => {
     const navigate = useNavigate();
     
     const [formValues, setFormValues] = useState({
@@ -109,27 +109,26 @@ const OverviewForm = ({initialData}) => {
         spaceType: values.spaceType,
         fundingSources: values.fundingSources,
         equipments: values.equipments,
-        owner: {
-            name: values.name,
-            address: values.address,
-            phone: values.phone,
-            business: values.business,
-            licenseNo: values.licenseNo,
-            latitude: values.latitude,
-            longitude: values.longitude
-        }
     };
 
 
-    try {
-      const resp=  await fleetService.createFleet(payload);      
-      setFormValues(values);
-      resetForm({ values });
-      navigate(`/fleets}`);
-    } catch (error) {
-      console.error("Error submitting add data:", error);
+     try {
+    if (fleetId) {
+      console.log("Updating Fleet with ID:", fleetId);
+
+      await fleetService.addFleetInfo(fleetId, payload);
+    } else {
+      console.log("Creating new fleet");
+      await fleetService.createFleet(payload);
     }
-  };
+
+    setFormValues(values);
+    resetForm({ values });
+    navigate("/fleets");
+  } catch (error) {
+    console.error("Error submitting fleet data:", error);
+  }
+};
 
     const {
         selectedServiceAreas,
@@ -158,11 +157,11 @@ const OverviewForm = ({initialData}) => {
             </div>
             <Formik
                 initialValues={formValues}
-                //validationSchema={validationSchema}
+                validationSchema={validationSchema}
                 onSubmit={handleSubmit}
                 enableReinitialize={true}
             >
-                {({ values, handleChange, setFieldValue }) => (
+                {({ values, handleChange, setFieldValue, isSubmitting }) => (
                     <Form>
                         <div className="grid grid-cols-2 gap-4">
                             <div>
@@ -187,9 +186,11 @@ const OverviewForm = ({initialData}) => {
                                     <MultiSelect
                                         name="serviceAreas"
                                         options={serviceAreaOptions}
-                                        value={serviceAreaOptions.filter(opt => values?.serviceAreas.includes(opt.value))}
+                                        value={serviceAreaOptions.filter(
+                                            (opt) => (values?.serviceAreas || []).includes(opt.value) 
+                                        )}
                                         onChange={(selected) => {
-                                            const selectedValues = selected ? selected.map(opt => opt.value) : [];
+                                            const selectedValues = selected?.map((opt) => opt.value) || [];
                                             setFieldValue("serviceAreas", selectedValues);
                                         }}
                                         placeholder="--Select Service Area(s)--"
@@ -204,23 +205,25 @@ const OverviewForm = ({initialData}) => {
                             <div>
                                 <Field>
                                     <Label>Level Of Service</Label>
-                                    <Select
-                                    name="los"
-                                    value={values.los}
-                                    onChange={(e) => {
-                                        const selectedId = e.target.value;
-                                        const selectedLOS = losOptions.find(opt => opt.id === selectedId);
-                                        setFieldValue("los", selectedId);
-                                        setFieldValue("losDetails", selectedLOS); 
-                                    }}
-                                    >
-                                    <option value="">Select Level Of Service</option>
-                                    {losOptions.map((option) => (
-                                        <option key={option.id} value={option.id}>
-                                        {option.title}
-                                        </option>
-                                    ))}
+                                   <Select
+                                        name="los"
+                                        value={values.los || ""}  
+                                        onChange={(e) => {
+                                            const selectedId = e.target.value || ""; 
+                                            setFieldValue("los", selectedId); 
+
+                                            const selectedLOS = losOptions.find(opt => opt._id === selectedId) || null;
+                                            setFieldValue("losDetails", selectedLOS);
+                                        }}
+                                        >
+                                        <option value="">Select Level Of Service</option>
+                                        {losOptions.map((option) => (
+                                            <option key={option._id} value={option._id}>
+                                            {option.title}
+                                            </option>
+                                        ))}
                                     </Select>
+
                                     <ErrorMessage
                                     name="los"
                                     component="div"
@@ -232,26 +235,27 @@ const OverviewForm = ({initialData}) => {
                                 <Field>
                                     <Label>Space Type</Label>
                                     <Select
-                                        name="spaceType"
-                                        value={values.spaceType}
-                                        onChange={(e) => {
-                                            const selectedId = e.target.value;
-                                            const selectedSpaceType = spaceTypeOptions.find(opt => opt.id === selectedId);
-                                            setFieldValue("spaceType", selectedId);
-                                            setFieldValue("spaceTypeDetails", selectedSpaceType);
-                                        }}
+                                    name="spaceType"
+                                    value={values.spaceType || ""} 
+                                    onChange={(e) => {
+                                        const selectedId = e.target.value;
+                                        const selectedSpaceType = spaceTypeOptions.find(opt => opt._id === selectedId);
+                                        setFieldValue("spaceType", selectedId);
+                                        setFieldValue("spaceTypeDetails", selectedSpaceType || null);
+                                    }}
                                     >
-                                        <option value="">-- Select Space Type --</option>
-                                        {spaceTypeOptions.map((option) => (
-                                        <option key={option.id} value={option.id}>
-                                            {option.title}
+                                    <option value="">-- Select Space Type --</option>
+                                    {spaceTypeOptions.map((option) => (
+                                        <option key={option._id} value={option._id}>
+                                        {option.title}
                                         </option>
-                                        ))}
+                                    ))}
                                     </Select>
+
                                     <ErrorMessage
-                                        name="spaceType"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
+                                    name="spaceType"
+                                    component="div"
+                                    className="text-red-500 text-xs mt-1"
                                     />
                                 </Field>
                             </div>
@@ -282,15 +286,17 @@ const OverviewForm = ({initialData}) => {
                                     <Field>
                                         <Label>Equipments</Label>
                                         <MultiSelect
-                                        name="equipments"
-                                        options={equipmentOptions}
-                                        value={equipmentOptions.filter(opt => values?.equipments.includes(opt.value))}
-                                        onChange={(selected) => {
-                                            const selectedValues = selected ? selected.map(opt => opt.value) : [];
-                                            setFieldValue("equipments", selectedValues);
-                                        }}
-                                        placeholder="--Select Equipments--"
-                                    />
+                                            name="equipments"
+                                            options={equipmentOptions}
+                                            value={equipmentOptions.filter(
+                                                (opt) => (values?.equipments || []).includes(opt.value) 
+                                            )}
+                                            onChange={(selected) => {
+                                                const selectedValues = selected?.map((opt) => opt.value) || [];
+                                                setFieldValue("equipments", selectedValues);
+                                            }}
+                                            placeholder="--Select Equipments--"
+                                        />
                                         <ErrorMessage
                                             name="equipments"
                                             component="div"
@@ -302,17 +308,20 @@ const OverviewForm = ({initialData}) => {
                                 <Field>
                                     <Label>Capacity</Label>
                                     <Select
-                                    as="select" // important if using Formik Field or custom select
-                                    name="capacity"
-                                    value={values.capacity}
-                                    onChange={handleChange}
-                                    >
-                                    <option value="">-- Select Capacity --</option>
-                                    {capacityOptions.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                        {option.label}
-                                        </option>
-                                    ))}
+                                        as="select"
+                                        name="capacity"
+                                        value={values.capacity || ""} 
+                                        onChange={(e) => {
+                                            const selectedValue = e.target.value || "";
+                                            setFieldValue("capacity", selectedValue);
+                                        }}
+                                        >
+                                        <option value="">-- Select Capacity --</option>
+                                        {capacityOptions.map((option) => (
+                                            <option key={option.value} value={option.value}>
+                                            {option.label}
+                                            </option>
+                                        ))}
                                     </Select>
                                     <ErrorMessage
                                     name="capacity"
@@ -327,9 +336,11 @@ const OverviewForm = ({initialData}) => {
                                     <MultiSelect
                                         name="fundingSources"
                                         options={fundingSourceOptions}
-                                        value={fundingSourceOptions.filter(opt => values?.fundingSources.includes(opt.value))}
+                                        value={fundingSourceOptions.filter(
+                                            (opt) => (values?.fundingSources || []).includes(opt.value) 
+                                        )}
                                         onChange={(selected) => {
-                                            const selectedValues = selected ? selected.map(opt => opt.value) : [];
+                                            const selectedValues = selected?.map((opt) => opt.value) || [];
                                             setFieldValue("fundingSources", selectedValues);
                                         }}
                                         placeholder="--Select Funding Source--"
@@ -359,7 +370,7 @@ const OverviewForm = ({initialData}) => {
                             </div>
                             <div>
                                 <Field>
-                                    <Label>Car Number</Label>
+                                    <Label>License Number</Label>
                                     <Input
                                         type="text"
                                         name="driverCarNumber"
@@ -370,26 +381,6 @@ const OverviewForm = ({initialData}) => {
                                         name="driverCarNumber"
                                         component="div"
                                         className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>License Plate</Label>
-                                    <Input
-                                        type="text"
-                                        name="name"
-                                        onChange={handleChange}
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Current Meter</Label>
-                                    <Input
-                                        type="text"
-                                        name="name"
-                                        onChange={handleChange}
                                     />
                                 </Field>
                             </div>
@@ -482,7 +473,7 @@ const OverviewForm = ({initialData}) => {
                             </div>
                             <div>
                                 <Field>
-                                    <Label>RealOdo meter</Label>
+                                    <Label>Current Meter</Label>
                                     <Input
                                         type="text"
                                         name="realOdometer"
@@ -500,13 +491,17 @@ const OverviewForm = ({initialData}) => {
                                 <Field>
                                     <Label>Status</Label>
                                     <Select
-                                        name="status"
-                                        value={values.status}
-                                        onChange={handleChange}
+                                    name="status"
+                                    value={values.status || ""} 
+                                    onChange={(e) => {
+                                        const selectedValue = e.target.value;
+                                        setFieldValue("status", selectedValue); 
+                                    }}
                                     >
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        /</Select>
+                                    <option value="">-- Select Status --</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    </Select>
                                 </Field>
                             </div>
                         </div>
@@ -542,93 +537,17 @@ const OverviewForm = ({initialData}) => {
                                 </Field>
                             </div>
                         </div>
-                        <div>
-                            <h2 className="text-2xl font-semibold py-6">Owner Details</h2>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <Field>
-                                    <Label>Name</Label>
-                                    <Input
-                                        type="text"
-                                        name="owner.name"
-                                        value={values.owner.name}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="owner.name"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Address</Label>
-                                    <Input
-                                        type="text"
-                                        name="owner.address"
-                                        value={values.owner.address}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="owner.address"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Phone Number</Label>
-                                    <Input
-                                        type="text"
-                                        name="owner.phone"
-                                        value={values.owner.phone}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="owner.phone"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Business Number</Label>
-                                    <Input
-                                        type="text"
-                                        name="owner.business"
-                                        value={values.owner.business}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="owner.business"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>License Number</Label>
-                                    <Input
-                                        type="text"
-                                        name="owner.licenseNo"
-                                        value={values.owner.licenseNo}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="owner.licenseNo"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                        </div>
-                        <div className="flex justify-end mt-6">
-                            <Button type="submit">Submit</Button>
+                        <div className="col-span-2 flex justify-end pt-6 space-x-3">
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting ? (
+                                <div className="flex items-center space-x-2">
+                                    <Spinner size="sm" variant="primary" />
+                                    <span>Submitting...</span>
+                                </div>
+                                ) : (
+                                "Submit"
+                                )}
+                            </Button>
                         </div>
                     </Form>
                 )}
