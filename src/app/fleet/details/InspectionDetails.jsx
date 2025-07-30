@@ -7,17 +7,21 @@ import {
   TableHeader,
   TableRow,
 } from "components/table";
-
 import TableSkeleton from "components/skeltons/tableSkelton";
 import TableNoData from "components/no-data-palceholders/NoTableData";
 import fleetService from "../service/fleet.service";
+import { useRef } from "react";
 
 const InspectionDetails = () => {
+  const fetchDetails = useRef(false);
   const [inspections, setInspections] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (fetchDetails.current) return;
+    fetchDetails.current = true; 
     async function fetchInspections() {
+
       setLoading(true);
       try {
         const data = await fleetService.getAllInspections();

@@ -4,9 +4,11 @@ import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import fleetService from "../service/fleet.service";
 import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
+import { useRef } from "react";
 
 
 const SpecificationDetails = () => {
+  const fetchDetails = useRef(false);
   const { fleetId } = useParams();
   const navigate = useNavigate();
   const [basicDetails, setBasicDetails] = useState({});
@@ -46,7 +48,8 @@ const SpecificationDetails = () => {
 
   }
   useEffect(() => {
-
+    if (fetchDetails.current) return;
+    fetchDetails.current = true;
     fetchData();
   }, [fleetId]);
 

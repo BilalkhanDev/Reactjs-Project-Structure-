@@ -14,6 +14,7 @@ import { useParams } from "react-router-dom";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import Spinner from "components/spinner.jsx";
 import {useDropzone} from "react-dropzone";
+import { useRef } from "react";
 import {
   Table,
   TableBody,
@@ -48,6 +49,7 @@ const validationSchema = Yup.object({
 });
 
 const ServiceForm = () => {
+  const fetchDetails = useRef(false);
   const { serviceId } = useParams();
   const isEditMode = serviceId;
   const navigate = useNavigate();
@@ -68,8 +70,18 @@ const ServiceForm = () => {
     documents: [],
   });
 
-useEffect(() => {
-  const fetchAllData = async () => {
+  useEffect(() => {
+    if (fetchDetails.current) return;
+    fetchDetails.current = true;
+    fetchAllData(serviceId, setFleets, setVendors, setFormInitials);
+  }, [serviceId]);
+
+  const fetchAllData = async (
+    serviceId,
+    setFleets,
+    setVendors,
+    setFormInitials
+  ) => {
     try {
       const fleetData = await fleetService.getFleets();
       setFleets(fleetData || []);
@@ -77,14 +89,13 @@ useEffect(() => {
       const vendorResponse = await fleetService.getVendor();
       setVendors(vendorResponse?.data || []);
 
-      // If editing, fetch the service data
       if (serviceId) {
         const data = await fleetService.getServiceHistory(serviceId);
         const formattedData = {
           ...data,
           startDate: new Date(data.startDate),
           completionDate: new Date(data.completionDate),
-          documents: Array.isArray(data.documents) ? data.documents : []
+          documents: Array.isArray(data.documents) ? data.documents : [],
         };
         setFormInitials(formattedData);
       }
@@ -93,8 +104,34 @@ useEffect(() => {
     }
   };
 
-  fetchAllData();
-}, [serviceId]);
+
+// useEffect(() => {
+//   const fetchAllData = async () => {
+//     try {
+//       const fleetData = await fleetService.getFleets();
+//       setFleets(fleetData || []);
+
+//       const vendorResponse = await fleetService.getVendor();
+//       setVendors(vendorResponse?.data || []);
+
+//       // If editing, fetch the service data
+//       if (serviceId) {
+//         const data = await fleetService.getServiceHistory(serviceId);
+//         const formattedData = {
+//           ...data,
+//           startDate: new Date(data.startDate),
+//           completionDate: new Date(data.completionDate),
+//           documents: Array.isArray(data.documents) ? data.documents : []
+//         };
+//         setFormInitials(formattedData);
+//       }
+//     } catch (error) {
+//       console.error("Failed to fetch data:", error);
+//     }
+//   };
+
+//   fetchAllData();
+// }, [serviceId]);
 
  const fetchServiceData = async () => {
    try {
@@ -106,21 +143,18 @@ useEffect(() => {
        documents: Array.isArray(data.documents) ? data.documents : []
      };
      setFormInitials(formattedData);
-
-     // Fetch Issues List
-     // const issuesData = await fleetService.getIssues(serviceId);
      setIssues(data.issues || []);
    } catch (error) {
      console.error("Failed to fetch service data or issues:", error);
    }
  };
-   useEffect(() => {
-  if (isEditMode && serviceId) {
-    fetchServiceData();
-  } else {
-    setFormInitials(formInitials);
-  }
-}, [isEditMode, serviceId]);
+//    useEffect(() => {
+//   if (isEditMode && serviceId) {
+//     fetchServiceData();
+//   } else {
+//     setFormInitials(formInitials);
+//   }
+// }, [isEditMode, serviceId]);
 
 
 const handleSubmit = async (values, { resetForm }) => {
@@ -193,6 +227,7 @@ const handleSubmit = async (values, { resetForm }) => {
                   value={values.fleetId}
                   onChange={handleChange}
                   disabled={isEditMode}
+                  className={`${isEditMode ? 'cursor-not-allowed pointer-events-none bg-gray-100 text-gray-500' : ''}`}
                 >
                   <option value="">Select Fleet</option>
                   {fleets.map((fleet) => (

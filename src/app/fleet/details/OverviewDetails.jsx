@@ -5,8 +5,10 @@ import { StatusBadge } from "components/badges/StatusBadge";
 import { Subheading } from "components/heading";
 import fleetService from "../service/fleet.service";
 import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
+import { useRef } from "react";
 
 const OverviewDetails = () => {
+  const fetchDetails = useRef(false);
   const { fleetId } = useParams();
   const [basicDetails, setBasicDetails] = useState({});
   const [driver, setDriver] = useState({});
@@ -44,6 +46,8 @@ const OverviewDetails = () => {
 
   useEffect(() => {
     async function fetchData() {
+      if (fetchDetails.current) return;
+      fetchDetails.current = true;
       if (!fleetId) {
         console.error("Fleet ID not found in route params");
         return;
