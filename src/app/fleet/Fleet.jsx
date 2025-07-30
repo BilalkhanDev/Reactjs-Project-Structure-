@@ -23,6 +23,7 @@ import ServiceDetails from "./details/ServiceDetails.jsx";
 import GenericModal from "../../theme/components/modals/genericModal.jsx";
 import IssueForm from "./forms/IssueForm.jsx";
 import { Badge } from "components/badges/badge.jsx";
+import InspectionList from "./list/InspectionList.jsx";
 
 
 function classNames(...classes) {
@@ -31,14 +32,14 @@ function classNames(...classes) {
 
 export default function FleetDetails() {
   const { fleetId } = useParams();
-  // console.log("Fleet ID:", fleetId);
- const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
-  let [hoveredIndex, setHoveredIndex] = useState(null);
+  const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
+  const [inspectionModal, setInspectionModal] = useState(false)
+  let   [hoveredIndex, setHoveredIndex] = useState(null);
   let timeoutRef = useRef(null);
   const tabs = [
     {
       name: "Overview",
-      content: <OverviewDetails/>,
+      content: <OverviewDetails />,
     },
     {
       name: "Specifications",
@@ -47,7 +48,7 @@ export default function FleetDetails() {
 
     {
       name: "Inspection",
-      content: <InspectionDetails />,
+      content: <InspectionDetails  fleetId={fleetId}/>,
     },
     {
       name: "Service History",
@@ -55,17 +56,21 @@ export default function FleetDetails() {
     },
   ];
   const navigate = useNavigate();
-  const handleCreateFleet = () => {
-    navigate("/fleets/add"); 
-  };
-    const handleCreateService = () => {
-      navigate(`/fleet/${fleetId}/add-service`);
-    };
 
-  const handleCreateIssue = () => {
-  setIsIssueModalOpen(true);
+
+const handleNavigate = (page) => {
+  if (page === "service") {
+    navigate(`/fleet/${fleetId}/add-service`);
+  } else if (page === "issue") {
+    setIsIssueModalOpen(true);
+  } else if (page === "inspection") {
+    setInspectionModal(true)
+  } else if (page === "fleet") {
+    navigate('/fleets/add');
+  } else {
+    console.warn("Unknown page:", page);
+  }
 };
-
 const closeIssueModal = () => {
   setIsIssueModalOpen(false);
 };
@@ -97,7 +102,7 @@ const closeIssueModal = () => {
           </div>
 
           <div className="flex gap-2">
-            <Button onClick={handleCreateFleet}>Edit</Button>
+            <Button  onClick={()=>handleNavigate("fleet")}>Edit</Button>
             {/* <Button onClick={handleCreateFleet}>Create</Button> */}
             <div className="relative">
               <Dropdown>
@@ -117,21 +122,21 @@ const closeIssueModal = () => {
                     <span>Add Fleet</span>
                   </DropdownItem> */}
                   <DropdownItem
-                    onClick={handleCreateService}
+                    onClick={()=>handleNavigate("service")}
                     className="flex items-center gap-2 cursor-pointer"
                   >
                     <PlusIcon className="size-4 text-gray-600" />
                     <span>Add Service</span>
                   </DropdownItem>
                   <DropdownItem
-                    onClick={handleCreateIssue}
+                    onClick={()=>handleNavigate("issue")}
                     className="flex items-center gap-2 cursor-pointer"
                   >
                     <PlusIcon className="size-4 text-gray-600" />
                     <span>Add Issue</span>
                   </DropdownItem>
                   <DropdownItem
-                    onClick={handleCreateService}
+                    onClick={()=>handleNavigate("inspection")}
                     className="flex items-center gap-2 cursor-pointer"
                   >
                     <PlusIcon className="size-4 text-gray-600" />
@@ -218,6 +223,16 @@ const closeIssueModal = () => {
             <IssueForm   fleetId={fleetId} closeModal={closeIssueModal} />
           </GenericModal>
         )}
+         {inspectionModal && (
+          <GenericModal
+            isOpen={inspectionModal}
+            title="Select In-Built Inspection Form"
+            onClose={() => setInspectionModal(false)}
+          >
+           <InspectionList  fleetId={fleetId}/>
+          </GenericModal>
+        )}
+     
       </>
     </div>
   );

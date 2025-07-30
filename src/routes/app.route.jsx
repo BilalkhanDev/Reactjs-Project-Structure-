@@ -10,6 +10,8 @@ import FleetForm from '../app/fleet/forms/FleetForm'
 import ServiceForm from '../app/fleet/forms/ServiceForm'
 import Fleet from '../app/fleet/Fleet'
 import OverviewForm from '../app/fleet/forms/OverviewForm'
+import InspectionForm from '../app/fleet/forms/InspectionForm'
+
 
 const AppRoutes = (
   <Route element={<ProtectedRoutes />}>
@@ -22,6 +24,10 @@ const AppRoutes = (
       <Route path="fleets/:id/edit" element={<FleetForm />} />
       <Route path="fleet/:fleetId/add-service" element={<ServiceForm />} />
       <Route path="add-service/:serviceId?" element={<ServiceForm />} />
+
+       {/* Inspection routes */}
+      <Route path="/inspection/:inspectionId/fleet/:fleetId"  element={<InspectionForm />} />
+
     </Route>
   </Route>
 )
