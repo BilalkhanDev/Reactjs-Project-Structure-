@@ -1,31 +1,39 @@
+import React, { useState, useEffect } from "react";
 import { Field, Label } from 'components/fieldset'
 import { Input } from 'components/input'
 import { Button } from 'components/button'
 import { Select } from "components/select";
 import MultiSelect from "components/multi-select";
 import { Formik, Form, ErrorMessage } from 'formik';
-import { Textarea } from "components/textarea.jsx";
-import { useFleetExtras } from "../../common/extras.jsx";
-import { useLocation } from "react-router-dom";
 import * as Yup from 'yup';
-import { bodyTypes, capacityOptions, fuelTypes } from '../../../constant/index.js';
-import { capitalize } from '../../../utils/stringUtlis.js';
+import { Textarea } from "components/textarea.jsx";
+// import { capacityOptions, capitalize, fuelTypes, bodyTypes } from "../../../common/extras.jsx";
+import { useLocation, useNavigate } from "react-router-dom";
+import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant/index.js";
+import { capitalize } from "../../../utils";
+import fleetService from "../service/fleet.service.js";
+import { useFleetExtras } from "../../common/extras.jsx";
+
 
 const validationSchema = Yup.object({
     setiDecall: Yup.string().required('Reg No. is required'),
-    serviceAreas: Yup.string().required('Service Area(s) are required'),
-    losDetails: Yup.string().required('Level Of Service is required'),
+    serviceAreas: Yup.array().min(1, 'Service Area(s) are required'),
+    los: Yup.string().required('Level Of Service is required'),
     spaceType: Yup.string().required('Space Type is required'),
     bodyType: Yup.string().required('Body Type is required'),
-    capacities: Yup.string().required('Capacities is required'),
-    equipments: Yup.string().required('Equipments is required'),
-    fundingSources: Yup.string().required('Funding Sources is required'),
+    capacity: Yup.string().required('Capacities is required'),
+    equipments: Yup.array().min(1, 'Equipments is required'),
+    fundingSources: Yup.array().min(1, 'Funding Sources is required'),
     vin: Yup.string().required('VIN is required'),
     gasCardNumber: Yup.string().required('Gas Card Number is required'),
     driverCarYear: Yup.string().required('Year is required'),
+    driverCarNumber: Yup.string().required('Driver Car Number is required'),
     driverCarColor: Yup.string().required('Color is required'),
     driverCarModel: Yup.string().required('Make & Model is required'),
     fuelType: Yup.string().required('Fuel Type is required'),
+    realOdometer: Yup.string().required('Real Odometer is required'),
+    limitation: Yup.string().notRequired(),
+    notes: Yup.string().notRequired(),
     owner: Yup.object({
         name: Yup.string().notRequired(),
         address: Yup.string().notRequired(),
@@ -34,38 +42,32 @@ const validationSchema = Yup.object({
         licenseNo: Yup.string().notRequired(),
         latitude: Yup.string().notRequired(),
         longitude: Yup.string().notRequired(),
-    }),
-    dimensions: Yup.object({
-        width: Yup.string().notRequired(),
-        height: Yup.string().notRequired(),
-        length: Yup.string().notRequired(),
-        groundClearance: Yup.string().notRequired(),
-        bedLength: Yup.string().notRequired(),
-        rampWidth: Yup.string().notRequired(),
     })
 });
 
-const  OverviewForm = () => {
-    const initialValues = {
+const OverviewForm = ({initialData}) => {
+    const navigate = useNavigate();
+    
+    const [formValues, setFormValues] = useState({
         setiDecall: "",
-        serviceAreas: "",
+        serviceAreas: [],
         los: "",
-        losDetails: "",
-        spaceType: "",
-        spaceTypeDetails: "",
-        bodyType: "",
-        capacities: "",
-        equipments: "",
-        fundingSources: "",
         vin: "",
-        gasCardNumber: "",
-        limitation: "",
-        notes: "",
-        status: "",
-        driverCarColor: "",
+        capacity: "",
+        driverCarNumber: "",
         driverCarModel: "",
         driverCarYear: "",
+        driverCarColor: "",
+        bodyType: "",
         fuelType: "",
+        realOdometer: "",
+        gasCardNumber: "",
+        status: "",
+        limitation: "",
+        notes: "",
+        spaceType: "",
+        fundingSources: [],
+        equipments: [],
         owner: {
             name: "",
             address: "",
@@ -74,21 +76,60 @@ const  OverviewForm = () => {
             licenseNo: "",
             latitude: "",
             longitude: ""
-        },
-        dimensions: {
-            width: "",
-            height: "",
-            length: "",
-            groundClearance: "",
-            bedLength: "",
-            rampWidth: ""
         }
-    }
+    });
 
-    const handleSubmit = (values, { resetForm }) => {
-        console.log("Form Submitted:", values);
-        resetForm();
+    useEffect(() => {
+        if (initialData) {
+            setFormValues(prev => {
+            const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
+            return isSame ? prev : initialData;
+            });
+        }
+    }, [initialData]);
+
+    const handleSubmit = async (values, { resetForm }) => {
+    const payload = {
+      setiDecall: values.setiDecall,
+        serviceAreas: values.serviceAreas,
+        los: values.los,
+        vin: values.vin,
+        capacity: values.capacity,
+        driverCarNumber: values.driverCarNumber,
+        driverCarModel: values.driverCarModel,
+        driverCarYear: values.driverCarYear,
+        driverCarColor: values.driverCarColor,
+        bodyType: values.bodyType,
+        fuelType: values.fuelType,
+        realOdometer: values.realOdometer,
+        gasCardNumber: values.gasCardNumber,
+        status: values.status,
+        limitation: values.limitation,
+        notes: values.notes,
+        spaceType: values.spaceType,
+        fundingSources: values.fundingSources,
+        equipments: values.equipments,
+        owner: {
+            name: values.name,
+            address: values.address,
+            phone: values.phone,
+            business: values.business,
+            licenseNo: values.licenseNo,
+            latitude: values.latitude,
+            longitude: values.longitude
+        }
     };
+
+
+    try {
+      const resp=  await fleetService.createFleet(payload);      
+      setFormValues(values);
+      resetForm({ values });
+      navigate(`/fleets}`);
+    } catch (error) {
+      console.error("Error submitting add data:", error);
+    }
+  };
 
     const {
         selectedServiceAreas,
@@ -116,9 +157,10 @@ const  OverviewForm = () => {
                 </h2>
             </div>
             <Formik
-                initialValues={initialValues}
-                validationSchema={validationSchema}
+                initialValues={formValues}
+                //validationSchema={validationSchema}
                 onSubmit={handleSubmit}
+                enableReinitialize={true}
             >
                 {({ values, handleChange, setFieldValue }) => (
                     <Form>
@@ -145,8 +187,11 @@ const  OverviewForm = () => {
                                     <MultiSelect
                                         name="serviceAreas"
                                         options={serviceAreaOptions}
-                                        value={values.serviceAreaOptions}
-                                        onChange={setSelectedServiceAreas}
+                                        value={serviceAreaOptions.filter(opt => values?.serviceAreas.includes(opt.value))}
+                                        onChange={(selected) => {
+                                            const selectedValues = selected ? selected.map(opt => opt.value) : [];
+                                            setFieldValue("serviceAreas", selectedValues);
+                                        }}
                                         placeholder="--Select Service Area(s)--"
                                     />
                                     <ErrorMessage
@@ -237,12 +282,15 @@ const  OverviewForm = () => {
                                     <Field>
                                         <Label>Equipments</Label>
                                         <MultiSelect
-                                            name="equipments"
-                                            options={equipmentOptions}
-                                            value={values.equipments} 
-                                            onChange={(selected) => setFieldValue("equipments", selected)}
-                                            placeholder="--Select Equipments--"
-                                        />
+                                        name="equipments"
+                                        options={equipmentOptions}
+                                        value={equipmentOptions.filter(opt => values?.equipments.includes(opt.value))}
+                                        onChange={(selected) => {
+                                            const selectedValues = selected ? selected.map(opt => opt.value) : [];
+                                            setFieldValue("equipments", selectedValues);
+                                        }}
+                                        placeholder="--Select Equipments--"
+                                    />
                                         <ErrorMessage
                                             name="equipments"
                                             component="div"
@@ -255,8 +303,8 @@ const  OverviewForm = () => {
                                     <Label>Capacity</Label>
                                     <Select
                                     as="select" // important if using Formik Field or custom select
-                                    name="capacities"
-                                    value={values.capacities}
+                                    name="capacity"
+                                    value={values.capacity}
                                     onChange={handleChange}
                                     >
                                     <option value="">-- Select Capacity --</option>
@@ -267,7 +315,7 @@ const  OverviewForm = () => {
                                     ))}
                                     </Select>
                                     <ErrorMessage
-                                    name="capacities"
+                                    name="capacity"
                                     component="div"
                                     className="text-red-500 text-xs mt-1"
                                     />
@@ -279,9 +327,12 @@ const  OverviewForm = () => {
                                     <MultiSelect
                                         name="fundingSources"
                                         options={fundingSourceOptions}
-                                        value={values.fundingSources} 
-                                        onChange={(selected) => setFieldValue("fundingSources", selected)} 
-                                        placeholder="--Select Funding Sources--"
+                                        value={fundingSourceOptions.filter(opt => values?.fundingSources.includes(opt.value))}
+                                        onChange={(selected) => {
+                                            const selectedValues = selected ? selected.map(opt => opt.value) : [];
+                                            setFieldValue("fundingSources", selectedValues);
+                                        }}
+                                        placeholder="--Select Funding Source--"
                                     />
                                     <ErrorMessage
                                         name="fundingSources"
@@ -301,6 +352,22 @@ const  OverviewForm = () => {
                                     />
                                     <ErrorMessage
                                         name="vin"
+                                        component="div"
+                                        className="text-red-500 text-xs mt-1"
+                                    />
+                                </Field>
+                            </div>
+                            <div>
+                                <Field>
+                                    <Label>Car Number</Label>
+                                    <Input
+                                        type="text"
+                                        name="driverCarNumber"
+                                        value={values.driverCarNumber}
+                                        onChange={handleChange}
+                                    />
+                                    <ErrorMessage
+                                        name="driverCarNumber"
                                         component="div"
                                         className="text-red-500 text-xs mt-1"
                                     />
@@ -415,9 +482,26 @@ const  OverviewForm = () => {
                             </div>
                             <div>
                                 <Field>
+                                    <Label>RealOdo meter</Label>
+                                    <Input
+                                        type="text"
+                                        name="realOdometer"
+                                        value={values.realOdometer}
+                                        onChange={handleChange}
+                                    />
+                                    <ErrorMessage
+                                        name="realOdometer"
+                                        component="div"
+                                        className="text-red-500 text-xs mt-1"
+                                    />
+                                </Field>
+                            </div>
+                            <div>
+                                <Field>
                                     <Label>Status</Label>
                                     <Select
                                         name="status"
+                                        value={values.status}
                                         onChange={handleChange}
                                     >
                                         <option value="active">Active</option>
@@ -543,107 +627,6 @@ const  OverviewForm = () => {
                                 </Field>
                             </div>
                         </div>
-                        <div>
-                            <h2 className="text-2xl font-semibold py-6">Dimensions</h2>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <Field>
-                                    <Label>Width <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
-                                    <Input
-                                        type="text"
-                                        name="dimensions.width"
-                                        value={values.dimensions.width}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="dimensions.width"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Height <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
-                                    <Input
-                                        type="text"
-                                        name="dimensions.height"
-                                        value={values.dimensions.height}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="dimensions.height"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Length <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
-                                    <Input
-                                        type="text"
-                                        name="dimensions.length"
-                                        value={values.dimensions.length}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="dimensions.length"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Ground Clearance <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
-                                    <Input
-                                        type="text"
-                                        name="dimensions.groundClearance"
-                                        value={values.dimensions.groundClearance}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="dimensions.groundClearance"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Bed Length <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
-                                    <Input
-                                        type="text"
-                                        name="dimensions.bedLength"
-                                        value={values.dimensions.bedLength}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="dimensions.bedLength"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                            <div>
-                                <Field>
-                                    <Label>Ramp Width <span className="text-gray-500 text-xs font-semibold">(mm)</span></Label>
-                                    <Input
-                                        type="text"
-                                        name="dimensions.rampWidth"
-                                        value={values.dimensions.rampWidth}
-                                        onChange={handleChange}
-                                    />
-                                    <ErrorMessage
-                                        name="dimensions.rampWidth"
-                                        component="div"
-                                        className="text-red-500 text-xs mt-1"
-                                    />
-                                </Field>
-                            </div>
-                        </div>
                         <div className="flex justify-end mt-6">
                             <Button type="submit">Submit</Button>
                         </div>
@@ -654,4 +637,4 @@ const  OverviewForm = () => {
     )
 }
 
-export default OverviewForm
+export default OverviewForm;

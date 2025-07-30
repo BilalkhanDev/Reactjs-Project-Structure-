@@ -9,13 +9,14 @@ import FleetList from '../app/fleet/list/FleetList'
 import FleetForm from '../app/fleet/forms/FleetForm'
 import ServiceForm from '../app/fleet/forms/ServiceForm'
 import Fleet from '../app/fleet/Fleet'
+import OverviewForm from '../app/fleet/forms/OverviewForm'
 
 const AppRoutes = (
   <Route element={<ProtectedRoutes />}>
     <Route path="/" element={<RootLayout />}>
       <Route index element={<Dashboard />} />
       <Route path="fleets" element={<FleetList />} />
-      <Route path="fleets/add" element={<FleetForm />} />
+      <Route path="fleets/add" element={<OverviewForm />} />
       <Route path="fleets/:fleetId" element={<Fleet/>} />
       <Route path="fleet-form" element={<FleetForm />} />
       <Route path="fleets/:id/edit" element={<FleetForm />} />

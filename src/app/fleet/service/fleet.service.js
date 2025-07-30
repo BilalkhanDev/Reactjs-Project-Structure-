@@ -195,15 +195,27 @@ const fleetService = {
     };
   },
 
-// async addServiceHistory(payload) {
-//   try {
-//     const resp = await api.post("service", payload); // change to POST and pass data
-//     return resp.data;
-//   } catch (error) {
-//     console.error("Service Creation Failed", error);
-//     throw error;
-//   }
-// },
+ async createFleet(payload) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const requestBody = {
+      ...payload,
+      token: token, 
+    };
+
+    const resp = await api.post("fleet/create", requestBody, {
+      headers: {
+        Authorization: `Bearer ${token}`, 
+      },
+    });
+
+    return resp.data;
+  } catch (error) {
+    console.error("Failed to submit form", error.response?.data || error);
+    throw error;
+  }
+},
 
 //Weight 
 async addWeight(fleetId, payload) {
