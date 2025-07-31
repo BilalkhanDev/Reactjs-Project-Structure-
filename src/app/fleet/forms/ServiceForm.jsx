@@ -12,8 +12,7 @@ import { PhotoIcon } from "@heroicons/react/24/solid";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
-import Spinner from "components/spinner.jsx";
-import {useDropzone} from "react-dropzone";
+import Spinner from '../../../theme/components/spinner'
 import { useRef } from "react";
 import {
   Table,
@@ -50,8 +49,8 @@ const validationSchema = Yup.object({
 
 const ServiceForm = () => {
   const fetchDetails = useRef(false);
-  const { serviceId } = useParams();
-  const isEditMode = serviceId;
+  const { serviceId,fleetId: urlFleetId } = useParams();
+  const isEditMode = !!serviceId;
   const navigate = useNavigate();
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
   const [fleets, setFleets] = useState([]);
@@ -59,7 +58,7 @@ const ServiceForm = () => {
   const [issues, setIssues] = useState([]);
   const [issueId, setIssueId] = useState([]);
   const [formInitials, setFormInitials] = useState({
-    fleetId: "",
+    fleetId:"",
     repairPriorityClass: "",
     odometer: "",
     completionDate: "",
@@ -70,10 +69,26 @@ const ServiceForm = () => {
     documents: [],
   });
 
+   useEffect(() => {
+     if (
+       !isEditMode &&
+       urlFleetId &&
+       fleets.length > 0 &&
+       !formInitials.fleetId
+     ) {
+       setFormInitials((prev) => ({
+         ...prev,
+         fleetId: urlFleetId,
+       }));
+     }
+   }, [urlFleetId, fleets, isEditMode, formInitials.fleetId]);
+
+
   useEffect(() => {
     if (fetchDetails.current) return;
     fetchDetails.current = true;
     fetchAllData(serviceId, setFleets, setVendors, setFormInitials);
+    
   }, [serviceId]);
 
   const fetchAllData = async (
@@ -193,7 +208,8 @@ const handleSubmit = async (values, { resetForm }) => {
       console.log("API Response (Add):", response);
     }
     resetForm();
-    navigate("/fleets");
+    navigate(`/fleets/${values.fleetId}`, { state: { tabIndex: 3 } });
+
   } catch (error) {
     console.error("Error submitting form:", error);
   }
@@ -217,7 +233,13 @@ const handleSubmit = async (values, { resetForm }) => {
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
-        {({ values, handleChange, setFieldValue,validateField, isSubmitting }) => (
+        {({
+          values,
+          handleChange,
+          setFieldValue,
+          validateField,
+          isSubmitting,
+        }) => (
           <Form className="grid grid-cols-2 gap-4">
             <div>
               <Field>
@@ -226,8 +248,12 @@ const handleSubmit = async (values, { resetForm }) => {
                   name="fleetId"
                   value={values.fleetId}
                   onChange={handleChange}
-                  disabled={isEditMode}
-                  className={`${isEditMode ? 'cursor-not-allowed pointer-events-none bg-gray-100 text-gray-500' : ''}`}
+                  disabled={isEditMode || !!urlFleetId}
+                  className={`${
+                    isEditMode || !!urlFleetId
+                      ? "cursor-not-allowed pointer-events-none bg-gray-100 text-gray-500"
+                      : ""
+                  }`}
                 >
                   <option value="">Select Fleet</option>
                   {fleets.map((fleet) => (

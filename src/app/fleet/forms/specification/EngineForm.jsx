@@ -9,6 +9,7 @@ import * as Yup from 'yup';
 import {capitalize} from "../../../../utils";
 import { fuelInductions, campTypes, blockTypes, aspirations } from "../../../../constant";
 import fleetService from "../../service/fleet.service";
+import Spinner from "../../../../theme/components/spinner";
 
 const validationSchema = Yup.object({
     engineSummary: Yup.string().required('Engine Summary is required'),
@@ -82,7 +83,7 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
       const resp=  await fleetService.addEngine(fleetId, payload);      
       setFormValues(values);
       resetForm({ values });
-      navigate(`/fleets/${fleetId}`);
+      navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
     } catch (error) {
       console.error("Error submitting engine data:", error);
     }

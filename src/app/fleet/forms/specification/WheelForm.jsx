@@ -9,6 +9,7 @@ import { useNavigate } from "react-router";
 import { driverTypes, brakeSystems } from "../../../../constant";
 import { capitalize } from "utils";
 import fleetService from "../../service/fleet.service";
+import Spinner from '../../../../theme/components/spinner'
 
 
 
@@ -78,7 +79,7 @@ const WheelForm = ({ initialData = {}, fleetId }) => {
         const resp=  await fleetService.addWheelAndTire(fleetId, payload);      
         setFormValues(values);
         resetForm();
-        navigate(`/fleets/${fleetId}`);
+        navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
         } catch (error) {
         console.error("Error submitting weight data:", error);
         }

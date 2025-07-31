@@ -6,7 +6,7 @@ import { Button } from 'components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import fleetService from '../../service/fleet.service';
-import Spinner from "components/spinner.jsx";
+import Spinner from '../../../../theme/components/spinner'
 
 
   const validationSchema = Yup.object({
@@ -45,7 +45,7 @@ export default function WeightForm({ initialData = {}, fleetId }) {
       const resp=  await fleetService.addWeight(fleetId, payload);      
       setFormValues(values);
       resetForm({ values });
-      navigate(`/fleets/${fleetId}`);
+      navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
     } catch (error) {
       console.error("Error submitting weight data:", error);
     }

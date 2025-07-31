@@ -1,6 +1,5 @@
 import { Tab, TabGroup, TabList, TabPanels, TabPanel } from "@headlessui/react";
-
-
+import { useLocation } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { ChevronLeftIcon, HashtagIcon } from "@heroicons/react/16/solid";
 import { Heading } from "components/heading";
@@ -10,6 +9,7 @@ import { useRef, useState, Fragment } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { MagnifyingGlassIcon, PlusIcon,ChevronDownIcon,} from "@heroicons/react/16/solid";
 import OverviewDetails from './details/OverviewDetails.jsx'
+import { useEffect } from "react";
 
 import {
   Dropdown,
@@ -32,9 +32,12 @@ function classNames(...classes) {
 
 export default function FleetDetails() {
   const { fleetId } = useParams();
+  const location = useLocation();
+  const initialTabIndex = location.state?.tabIndex ?? 0;
+  const [selectedTabIndex, setSelectedTabIndex] = useState(initialTabIndex);
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
-  const [inspectionModal, setInspectionModal] = useState(false)
-  let   [hoveredIndex, setHoveredIndex] = useState(null);
+  const [inspectionModal, setInspectionModal] = useState(false);
+  let [hoveredIndex, setHoveredIndex] = useState(null);
   let timeoutRef = useRef(null);
   const tabs = [
     {
@@ -48,7 +51,7 @@ export default function FleetDetails() {
 
     {
       name: "Inspection",
-      content: <InspectionDetails  fleetId={fleetId}/>,
+      content: <InspectionDetails fleetId={fleetId} />,
     },
     {
       name: "Service History",
@@ -57,23 +60,36 @@ export default function FleetDetails() {
   ];
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+    const tabParam = queryParams.get("tab");
 
-const handleNavigate = (page) => {
-  if (page === "service") {
-    navigate(`/fleet/${fleetId}/add-service`);
-  } else if (page === "issue") {
-    setIsIssueModalOpen(true);
-  } else if (page === "inspection") {
-    setInspectionModal(true)
-  } else if (page === "fleet") {
-    navigate(`/fleets/${fleetId}/edit`);
-  } else {
-    console.warn("Unknown page:", page);
-  }
-};
-const closeIssueModal = () => {
-  setIsIssueModalOpen(false);
-};
+    if (tabParam) {
+      const tabIndex = tabs.findIndex(
+        (tab) => tab.name.toLowerCase() === tabParam.toLowerCase()
+      );
+      if (tabIndex !== -1) {
+        setSelectedTabIndex(tabIndex);
+      }
+    }
+  }, [location.search]); // 🟢 Runs when URL changes
+
+  const handleNavigate = (page) => {
+    if (page === "service") {
+      navigate(`/fleet/${fleetId}/add-service`);
+    } else if (page === "issue") {
+      setIsIssueModalOpen(true);
+    } else if (page === "inspection") {
+      setInspectionModal(true);
+    } else if (page === "fleet") {
+      navigate(`/fleets/${fleetId}/edit`);
+    } else {
+      console.warn("Unknown page:", page);
+    }
+  };
+  const closeIssueModal = () => {
+    setIsIssueModalOpen(false);
+  };
 
   return (
     <div>
@@ -102,17 +118,17 @@ const closeIssueModal = () => {
           </div>
 
           <div className="flex gap-2">
-            <Button  onClick={()=>handleNavigate("fleet")}>Edit</Button>
+            <Button onClick={() => handleNavigate("fleet")}>Edit</Button>
             {/* <Button onClick={handleCreateFleet}>Create</Button> */}
             <div className="relative">
               <Dropdown>
                 <DropdownButton
-              outline
-              className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-            >
-              Add
-              <ChevronDownIcon className="ml-1 w-4 h-4" />
-            </DropdownButton>
+                  outline
+                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+                >
+                  Add
+                  <ChevronDownIcon className="ml-1 w-4 h-4" />
+                </DropdownButton>
                 <DropdownMenu anchor="bottom end">
                   {/* <DropdownItem
                     onClick={handleCreateFleet}
@@ -122,21 +138,21 @@ const closeIssueModal = () => {
                     <span>Add Fleet</span>
                   </DropdownItem> */}
                   <DropdownItem
-                    onClick={()=>handleNavigate("service")}
+                    onClick={() => handleNavigate("service")}
                     className="flex items-center gap-2 cursor-pointer"
                   >
                     <PlusIcon className="size-4 text-gray-600" />
                     <span>Add Service</span>
                   </DropdownItem>
                   <DropdownItem
-                    onClick={()=>handleNavigate("issue")}
+                    onClick={() => handleNavigate("issue")}
                     className="flex items-center gap-2 cursor-pointer"
                   >
                     <PlusIcon className="size-4 text-gray-600" />
                     <span>Add Issue</span>
                   </DropdownItem>
                   <DropdownItem
-                    onClick={()=>handleNavigate("inspection")}
+                    onClick={() => handleNavigate("inspection")}
                     className="flex items-center gap-2 cursor-pointer"
                   >
                     <PlusIcon className="size-4 text-gray-600" />
@@ -148,7 +164,11 @@ const closeIssueModal = () => {
           </div>
         </div>
 
-        <TabGroup className="mt-8">
+        <TabGroup
+          selectedIndex={selectedTabIndex}
+          onChange={setSelectedTabIndex}
+          className="mt-8"
+        >
           <div className="relative">
             <div className="absolute inset-x-0 bottom-0 border-b-2 border-zinc-200" />
             <TabList
@@ -220,21 +240,19 @@ const closeIssueModal = () => {
             title="Add"
             onClose={closeIssueModal}
           >
-            <IssueForm   fleetId={fleetId} closeModal={closeIssueModal} />
+            <IssueForm fleetId={fleetId} closeModal={closeIssueModal} />
           </GenericModal>
         )}
-         {inspectionModal && (
+        {inspectionModal && (
           <GenericModal
             isOpen={inspectionModal}
             title="Select In-Built Inspection Form"
             onClose={() => setInspectionModal(false)}
           >
-           <InspectionList  fleetId={fleetId}/>
+            <InspectionList fleetId={fleetId} />
           </GenericModal>
         )}
-     
       </>
     </div>
   );
-
 }

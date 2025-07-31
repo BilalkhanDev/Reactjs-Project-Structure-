@@ -9,6 +9,7 @@ import { capitalize } from 'utils/stringUtlis.js';
 import * as Yup from 'yup';
 import fleetService from '../../service/fleet.service.js';
 import { transmissionTypes } from '../../../../constant/index.js';
+import Spinner from '../../../../theme/components/spinner.jsx'
 
 
 
@@ -53,7 +54,7 @@ const TransmissionForm = ({  initialData = {}, fleetId }) => {
       const resp=  await fleetService.addTransmission(fleetId, payload);   
       setFormValues(values);
       resetForm();
-      navigate(`/fleets/${fleetId}`);
+     navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
     } catch (error) {
       console.error("Error submitting transmission data:", error);
     }
