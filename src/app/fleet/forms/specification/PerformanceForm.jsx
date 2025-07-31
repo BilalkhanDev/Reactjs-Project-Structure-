@@ -1,25 +1,54 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react';
 import { Field, Label } from 'components/fieldset';
 import { Input } from 'components/input';
 import { Button } from 'components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
+import { useNavigate } from 'react-router';
+import fleetService from '../../service/fleet.service';
+import Spinner from "components/spinner.jsx";
 
-export default function PerformanceForm() {
-    const initialValues = {
-        towingCapacity: '',
+
+const validationSchema = Yup.object({
+  towingCapacity: Yup.string().required('Towing Capacity is required'),
+  maxPayload: Yup.string().required('Max Payload is required'),
+});
+
+export default function PerformanceForm({ initialData = {}, fleetId }) {
+  const navigate = useNavigate();
+  
+    const [formValues, setFormValues] = useState({
+      towingCapacity: '',
         maxPayload: '',
-    };
+    });
+
+    useEffect(() => {
+        if (initialData) {
+          setFormValues(prev => {
+            const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
+            return isSame ? prev : initialData;
+          });
+        }
+      }, [initialData]);
     
-    const handleSubmit = (values, { resetForm }) => {
-        console.log("Form Submitted:", values);
-        resetForm();
+    const handleSubmit = async (values, { resetForm }) => {
+    const payload = {
+      performance: {
+        towingCapacity: values.towingCapacity,
+        maxPayload: values.maxPayload,
+      },
     };
 
-    const validationSchema = Yup.object({
-    towingCapacity: Yup.string().required('Towing Capacity is required'),
-    maxPayload: Yup.string().required('Max Payload is required'),
-    });
+
+    try {
+      const resp=  await fleetService.addPerformance(fleetId, payload);      
+      setFormValues(values);
+      resetForm({ values });
+      navigate(`/fleets/${fleetId}`);
+    } catch (error) {
+      console.error("Error submitting performance data:", error);
+    }
+  };
     
     return (
     <>
@@ -28,9 +57,10 @@ export default function PerformanceForm() {
         </div>
 
         <Formik
-        initialValues={initialValues}
+        initialValues={formValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
+        enableReinitialize={true}
         >
         {({ values, handleChange, isSubmitting }) => (
             <Form>

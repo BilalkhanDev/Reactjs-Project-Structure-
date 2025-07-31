@@ -27,6 +27,7 @@ const FleetForm = () => {
   const [engineData, setEngineData] = useState(null);
   const [fuelData, setFuelData] = useState(null);
   const [weightData, setWeightData] = useState(null);
+  const [performanceData, setPerformanceData] = useState(null);
   const [transmissionData, setTransmissionData] = useState(null);
   const [wheelAndTireData, setWheelAndTireData] = useState(null);
   const [basicDeltailsData, setBasicDeltailsData] = useState(null);
@@ -36,6 +37,7 @@ const FleetForm = () => {
     transmission:{},
     wheel:{},
     weight:{},
+    performance: {}
   })
 
 
@@ -81,13 +83,14 @@ const FleetForm = () => {
         },
         {
           name: "Performance",
-          content: <Performance />,
+          content: <Performance isEdit={!!performanceData} initialData={specificationDetails.performance} fleetId={fleetId} />,
         },
       ],
     },
   ];
 
   const allTabs = [...tabs[0].tabs];
+  
 
   return (
     <div>

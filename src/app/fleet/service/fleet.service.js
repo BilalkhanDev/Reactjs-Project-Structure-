@@ -231,6 +231,24 @@ async addWeight(fleetId, payload) {
   }
 },
 
+//Performance 
+async addPerformance(fleetId, payload) {
+  const token = localStorage.getItem("external-api-token");
+
+  try {
+    const response = await api.put(`/specification/${fleetId}`, payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Failed to submit form", error.response?.data || error);
+    throw error;
+  }
+},
+
 //Transmission 
 async addTransmission(fleetId, payload) {
   const token = localStorage.getItem("external-api-token");

@@ -51,8 +51,8 @@ const FleetListTable = ({ fleets }) => {
           <button className="border-b-2 border-black pb-1 text-black">All</button>
           <button className="hover:text-black">Assigned</button>
           <button className="hover:text-black">Unassigned</button>
-          <button className="hover:text-black">Archived</button>
-          <button className="text-green-600 font-medium pl-4">+ Add Tab</button>
+          {/* <button className="hover:text-black">Archived</button>
+          <button className="text-green-600 font-medium pl-4">+ Add Tab</button> */}
         </div>
       </div>
 

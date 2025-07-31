@@ -20,6 +20,7 @@ const SpecificationDetails = () => {
   wheel: {},
   fuel: {},
   wheelAndTire: {},
+  performance: {}
 });
   async function fetchData() {
     setLoading(true)
@@ -37,6 +38,7 @@ const SpecificationDetails = () => {
         wheel: specificationResponse?.wheel || {},
         fuel: specificationResponse?.fuel || {},
         wheelAndTire: specificationResponse?.wheelAndTire || {},
+        performance: specificationResponse?.performance || {},
       });
       setLoading(false)
 
@@ -96,6 +98,15 @@ const SpecificationDetails = () => {
       state: {
         tabIndex: 1,
         wheelAndTireData,
+      },
+    });
+  };
+
+  const onEditPerformance = (performanceData) => {
+    navigate(`/fleets/${fleetId}/edit`, {
+      state: {
+        tabIndex: 6,
+        performanceData,
       },
     });
   };
@@ -206,6 +217,19 @@ const SpecificationDetails = () => {
             <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{specification?.transmission?.transmissionBrand || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Type</span><span>{specification?.transmission?.transmissionType === 0 ? "Automatic" : "Manual"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-500">Gears</span><span>{specification?.transmission?.transmissionGears || "-"}</span></div>
+          </div>
+        </div>
+
+        {/* Performance */}
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center justify-between mb-4">
+          <h3 className="text-md mb-4">Performance</h3>
+            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditPerformance("performance")}
+          />
+          </div>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between"><span className="text-zinc-500">Towing Capacity</span><span>{specification?.performance?.towingCapacity || "-"}</span></div>
+            <div className="flex justify-between"><span className="text-zinc-500">Max Payload</span><span>{specification?.performance?.maxPayload || "-"}</span></div>
           </div>
         </div>
       </div>
