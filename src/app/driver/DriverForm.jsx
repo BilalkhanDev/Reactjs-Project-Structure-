@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Field, Label } from "components/fieldset";
 import { Input } from "components/input";
 import { Button } from "components/button";
@@ -7,7 +7,8 @@ import * as Yup from "yup";
 import { Formik, Form, ErrorMessage } from "formik";
 import Spinner from "components/spinner.jsx";
 import DatePicker from "react-datepicker";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import fleetService from "../fleet/service/fleet.service";
 
 // Dummy Dropdown Data
 const genders = ["Male","Female","Other"];
@@ -30,34 +31,71 @@ const validationSchema = Yup.object({
   garageAddress: Yup.string().required("Garage Address is required"),
 });
 
-const DriverForm = () => {
-const navigate = useNavigate();
-  const [formInitials] = useState({
-    firstName: "",
-    lastName: "",
-    gender: "",
-    address: "",
-    zipcode: "",
-    startDate: "",
-    endDate: "",
-    license: "",
-    email:"",
-    contactNumber: "",
-    serviceArea: "",
-    garageAddress: "",
+const DriverForm = (initialData) => {
+  const { driverId } = useParams();
+  const navigate = useNavigate();
+
+  const [formValues, setFormValues] = useState({
+      firstName: "",
+      lastName: "",
+      gender: "",
+      address: "",
+      zipcode: "",
+      startDate: "",
+      endDate: "",
+      license: "",
+      email:"",
+      contactNumber: "",
+      serviceArea: "",
+      garageAddress: ""
   });
 
-  const handleSubmit = (values, { setSubmitting }) => {
-    console.log("Form Submitted Values:", values);
-     navigate("/drivers");
-    setSubmitting(false);
-  };
+  useEffect(() => {
+    if (initialData) {
+        setFormValues(prev => {
+        const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
+        return isSame ? prev : initialData;
+        });
+    }
+  }, [initialData]);
+  
+  const handleSubmit = async (values, { resetForm }) => {
+    const payload = {
+      firstName: values.firstName,
+        lastName: values.lastName,
+        gender: values.gender,
+        address: values.address,
+        startDate: values.startDate,
+        startDate: values.startDate,
+        license: values.license,
+        email: values.email,
+        contactNumber: values.contactNumber,
+        serviceArea: values.serviceArea,
+        garageAddress: values.garageAddress,
+    };
+
+  
+    try {
+      if (driverId) {
+        console.log("Updating driver with ID:", driverId);
+        await fleetService.updateDriverById(driverId, payload);
+      } else {
+        console.log("Creating new driver");
+        await fleetService.createDriver(payload);
+      }
+      resetForm({ values: "" });
+      navigate("/drivers");
+    } catch (error) {
+      console.error("Error submitting driver data:", error);
+  }
+};
+
 
   return (
     <div>
       <h2 className="text-2xl font-bold mb-6">Add</h2>
       <Formik
-        initialValues={formInitials}
+        initialValues={formValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
