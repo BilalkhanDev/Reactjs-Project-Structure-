@@ -28,7 +28,7 @@ import FileUpload from "../../common/FileUpload";
 import { labels, repairPriorityClass } from "../../../constant/options";
 import IssueForm from "./IssueForm";
 import GenericModal from "../../../theme/components/modals/genericModal";
-import { filterFormData } from "../../../utils/dataFilterationUtils";
+import {stripMetaFields } from "../../../utils/dataFilterationUtils";
 
 const validationSchema = Yup.object({
   fleetId: Yup.string().required("FleetId is required"),
@@ -105,34 +105,6 @@ const ServiceForm = () => {
   };
 
 
-// useEffect(() => {
-//   const fetchAllData = async () => {
-//     try {
-//       const fleetData = await fleetService.getFleets();
-//       setFleets(fleetData || []);
-
-//       const vendorResponse = await fleetService.getVendor();
-//       setVendors(vendorResponse?.data || []);
-
-//       // If editing, fetch the service data
-//       if (serviceId) {
-//         const data = await fleetService.getServiceHistory(serviceId);
-//         const formattedData = {
-//           ...data,
-//           startDate: new Date(data.startDate),
-//           completionDate: new Date(data.completionDate),
-//           documents: Array.isArray(data.documents) ? data.documents : []
-//         };
-//         setFormInitials(formattedData);
-//       }
-//     } catch (error) {
-//       console.error("Failed to fetch data:", error);
-//     }
-//   };
-
-//   fetchAllData();
-// }, [serviceId]);
-
  const fetchServiceData = async () => {
    try {
      const data = await fleetService.getServiceHistory(serviceId);
@@ -148,63 +120,62 @@ const ServiceForm = () => {
      console.error("Failed to fetch service data or issues:", error);
    }
  };
-//    useEffect(() => {
-//   if (isEditMode && serviceId) {
-//     fetchServiceData();
-//   } else {
-//     setFormInitials(formInitials);
-//   }
-// }, [isEditMode, serviceId]);
 
+  const handleSubmit = async (values, { resetForm }) => {
+    try {
+      const cleanedValues = stripMetaFields(values);
+      const formData = new FormData();
 
-const handleSubmit = async (values, { resetForm }) => {
-  console.log("Form Values:", values);
-  try {
-    let formData;
-
-    if (isEditMode) {
-      formData = filterFormData(values);
-      console.log("Form Data (Edit):", formData);
-      const response = await fleetService.updateServiceHistory(
-        serviceId,
-        formData
-      );
-      console.log("API Response:", response);
-    } else {
-      formData = new FormData();
-      Object.entries(values).forEach(([key, value]) => {
+      Object.entries(cleanedValues).forEach(([key, value]) => {
         if (value === null || value === undefined || value === "") return;
 
         if (value instanceof Date) {
           formData.append(key, value.toISOString());
+        } else if (key === 'documents') {
+          const existingDocs = [];
+
+          value.forEach(doc => {
+            if (doc instanceof File) {
+              formData.append('documents', doc); // new upload
+            } else {
+              existingDocs.push(doc); // existing file path
+            }
+          });
+
+          if (isEditMode) {
+            formData.append('existingDocuments', JSON.stringify(existingDocs));
+          }
         } else {
           formData.append(key, value);
         }
       });
-      console.log("FormData Payload:");
-      for (let [key, value] of formData.entries()) {
-        if (value instanceof File) {
-          console.log(`${key}: File ->`, value.name);
-        } else {
-          console.log(`${key}:`, value);
-        }
+
+      // Debug log
+      console.log("FormData being sent:");
+      for (let [key, val] of formData.entries()) {
+        console.log(`${key}:`, val instanceof File ? `File(${val.name})` : val);
       }
-      const response = await fleetService.addServiceHistory(formData, true);
-      console.log("API Response (Add):", response);
+
+      const response = isEditMode
+        ? await fleetService.updateServiceHistory(serviceId, formData)
+        : await fleetService.addServiceHistory(formData, true);
+
+      console.log("API Response:", response);
+      resetForm();
+      navigate("/fleets");
+
+    } catch (error) {
+      console.error("Error submitting form:", error);
     }
-    resetForm();
-    navigate("/fleets");
-  } catch (error) {
-    console.error("Error submitting form:", error);
-  }
-};
+  };
+
 
   const closeModal = () => {
-    console.log("Modal Close Function Called from Parent");
+
     setIsIssueModalOpen(false);
   };
   const handleIssueModalOpen = (id) => {
-    console.log("Issue Modal Open Function Called from Parent");
+
     setIsIssueModalOpen(true);
     setIssueId(id);
   }
@@ -232,8 +203,7 @@ const handleSubmit = async (values, { resetForm }) => {
                   <option value="">Select Fleet</option>
                   {fleets.map((fleet) => (
                     <option key={fleet._id} value={fleet._id}>
-                      {fleet?.losDetails?.title}-{fleet?.driverCarNumber}-
-                      {fleet?.setiDecall}
+                      {fleet?._id}
                     </option>
                   ))}
                 </Select>

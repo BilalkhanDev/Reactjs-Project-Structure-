@@ -10,10 +10,9 @@ import * as Yup from "yup";
 import { Formik, Form, ErrorMessage } from "formik";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { PhotoIcon } from "@heroicons/react/24/solid";
 import Spinner from "components/spinner";
 import fleetService from "../service/fleet.service";
-import { filterUpdateFields } from "../../../utils/dataFilterationUtils";
+import {stripMetaFields } from "../../../utils/dataFilterationUtils";
 import FileUpload from "../../common/FileUpload";
 import { labels, repairPriorityClass } from "../../../constant/options";
 import { useRef } from "react";
@@ -45,7 +44,6 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => 
   const fetchIssueDetails = useRef(false);
   const [fleets, setFleets] = useState([]);
   const [services, setService] = useState([]);
-   console.log("serviceId", serviceId);
   const [formInitials, setFormInitials] = useState({
     priority: "",
     summary: "",
@@ -74,9 +72,9 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => 
     fetchFleetData();
   }, []); 
 
-    useEffect(() => {
-       if (fetchServiceDetails.current) return;
-       fetchServiceDetails.current = true;
+  useEffect(() => {
+    if (fetchServiceDetails.current) return;
+    fetchServiceDetails.current = true;
     const fetchServiceId = async () => {
       try {
         const serviceData = await fleetService.getAllServiceHistory(fleetId);
@@ -92,7 +90,6 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => 
     const fetchServiceData = async () => {
       try {
         const data = await fleetService.getIssuesById(issueId);
-        console.log("Fetched Issue Data:", data);
         const formattedData = {
           ...data,
           fleetId: data.fleetId || fleetId,
@@ -115,69 +112,61 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => 
   }, [issueId]);
 
 
-const handleIssueSubmit = async (values, { resetForm }) => {
-  console.log("Form Data to Submit:", values);
 
+
+const handleIssueSubmit = async (values, { resetForm }) => {
   try {
-    // --- Ensure fleetId & serviceId are present ---
-    if (!values.fleetId) {
-      values.fleetId = fleetId;  // <-- Assign correct fleetId here
-    }
-    if (!values.serviceId) {
-      values.serviceId = serviceId;  // <-- Assign correct serviceId here
-    }
+    values.fleetId = values.fleetId || fleetId;
+    values.serviceId = values.serviceId || serviceId;
+
+    const cleanedValues = stripMetaFields(values);
+    const formData = new FormData();
+
+    // Handle documents
+    const existingDocs = [];
+    (cleanedValues.documents || []).forEach(doc => {
+      if (doc instanceof File) {
+        formData.append("documents", doc);
+      } else {
+        existingDocs.push(doc);
+      }
+    });
 
     if (issueId) {
-      // --- Update Case ---
-      const normalFields = filterUpdateFields(values);
-      console.log("Filtered Fields for Update:", normalFields, values);
-    
-      const response = await fleetService.updateIssue(issueId, normalFields);
-      console.log("Issue Updated Successfully", response);
-    } else {
-      // --- Create Case ---
-      const formData = new FormData();
-
-      // Append all normal fields except documents
-      Object.entries(values).forEach(([key, value]) => {
-
-        if (value instanceof Date) {
-          formData.append(key, value.toISOString());
-        } else {
-          formData.append(key, value);
-        }
-      });
-
-      // Append files under 'documents'
-      if (Array.isArray(values.documents)) {
-        values.documents.forEach((doc) => {
-          if (doc instanceof File) {
-            formData.append("documents", doc);  // Multiple files under same key
-          }
-        });
-      }
-
-      // Debug: Log FormData payload
-      console.log("FormData Payload:");
-      for (let [key, value] of formData.entries()) {
-        if (value instanceof File) {
-          console.log(`${key}: File ->`, value.name);
-        } else {
-          console.log(`${key}:`, value);
-        }
-      }
-
-      const response = await fleetService.addIssues(formData);
-      console.log("Issue Created Successfully", response);
+      formData.append("existingDocuments", JSON.stringify(existingDocs));
     }
+
+    // Append non-document fields
+    Object.entries(cleanedValues).forEach(([key, value]) => {
+      if (key === "documents") return;
+      if (value instanceof Date) {
+        formData.append(key, value.toISOString());
+      } else if (value !== undefined && value !== null) {
+        formData.append(key, value);
+      }
+    });
+
+    // Debug output
+    for (let [k, v] of formData.entries()) {
+      console.log(`${k}:`, v instanceof File ? `File(${v.name})` : v);
+    }
+
+    const response = issueId
+      ? await fleetService.updateIssue(issueId, formData, true)
+      : await fleetService.addIssues(formData, true);
+
+    console.log("API Response:", response);
 
     fetchServiceData();
     resetForm();
     closeModal();
+
   } catch (error) {
     console.error("Error submitting form:", error);
   }
 };
+
+
 
   return (
     <Formik
