@@ -49,7 +49,7 @@ const validationSchema = Yup.object({
 
 const ServiceForm = () => {
   const fetchDetails = useRef(false);
-  const { serviceId,fleetId: urlFleetId } = useParams();
+  const { serviceId,id: urlFleetId } = useParams();
   const isEditMode = !!serviceId;
   const navigate = useNavigate();
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);

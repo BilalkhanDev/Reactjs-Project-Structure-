@@ -23,17 +23,13 @@ const AppRoutes = (
       <Route path="fleets/add" element={<OverviewForm />} />
       <Route path="fleets/:fleetId" element={<Fleet/>} />
       <Route path="fleets/:id/edit" element={<FleetForm />} />
-      <Route path="fleet/:fleetId/add-service" element={<ServiceForm />} />
-       {/* <Route path="fleets/:id/service/add" element={<ServiceForm />} /> */}
-      <Route path="add-service/:serviceId?" element={<ServiceForm />} />
-       {/* <Route path="fleets/:id/service/serviceId/edit" element={<ServiceForm />} /> */}
-
+      <Route path="fleets/:id/service/add" element={<ServiceForm />} />
+       <Route path="fleets/:fleetId/service/:serviceId/edit" element={<ServiceForm />} />
        {/* Inspection routes */}
-      <Route path="/inspection/:inspectionId/fleet/:fleetId"  element={<InspectionForm />} />
-
+      <Route path="fleets/:fleetId/inspection/:inspectionId"  element={<InspectionForm />} />
       <Route path="drivers" element={<DriverList/>} />
       <Route path="drivers/add" element={< DriverForm/>}/>
-     <Route path="drivers/add/:driverId?" element={<DriverForm />} />
+     <Route path="drivers/:driverId/edit" element={<DriverForm />} />
     </Route>
   </Route>
 )

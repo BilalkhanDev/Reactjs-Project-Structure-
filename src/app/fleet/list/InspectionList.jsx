@@ -31,7 +31,9 @@ const InspectionList = ({fleetId}) => {
     }, [])
     const handleSelect=(id)=>{
     setSelectedId(id)
-    navigate(`/inspection/${id}/fleet/${fleetId}`)
+   navigate(`/fleets/${fleetId}/inspection/${id}`);
+
+
     }
 
     return (

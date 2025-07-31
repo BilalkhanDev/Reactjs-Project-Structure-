@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams,useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import {
   Table,
@@ -93,7 +93,7 @@ const ServiceTable= ({ fleetId }) => {
                   <Badge>{item.issuesCount || "-"}</Badge>
                 </TableCell>
                 <TableCell className="flex items-center justify-start ">
-                  <NavLink to={`/add-service/${item._id}`}>
+                  <NavLink to={`/fleets/${fleetId}/service/${item._id}/edit`}>
                     <PencilSquareIcon height={30} width={30} className="w-5 h-5 text-zinc-500 cursor-pointer"/>
                   </NavLink>
                 </TableCell>
@@ -116,11 +116,9 @@ const ServiceTable= ({ fleetId }) => {
 
 const ServiceDetails = () => {
   const { fleetId } = useParams();
-  const navigate = useNavigate();
-
   return (
     <div className="relative space-y-4">
-      <ServiceTable fleetId={fleetId} />
+      <ServiceTable fleetId ={fleetId} />
     </div>
   );
 };

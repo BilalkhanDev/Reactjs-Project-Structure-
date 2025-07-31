@@ -76,7 +76,7 @@ export default function FleetDetails() {
 
   const handleNavigate = (page) => {
     if (page === "service") {
-      navigate(`/fleet/${fleetId}/add-service`);
+      navigate(`/fleets/${fleetId}/service/add`);
     } else if (page === "issue") {
       setIsIssueModalOpen(true);
     } else if (page === "inspection") {

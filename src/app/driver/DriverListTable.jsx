@@ -75,10 +75,7 @@ const DriverListTable = ({ drivers }) => {
                 <StatusBadge action={driver.status} />
               </TableCell>
               <TableCell>
-                {/* <NavLink to={`/drivers/${driver._id}`}>
-                  <EyeIcon className="cursor-pointer size-5" />
-                </NavLink> */}
-                <NavLink to={`/drivers/add/${driver._id}`}>
+                <NavLink to={`/drivers/${driver._id}/edit`}>
                     <PencilSquareIcon height={30} width={30} className="w-5 h-5 text-zinc-500 cursor-pointer"/>
                   </NavLink>
               </TableCell>
