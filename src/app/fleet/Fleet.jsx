@@ -66,7 +66,7 @@ const handleNavigate = (page) => {
   } else if (page === "inspection") {
     setInspectionModal(true)
   } else if (page === "fleet") {
-    navigate('/fleets/add');
+    navigate(`/fleets/${fleetId}/edit`);
   } else {
     console.warn("Unknown page:", page);
   }
