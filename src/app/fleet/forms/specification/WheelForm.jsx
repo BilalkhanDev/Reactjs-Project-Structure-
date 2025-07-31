@@ -94,7 +94,6 @@ const WheelForm = ({ initialData = {}, fleetId }) => {
                     initialValues={formValues}
                     validationSchema={validationSchema}
                     onSubmit={handleSubmit}
-                    enableReinitialize={true}
             >
             {({ values, handleChange, isSubmitting }) => (
             <Form>

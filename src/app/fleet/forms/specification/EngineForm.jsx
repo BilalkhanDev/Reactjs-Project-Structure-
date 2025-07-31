@@ -82,7 +82,7 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
     try {
       const resp=  await fleetService.addEngine(fleetId, payload);      
       setFormValues(values);
-      resetForm({ values });
+      resetForm();
       navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
     } catch (error) {
       console.error("Error submitting engine data:", error);
@@ -99,7 +99,6 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
             initialValues={formValues}
             validationSchema={validationSchema}
             onSubmit={handleSubmit}
-            enableReinitialize={true}
         >
         {({ values, handleChange, isSubmitting }) => (
         <Form>
