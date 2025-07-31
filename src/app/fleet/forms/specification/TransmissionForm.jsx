@@ -12,6 +12,13 @@ import { transmissionTypes } from '../../../../constant/index.js';
 
 
 
+const validationSchema = Yup.object({
+  transmissionSummary: Yup.string().required('Transmission Summary is required'),
+  transmissionBrand: Yup.string().required('Transmission Brand is required'),
+  transmissionType: Yup.string().required('Transmission Type is required'),
+  transmissionGears: Yup.string().required('Transmission Gears are required'),
+});
+
 const TransmissionForm = ({  initialData = {}, fleetId }) => {
   const navigate = useNavigate();
 
@@ -26,10 +33,12 @@ const TransmissionForm = ({  initialData = {}, fleetId }) => {
 
   useEffect(() => {
     if (initialData) {
-      setFormValues(initialData);
+      setFormValues(prev => {
+        const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
+        return isSame ? prev : initialData;
+      });
     }
   }, [initialData]);
-
   const handleSubmit = async (values, { resetForm }) => {
     const payload = {
       transmission: {
@@ -43,19 +52,12 @@ const TransmissionForm = ({  initialData = {}, fleetId }) => {
     try {
       const resp=  await fleetService.addTransmission(fleetId, payload);   
       setFormValues(values);
-      resetForm({ values });
+      resetForm();
       navigate(`/fleets/${fleetId}`);
     } catch (error) {
       console.error("Error submitting transmission data:", error);
     }
   };
-
-  const validationSchema = Yup.object({
-    transmissionSummary: Yup.string().required('Transmission Summary is required'),
-    transmissionBrand: Yup.string().required('Transmission Brand is required'),
-    transmissionType: Yup.string().required('Transmission Type is required'),
-    transmissionGears: Yup.string().required('Transmission Gears are required'),
-  });
 
   return (
     <>
@@ -69,7 +71,7 @@ const TransmissionForm = ({  initialData = {}, fleetId }) => {
         onSubmit={handleSubmit}
         enableReinitialize={true}
       >
-        {({ values, handleChange }) => (
+        {({ values, handleChange, isSubmitting }) => (
           <Form>
             <div className="grid grid-cols-2 gap-4">
               {/* Transmission Summary */}
@@ -152,10 +154,17 @@ const TransmissionForm = ({  initialData = {}, fleetId }) => {
               </div>
             </div>
 
-            <div className="flex justify-end mt-6">
-              <div className="flex justify-end mt-6">
-                <Button type="submit">{isEditMode ? "Update" : "Submit"}</Button>
-              </div>
+            <div className="col-span-2 flex justify-end pt-6 space-x-3">
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <div className="flex items-center space-x-2">
+                    <Spinner size="sm" variant="primary" />
+                    <span>Submitting...</span>
+                  </div>
+                ) : (
+                  "Submit"
+                )}
+              </Button>
             </div>
           </Form>
         )}

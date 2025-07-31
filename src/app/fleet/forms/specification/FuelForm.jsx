@@ -7,6 +7,13 @@ import * as Yup from 'yup';
 import { useNavigate } from "react-router";
 import fleetService from '../../service/fleet.service';
 
+
+
+const validationSchema = Yup.object({
+  quality: Yup.string().required('Fuel quality is required'),
+  primary_tank_capacity: Yup.string().required('Primary tank capacity is required'),
+});
+
 export default function FuelForm({ initialData = {}, fleetId }) {
     const navigate = useNavigate();
 
@@ -56,11 +63,6 @@ export default function FuelForm({ initialData = {}, fleetId }) {
         console.error("Error submitting fuel data:", error);
       }
     };
-
-    const validationSchema = Yup.object({
-      quality: Yup.string().required('Fuel quality is required'),
-      primary_tank_capacity: Yup.string().required('Primary tank capacity is required'),
-    });
     
   return (
       <>
@@ -74,7 +76,7 @@ export default function FuelForm({ initialData = {}, fleetId }) {
           onSubmit={handleSubmit}
           enableReinitialize={true}
         >
-          {({ values, handleChange }) => (
+          {({ values, handleChange, isSubmitting }) => (
             <Form>
               <div className="grid grid-cols-2 gap-4">
                 {/* Fuel quality */}
@@ -209,9 +211,18 @@ export default function FuelForm({ initialData = {}, fleetId }) {
 
                 </div>
               {/* form fields as before */}
-            <div className="flex justify-end mt-6">
-              <Button type="submit">Submit</Button>
-            </div>
+              <div className="col-span-2 flex justify-end pt-6 space-x-3">
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <div className="flex items-center space-x-2">
+                      <Spinner size="sm" variant="primary" />
+                      <span>Submitting...</span>
+                    </div>
+                  ) : (
+                    "Submit"
+                  )}
+                </Button>
+            `</div>
             </Form>
           )}
         </Formik>

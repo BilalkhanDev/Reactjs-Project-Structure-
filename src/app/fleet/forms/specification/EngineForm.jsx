@@ -10,6 +10,23 @@ import {capitalize} from "../../../../utils";
 import { fuelInductions, campTypes, blockTypes, aspirations } from "../../../../constant";
 import fleetService from "../../service/fleet.service";
 
+const validationSchema = Yup.object({
+    engineSummary: Yup.string().required('Engine Summary is required'),
+    engineBrand: Yup.string().required('Engine Brand is required'),
+    aspiration: Yup.string().required('Aspiration is required'),
+    blockType: Yup.string().required('Block Type is required'),
+    bore: Yup.number().required(),
+    camType: Yup.string().required('Cam Type is required'),
+    compression: Yup.string().required('Compression is required'),
+    cylinders: Yup.string().required('Cylinders is required'),
+    displacement: Yup.string().required('Displacement is required'),
+    fuelInduction: Yup.string().required('Fuel Induction is required'),
+    maxHP: Yup.string().required('Max HP is required'),
+    maxTorque: Yup.string().required('Max Torque is required'),
+    redlineRPM: Yup.string().required('Redline RPM is required'),
+    stroke: Yup.string().required('Stroke is required'),
+    valves: Yup.string().required('Valves is required'),
+});
 const EngineForm = ({  initialData = {}, fleetId }) => {
     const navigate = useNavigate();
     
@@ -71,23 +88,6 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
     }
   };
 
-  const validationSchema = Yup.object({
-    engineSummary: Yup.string().required('Engine Summary is required'),
-    engineBrand: Yup.string().required('Engine Brand is required'),
-    aspiration: Yup.string().required('Aspiration is required'),
-    blockType: Yup.string().required('Block Type is required'),
-    bore: Yup.number().required(),
-    camType: Yup.string().required('Cam Type is required'),
-    compression: Yup.string().required('Compression is required'),
-    cylinders: Yup.string().required('Cylinders is required'),
-    displacement: Yup.string().required('Displacement is required'),
-    fuelInduction: Yup.string().required('Fuel Induction is required'),
-    maxHP: Yup.string().required('Max HP is required'),
-    maxTorque: Yup.string().required('Max Torque is required'),
-    redlineRPM: Yup.string().required('Redline RPM is required'),
-    stroke: Yup.string().required('Stroke is required'),
-    valves: Yup.string().required('Valves is required'),
-});
 
     return (
         <>
@@ -100,7 +100,7 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
             onSubmit={handleSubmit}
             enableReinitialize={true}
         >
-        {({ values, handleChange }) => (
+        {({ values, handleChange, isSubmitting }) => (
         <Form>
             <div className="grid grid-cols-2 gap-4">
             <div>
@@ -382,8 +382,17 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
                 </Field>
             </div>
         </div>
-        <div className="flex justify-end mt-6">
-            <Button type="submit">Submit</Button>
+        <div className="col-span-2 flex justify-end pt-6 space-x-3">
+            <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? (
+                <div className="flex items-center space-x-2">
+                <Spinner size="sm" variant="primary" />
+                <span>Submitting...</span>
+                </div>
+            ) : (
+                "Submit"
+            )}
+            </Button>
         </div>
         </Form>
         )}

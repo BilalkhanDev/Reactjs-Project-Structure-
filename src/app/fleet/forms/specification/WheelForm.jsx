@@ -11,6 +11,22 @@ import { capitalize } from "utils";
 import fleetService from "../../service/fleet.service";
 
 
+
+const validationSchema = Yup.object({
+    driveType: Yup.string().required('Drive Type is required'),
+    brakeSystem: Yup.string().required('Brake System is required'),
+    frontTrackWidth: Yup.string().required('Front Track Width is required'),
+    rearTrackWidth: Yup.string().required('Rear Track Width is required'),
+    wheelbase: Yup.string().required('Wheel Base is required'),
+    frontWheelDiameter: Yup.string().required('Front Wheel Diameter is required'),
+    rearWheelDiameter: Yup.string().required('Rear Wheel Diameter is required'),
+    rearAxle: Yup.string().required('Rear Axle is required'),
+    frontTireType: Yup.string().required('Front Tire Type is required'),
+    frontTirePSI: Yup.string().required('Front Tire PSI is required'),
+    rearTireType: Yup.string().required('Rear Tire Type is required'),
+    rearTirePSI: Yup.string().required('Rear Tire PSI is required'),
+});
+
 const WheelForm = ({ initialData = {}, fleetId }) => {
     const navigate = useNavigate();
 
@@ -61,27 +77,12 @@ const WheelForm = ({ initialData = {}, fleetId }) => {
     try {
         const resp=  await fleetService.addWheelAndTire(fleetId, payload);      
         setFormValues(values);
-        resetForm({ values });
+        resetForm();
         navigate(`/fleets/${fleetId}`);
         } catch (error) {
         console.error("Error submitting weight data:", error);
         }
     };
-
-  const validationSchema = Yup.object({
-    driveType: Yup.string().required('Drive Type is required'),
-    brakeSystem: Yup.string().required('Brake System is required'),
-    frontTrackWidth: Yup.string().required('Front Track Width is required'),
-    rearTrackWidth: Yup.string().required('Rear Track Width is required'),
-    wheelbase: Yup.string().required('Wheel Base is required'),
-    frontWheelDiameter: Yup.string().required('Front Wheel Diameter is required'),
-    rearWheelDiameter: Yup.string().required('Rear Wheel Diameter is required'),
-    rearAxle: Yup.string().required('Rear Axle is required'),
-    frontTireType: Yup.string().required('Front Tire Type is required'),
-    frontTirePSI: Yup.string().required('Front Tire PSI is required'),
-    rearTireType: Yup.string().required('Rear Tire Type is required'),
-    rearTirePSI: Yup.string().required('Rear Tire PSI is required'),
-});
 
     return (
         <>
@@ -94,7 +95,7 @@ const WheelForm = ({ initialData = {}, fleetId }) => {
                     onSubmit={handleSubmit}
                     enableReinitialize={true}
             >
-            {({ values, handleChange }) => (
+            {({ values, handleChange, isSubmitting }) => (
             <Form>
                 <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -304,8 +305,17 @@ const WheelForm = ({ initialData = {}, fleetId }) => {
                     </Field>
                 </div>
             </div>
-            <div className="flex justify-end mt-6">
-                <Button type="submit">Submit</Button>
+            <div className="col-span-2 flex justify-end pt-6 space-x-3">
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <div className="flex items-center space-x-2">
+                    <Spinner size="sm" variant="primary" />
+                    <span>Submitting...</span>
+                  </div>
+                ) : (
+                  "Submit"
+                )}
+              </Button>
             </div>
             </Form>
             )}
