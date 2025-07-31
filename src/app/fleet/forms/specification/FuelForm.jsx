@@ -6,6 +6,7 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { useNavigate } from "react-router";
 import fleetService from '../../service/fleet.service';
+import Spinner from "../../../../theme/components/spinner";
 
 
 
@@ -58,7 +59,7 @@ export default function FuelForm({ initialData = {}, fleetId }) {
         const resp=  await fleetService.addFuelAndOil(fleetId, payload);      
         setFormValues(values);
         resetForm({ values });
-        navigate(`/fleets/${fleetId}`);
+        navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
       } catch (error) {
         console.error("Error submitting fuel data:", error);
       }

@@ -6,8 +6,6 @@ import {
   TabPanels,
   TabPanel,
 } from "@headlessui/react";
-
-
 import Transmission from "./specification/TransmissionForm";
 import Engine from "./specification/EngineForm";
 import Fuel from "./specification/FuelForm";
@@ -17,11 +15,12 @@ import { useParams } from "react-router-dom";
 import Wheels from "./specification/WheelForm";
 import OverviewForm from "./OverviewForm";
 import fleetService from "../service/fleet.service";
+import { useLocation } from "react-router-dom";
 
 const FleetForm = () => {
   const { id: fleetId } = useParams();
-
-  const [activeTabIndex, setActiveTabIndex] = useState(0);
+  const location = useLocation();
+  const [activeTabIndex, setActiveTabIndex] = useState(location.state?.tabIndex || 0);
 
   // State for fetched data
   const [engineData, setEngineData] = useState(null);
@@ -55,7 +54,25 @@ const FleetForm = () => {
   if(fleetId && fleetId !==undefined){
      getDetails()
   }
-  },[fleetId,activeTabIndex])
+  if (location.state) {
+    if (location.state.engineData) {
+      setEngineData(location.state.engineData);
+    }
+    if (location.state.transmissionData) {
+      setTransmissionData(location.state.transmissionData);
+    }
+    if (location.state.fuelData) {
+      setFuelData(location.state.fuelData);
+    }
+    if (location.state.weightData) {
+      setWeightData(location.state.weightData);
+    }
+    if (location.state.wheelAndTireData) {
+      setWheelAndTireData(location.state.wheelAndTireData);
+    }
+  }
+  },[fleetId,activeTabIndex,location.state])
+  
   const tabs = [
     {
       section: "",
