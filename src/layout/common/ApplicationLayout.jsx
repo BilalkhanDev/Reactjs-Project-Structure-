@@ -118,12 +118,20 @@ export function ApplicationLayout({ children }) {
                 </SidebarItem>
                 <SidebarItem
                   to="/drivers"
-                   href="/drivers"
+                  href="/drivers"
                   current={pathname === "/drivers"}
                 >
                   Drivers
                 </SidebarItem>
               </SidebarGroupItem>
+              <SidebarItem
+                to="/documents"
+                current={pathname === "/documents"}
+                href="/documents"
+              >
+                <TicketIcon />
+                <SidebarLabel>Documents</SidebarLabel>
+              </SidebarItem>
 
               <SidebarItem
                 to="/assignments"

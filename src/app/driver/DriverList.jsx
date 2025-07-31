@@ -2,38 +2,29 @@ import { Heading } from "components/heading";
 import { Button } from "components/button";
 import DriverListTable from "./DriverListTable";
 import { useNavigate } from "react-router-dom";
-
-// Dummy Data
-const dummyDrivers = [
-  {
-    _id: "driver1",
-    name: "Ahmad Khan",
-    contactNumber: "03123456789",
-    status: "Active",
-    serviceArea: "ALC",
-    createAt: "2024-07-25"
-  },
-  {
-    _id: "driver2",
-    name: "Sara Malik",
-    contactNumber: "03219876543",
-    status: "Inactive",
-    serviceArea: "Downtown",
-    createAt: "2024-06-20"
-  },
-  {
-    _id: "driver3",
-    name: "Bilal Ahmed",
-    contactNumber: "03001234567",
-    status: "Active",
-    serviceArea: "North Zone",
-    createAt: "2024-05-15"
-  }
-];
-
+import driverService from "./service/driver.service";
+import { useEffect,useState } from "react";
 
 const DriverList = () => {
   const navigate = useNavigate();
+  const [drivers, setDrivers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+
+   useEffect(() => {
+    fetchDrivers(setDrivers, setLoading);
+  }, []);
+
+const fetchDrivers = async (setDrivers, setLoading) => {
+  try {
+    const data = await driverService.getAllDrivers();
+    setDrivers(data);
+  } catch (error) {
+    console.error("Failed to fetch drivers", error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleCreateDriver = () => {
     navigate("/drivers/add");
@@ -53,11 +44,7 @@ const DriverList = () => {
       </div>
 
       <div className="mt-10">
-        {dummyDrivers.length > 0 ? (
-          <DriverListTable drivers={dummyDrivers} />
-        ) : (
-          <div>No Drivers Found</div>
-        )}
+        <DriverListTable drivers={drivers} loading={loading} />
       </div>
     </>
   );
