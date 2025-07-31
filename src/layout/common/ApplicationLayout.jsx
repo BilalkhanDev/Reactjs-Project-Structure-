@@ -117,8 +117,9 @@ export function ApplicationLayout({ children }) {
                   Fleet List
                 </SidebarItem>
                 <SidebarItem
-                  to="/fleets/drivers"
-                  current={pathname === "/fleets/drivers"}
+                  to="/drivers"
+                   href="/drivers"
+                  current={pathname === "/drivers"}
                 >
                   Drivers
                 </SidebarItem>

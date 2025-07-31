@@ -11,6 +11,8 @@ import ServiceForm from '../app/fleet/forms/ServiceForm'
 import Fleet from '../app/fleet/Fleet'
 import OverviewForm from '../app/fleet/forms/OverviewForm'
 import InspectionForm from '../app/fleet/forms/InspectionForm'
+import DriverList from '../app/driver/DriverList'
+import DriverForm from '../app/driver/DriverForm'
 
 
 const AppRoutes = (
@@ -28,6 +30,9 @@ const AppRoutes = (
        {/* Inspection routes */}
       <Route path="/inspection/:inspectionId/fleet/:fleetId"  element={<InspectionForm />} />
 
+      <Route path="drivers" element={<DriverList/>} />
+      <Route path="drivers/add" element={< DriverForm/>}/>
+     <Route path="drivers/add/:driverId?" element={<DriverForm />} />
     </Route>
   </Route>
 )

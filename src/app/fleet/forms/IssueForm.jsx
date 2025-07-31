@@ -16,6 +16,7 @@ import fleetService from "../service/fleet.service";
 import { filterUpdateFields } from "../../../utils/dataFilterationUtils";
 import FileUpload from "../../common/FileUpload";
 import { labels, repairPriorityClass } from "../../../constant/options";
+import { useRef } from "react";
 
 
 // Validation Schema
@@ -32,15 +33,18 @@ const issueValidationSchema = Yup.object({
   primaryMeterDue: Yup.string().required("Primary Meter Due To is required"),
   dueDate: Yup.date().required("Due Date is required"),
   reportedDate: Yup.date().required("Reported Date is required"),
-   documents: Yup.array()
-    .of(Yup.mixed())
-    .min(1, " document is required")
-    .max(3, "Cannot upload more than 3 documents"),
+  //  documents: Yup.array()
+  //   .of(Yup.mixed())
+  //   .min(1, " document is required")
+  //   .max(3, "Cannot upload more than 3 documents"),
 });
 
 const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => {
+  const fetchServiceDetails = useRef(false);
+  const fetchFleetDetails = useRef(false);
+  const fetchIssueDetails = useRef(false);
   const [fleets, setFleets] = useState([]);
-   const [services, setService] = useState([]);
+  const [services, setService] = useState([]);
    console.log("serviceId", serviceId);
   const [formInitials, setFormInitials] = useState({
     priority: "",
@@ -57,6 +61,8 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => 
   });
 
   useEffect(() => {
+    if (fetchFleetDetails.current) return;
+    fetchFleetDetails.current = true; 
     const fetchFleetData = async () => {
       try {
         const fleetData = await fleetService.getFleets();
@@ -69,6 +75,8 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => 
   }, []); 
 
     useEffect(() => {
+       if (fetchServiceDetails.current) return;
+       fetchServiceDetails.current = true;
     const fetchServiceId = async () => {
       try {
         const serviceData = await fleetService.getAllServiceHistory(fleetId);
@@ -98,11 +106,12 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => 
       }
     };
 
-    if (issueId) {
-      fetchServiceData();
-    } else {
-      setFormInitials(formInitials);
-    }
+      if (issueId && !fetchIssueDetails.current) {
+        fetchIssueDetails.current = true;
+        fetchServiceData();
+      } else {
+        setFormInitials(formInitials);
+      }
   }, [issueId]);
 
 
@@ -110,14 +119,28 @@ const handleIssueSubmit = async (values, { resetForm }) => {
   console.log("Form Data to Submit:", values);
 
   try {
-    if (issueId) {
-      const normalFields = filterUpdateFields(values);
-      console.log("Filtered Fields for Update:", normalFields);
+    // --- Ensure fleetId & serviceId are present ---
+    if (!values.fleetId) {
+      values.fleetId = fleetId;  // <-- Assign correct fleetId here
+    }
+    if (!values.serviceId) {
+      values.serviceId = serviceId;  // <-- Assign correct serviceId here
+    }
 
+    if (issueId) {
+      // --- Update Case ---
+      const normalFields = filterUpdateFields(values);
+      console.log("Filtered Fields for Update:", normalFields, values);
+    
+      const response = await fleetService.updateIssue(issueId, normalFields);
+      console.log("Issue Updated Successfully", response);
+    } else {
+      // --- Create Case ---
       const formData = new FormData();
 
-      Object.entries(normalFields).forEach(([key, value]) => {
-      
+      // Append all normal fields except documents
+      Object.entries(values).forEach(([key, value]) => {
+
         if (value instanceof Date) {
           formData.append(key, value.toISOString());
         } else {
@@ -125,14 +148,17 @@ const handleIssueSubmit = async (values, { resetForm }) => {
         }
       });
 
+      // Append files under 'documents'
       if (Array.isArray(values.documents)) {
         values.documents.forEach((doc) => {
           if (doc instanceof File) {
-            formData.append("documents", doc);
+            formData.append("documents", doc);  // Multiple files under same key
           }
         });
       }
 
+      // Debug: Log FormData payload
+      console.log("FormData Payload:");
       for (let [key, value] of formData.entries()) {
         if (value instanceof File) {
           console.log(`${key}: File ->`, value.name);
@@ -140,12 +166,9 @@ const handleIssueSubmit = async (values, { resetForm }) => {
           console.log(`${key}:`, value);
         }
       }
-         console.log("Formdata", formData)
-  
-      const response = await fleetService.updateIssue(issueId, formData);
-      console.log("Issue Updated Successfully", response);
-    } else {
-      // (Add Case Code)
+
+      const response = await fleetService.addIssues(formData);
+      console.log("Issue Created Successfully", response);
     }
 
     fetchServiceData();
@@ -156,12 +179,11 @@ const handleIssueSubmit = async (values, { resetForm }) => {
   }
 };
 
-
   return (
     <Formik
       enableReinitialize={true}
       initialValues={formInitials}
-      validationSchema={issueValidationSchema}
+      // validationSchema={issueValidationSchema}
       onSubmit={handleIssueSubmit}
     >
       {({ values, handleChange, setFieldValue,validateField, isSubmitting }) => (

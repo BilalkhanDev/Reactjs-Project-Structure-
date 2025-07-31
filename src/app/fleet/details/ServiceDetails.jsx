@@ -15,14 +15,17 @@ import TableNoData from "components/no-data-palceholders/NoTableData";
 import { NavLink } from "react-router-dom";
 import { Badge } from "components/badges/badge";
 import fleetService from "../service/fleet.service";
+import { useRef } from "react";
 
 const ServiceTable= ({ fleetId }) => {
+  const fetchDetails = useRef(false);
   const [serviceHistory, setServiceHistory] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (fetchDetails.current) return;
+    fetchDetails.current = true;
     if (!fleetId) return;
-
     async function fetchServiceHistory() {
       setLoading(true);
       try {
@@ -117,16 +120,6 @@ const ServiceDetails = () => {
 
   return (
     <div className="relative space-y-4">
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          onClick={() => navigate(`/fleet/${fleetId}/add-service`)}
-          className="bg-black text-white px-4 py-1 rounded hover:bg-gray-800"
-        >
-          Add  
-        </Button>
-      </div>
-
       <ServiceTable fleetId={fleetId} />
     </div>
   );

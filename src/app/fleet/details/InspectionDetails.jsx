@@ -7,7 +7,6 @@ import {
   TableHeader,
   TableRow,
 } from "components/table";
-
 import TableSkeleton from "components/skeltons/tableSkelton";
 import TableNoData from "components/no-data-palceholders/NoTableData";
 import fleetService from "../service/fleet.service";
@@ -15,6 +14,7 @@ import { NavLink } from "react-router-dom";
 import { PencilSquareIcon } from "@heroicons/react/16/solid";
 
 const InspectionDetails = ({ fleetId }) => {
+  const fetchDetails = useRef(false);
   const [inspections, setInspections] = useState([]);
   const [loading, setLoading] = useState(true);
   const fetchInspectionData = useRef(false)
@@ -29,11 +29,12 @@ const InspectionDetails = ({ fleetId }) => {
       setLoading(false);
     }
   }
-
+   
   useEffect(() => {
     if (!fetchInspectionData.current) {
       fetchInspectionData.current = true
       fetchInspections();
+   
     }
 
   }, []);

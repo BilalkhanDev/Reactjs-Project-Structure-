@@ -6,8 +6,10 @@ import { Subheading } from "components/heading";
 import fleetService from "../service/fleet.service";
 import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
 import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant";
+import { useRef } from "react";
 
 const OverviewDetails = () => {
+  const fetchDetails = useRef(false);
   const { fleetId } = useParams();
   const [basicDetails, setBasicDetails] = useState({});
   const [driver, setDriver] = useState({});
@@ -45,6 +47,8 @@ const OverviewDetails = () => {
 
   useEffect(() => {
     async function fetchData() {
+      if (fetchDetails.current) return;
+      fetchDetails.current = true;
       if (!fleetId) {
         console.error("Fleet ID not found in route params");
         return;
@@ -117,43 +121,6 @@ const OverviewDetails = () => {
     });
     return equipments
   }
-function getFundingSourceNamesByIds(ids) {
-  if (!Array.isArray(ids)) return "-";
-  const names = ids.map(id => {
-    const match = fundingSourcesList.find(item => item._id === id);
-    return match?.displayName;
-  });
-  return names
-}
-function getLosNamesByIds(ids) {
-  if (!ids) return "-";
-  const idArray = Array.isArray(ids) ? ids : [ids]; 
-  const los = idArray.map((id) => {
-    const match = losList.find((item) => item._id === id);
-    return match?.title;
-  });
-  return los
-}
-
-function getServiceAreaNamesByIds(ids) {
-  if (!Array.isArray(ids)) return "-";
-  const names = ids.map((id) => {
-    console.log("id", id);
-    const match = serviceAreaList.find((item) => item._id === id);
-    return match?.name;
-  });
-  return names;
-}
-
-function getSpaceTypesNamesByIds(ids) {
-  if (!ids) return "-";
-  const idArray = Array.isArray(ids) ? ids : [ids];
-  const spaceType = idArray.map((id) => {
-    const match = spacetypeList.find((item) => item._id === id);
-    return match?.title;
-  });
-  return spaceType
-}
 
   return (
      <>
