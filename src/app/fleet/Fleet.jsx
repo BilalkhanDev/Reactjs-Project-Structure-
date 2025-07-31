@@ -89,14 +89,14 @@ const closeIssueModal = () => {
       <>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-wrap items-center gap-6">
-            <div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <Heading>Honda</Heading>
-                <Badge color="lime">Active</Badge>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-3">
+                <Heading className="text-xl font-semibold text-gray-800">Honda</Heading>
               </div>
-              <div className="mt-2 text-sm/6 text-zinc-500 flex items-center gap-px">
-                <HashtagIcon className="size-4" />
+              <div className="mt-1 flex items-center gap-1 text-sm text-gray-500">
+                <HashtagIcon className="w-4 h-4" />
                 12345678987
+                <Badge color="lime" className="px-2 py-0.5 text-sm font-medium">Active</Badge>
               </div>
             </div>
           </div>

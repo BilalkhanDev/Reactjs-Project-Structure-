@@ -14,14 +14,14 @@ const SpecificationDetails = () => {
   const [basicDetails, setBasicDetails] = useState({});
   const [loading, setLoading] = useState(true);
   const [specification, setSpecification] = useState({
-  engine: {},
-  transmission: {},
-  weight: {},
-  wheel: {},
-  fuel: {},
-  wheelAndTire: {},
-  performance: {}
-});
+    engine: {},
+    transmission: {},
+    weight: {},
+    wheel: {},
+    fuel: {},
+    wheelAndTire: {},
+    performance: {}
+  });
   async function fetchData() {
     setLoading(true)
     try {
@@ -57,7 +57,7 @@ const SpecificationDetails = () => {
 
   const { dimensions = {} } = basicDetails || {};
 
-   const onEditFuel = (fuelData) => {
+  const onEditFuel = (fuelData) => {
     navigate(`/fleets/${fleetId}/edit`, {
       state: {
         tabIndex: 4,
@@ -113,130 +113,257 @@ const SpecificationDetails = () => {
 
 
   return (
-     <>
-    {loading ? (
-      <SkeletonGrid rows={2} colsPerRow={3} />
-    ) : (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {/* Dimensions */}
-        {/* <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-md mb-4">Dimensions</h3>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Length</span><span>{specification.dimensions.length || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Width</span><span>{specification.dimensions.width || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Height</span><span>{specification.dimensions.height || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Ramp Width</span><span>{specification.dimensions.rampWidth || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Ground Clearance</span><span>{specification.dimensions.groundClearance || "-"}</span></div>
+    <>
+      {loading ? (
+        <SkeletonGrid rows={2} colsPerRow={3} />
+      ) : (
+        <div className="space-y-6">
+          
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="flex flex-col gap-6">
+              <div class="overflow-hidden rounded-lg border-2 border-primary/10">
+                <div class="flex items-center justify-between bg-primary/10 px-4 py-2">
+                  <div class="text-sm font-medium">Engine</div>
+                  <div>
+                    <PencilSquareIcon className="size-4 text-primary cursor-pointer" onClick={() => onEditEngine("engine")}/>
+                  </div>
+                </div>
+                <div class="flex flex-col divide-y divide-primary/10">
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Engine Summary</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.engineSummary || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Brand</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.brand || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Aspiration</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.aspiration || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Block Type</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.blockType || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Bore</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.bore || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Compression</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.compression || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Cylinders</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.cylinders || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Displacement</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.displacement || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Fuel Induction</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.fuelInduction || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Max HP</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.maxHP || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Max Torque</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.maxTorque || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Redline RPM</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.redlineRPM || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Stroke</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.stroke || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Valves</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.valves || "-"}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-6">
+              <div class="overflow-hidden rounded-lg border-2 border-primary/10">
+                <div class="flex items-center justify-between bg-primary/10 px-4 py-2">
+                  <div class="text-sm font-medium">Fuel</div>
+                  <div>
+                    <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditFuel("fuel")}/>
+                  </div>
+                </div>
+                <div class="flex flex-col divide-y divide-primary/10">
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Fuel Quality</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.fuel?.quality || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Primary Tank</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.fuel?.primary_tank_capacity || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Secondary Tank Capacity</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.fuel?.secondary_tank_capacity || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Epa City</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.fuel?.fuelEconomy?.epa_city || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Epa Highway</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.fuel?.fuelEconomy?.epa_highway || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Epa Combined</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.fuel?.fuelEconomy?.epa_combined || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Oil Capacity</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.fuel?.oilCapacity || "-"}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="overflow-hidden rounded-lg border-2 border-primary/10">
+                <div class="flex items-center justify-between bg-primary/10 px-4 py-2">
+                  <div class="text-sm font-medium">Wheels & Tires</div>
+                  <div>
+                    <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWheelAndTire("wheel")}/>
+                  </div>
+                </div>
+                <div class="flex flex-col divide-y divide-primary/10">
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Drive Type</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.wheel.driveType === 1 ? "AWD" : "FWD"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Front Track Width</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.wheel?.frontTrackWidth || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Rear Track Width</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.wheel?.rearTrackWidth || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Wheelbase</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.wheel?.wheelbase || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Front Tire</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.wheel?.frontTireType || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Rear Tire</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.wheel?.rearTireType || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Rear Axle</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.wheel?.rearAxle || "-"}</div>
+                  </div>
+            {/* <div className="bg-white rounded-lg shadow p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-md mb-4">Wheels & Tires</h3>
+                <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWheelAndTire("wheel")}
+                />
+              </div>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-zinc-500">Drive Type</span><span>{specification?.wheel.driveType === 1 ? "AWD" : "FWD"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Front Track Width</span><span>{specification?.wheel?.frontTrackWidth || "-"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Rear Track Width</span><span>{specification?.wheel?.rearTrackWidth || "-"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Wheelbase</span><span>{specification?.wheel?.wheelbase || "-"} </span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Front Tire</span><span>{specification?.wheel?.frontTireType || "-"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Rear Tire</span><span>{specification?.wheel?.rearTireType || "-"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Rear Axle</span><span>{specification?.wheel?.rearAxle || "-"}</span></div>
+              </div>
+            </div> */}
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-6">
+              <div class="overflow-hidden rounded-lg border-2 border-primary/10">
+                <div class="flex items-center justify-between bg-primary/10 px-4 py-2">
+                  <div class="text-sm font-medium">Weight</div>
+                  <div>
+                    <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWeight("weight")}/>
+                  </div>
+                </div>
+                <div class="flex flex-col divide-y divide-primary/10">
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Curb Weight</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.weight?.curbWeight || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Gross Rating</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.weight?.grossRating || "-"}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="overflow-hidden rounded-lg border-2 border-primary/10">
+                <div class="flex items-center justify-between bg-primary/10 px-4 py-2">
+                  <div class="text-sm font-medium">Transmission</div>
+                  <div>
+                    <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditTransmission("transmission")}/>
+                  </div>
+                </div>
+                <div class="flex flex-col divide-y divide-primary/10">
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Summary</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.transmission?.transmissionSummary || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Brand</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.transmission?.transmissionBrand || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Type</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.transmission?.transmissionType || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Gears</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.transmission?.transmissionGears || "-"}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="overflow-hidden rounded-lg border-2 border-primary/10">
+                <div class="flex items-center justify-between bg-primary/10 px-4 py-2">
+                  <div class="text-sm font-medium">Performance</div>
+                  <div>
+                    <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditPerformance("performance")}/>
+                  </div>
+                </div>
+                <div class="flex flex-col divide-y divide-primary/10">
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Towing Capacity</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.performance?.towingCapacity || "-"}</div>
+                  </div>
+                  <div class="flex justify-between px-4 py-2">
+                    <div class="text-xs leading-tight font-medium text-zinc-950">Max Payload</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.performance?.maxPayload || "-"}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div> */}
 
-        {/* Engine */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-          <h3 className="text-md mb-4">Engine</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditEngine("engine")}
-          />
-          </div>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Engine Summary</span><span>{specification?.engine?.engineSummary || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{specification?.engine?.engineBrand || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Aspiration</span><span>{specification?.engine?.aspiration || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Block Type</span><span>{specification?.engine?.blockType || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Bore</span><span>{specification?.engine?.bore || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Compression</span><span>{specification?.engine?.compression || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Cylinders</span><span>{specification?.engine?.cylinders || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Displacement</span><span>{specification?.engine?.displacement || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Fuel Induction</span><span>{specification?.engine?.fuelInduction || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Max HP</span><span>{specification?.engine?.maxHP || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Max Torque</span><span>{specification?.engine?.maxTorque || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Redline RPM</span><span>{specification?.engine?.redlineRPM || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Stroke</span><span>{specification?.engine?.stroke || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Valves</span><span>{specification?.engine?.valves || "-"} </span></div>
-          </div>
+            {/* <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-md mb-4">Dimensions</h3>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-zinc-500">Length</span><span>{specification.dimensions.length || "-"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Width</span><span>{specification.dimensions.width || "-"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Height</span><span>{specification.dimensions.height || "-"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Ramp Width</span><span>{specification.dimensions.rampWidth || "-"}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Ground Clearance</span><span>{specification.dimensions.groundClearance || "-"}</span></div>
+              </div>
+            </div> 
+          </div> */}
         </div>
-
-        {/* Weight */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-md mb-4">Weight</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWeight("weight")}
-          />
-          </div>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Curb Weight</span><span>{specification?.weight?.curbWeight || "-"} kg</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Gross Rating</span><span>{specification?.weight?.grossRating || "-"} kg</span></div>
-          </div>
-        </div>
-
-        {/* Fuel (Static for now) */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-md">Fuel</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditFuel("fuel")}
-          />
-          </div>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Fuel Quality</span><span>{specification?.fuel?.quality || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Primary Tank Capacity</span><span>{specification?.fuel?.primary_tank_capacity || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Secondary Tank Capacity</span><span>{specification?.fuel?.secondary_tank_capacity || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Epa City</span><span>{specification?.fuel?.fuelEconomy?.epa_city || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Epa Highway</span><span>{specification?.fuel?.fuelEconomy?.epa_highway || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Epa Combined</span><span>{specification?.fuel?.fuelEconomy?.epa_combined || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Oil Capacity</span><span>{specification?.fuel?.oilCapacity || "-"}</span></div>
-          </div>
-        </div>
-
-        {/* Wheels */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-          <h3 className="text-md mb-4">Wheels & Tires</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditWheelAndTire("wheel")}
-          />
-          </div>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Drive Type</span><span>{specification?.wheel.driveType === 1 ? "AWD" : "FWD"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Front Track Width</span><span>{specification?.wheel?.frontTrackWidth || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Rear Track Width</span><span>{specification?.wheel?.rearTrackWidth || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Wheelbase</span><span>{specification?.wheel?.wheelbase || "-"} </span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Front Tire</span><span>{specification?.wheel?.frontTireType || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Rear Tire</span><span>{specification?.wheel?.rearTireType || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Rear Axle</span><span>{specification?.wheel?.rearAxle || "-"}</span></div>
-          </div>
-        </div>
-
-        {/* Transmission */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-          <h3 className="text-md mb-4">Transmission</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditTransmission("transmission")}
-          />
-          </div>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Summary</span><span>{specification?.transmission?.transmissionSummary || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Brand</span><span>{specification?.transmission?.transmissionBrand || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Type</span><span>{specification?.transmission?.transmissionType === 0 ? "Automatic" : "Manual"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Gears</span><span>{specification?.transmission?.transmissionGears || "-"}</span></div>
-          </div>
-        </div>
-
-        {/* Performance */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-          <h3 className="text-md mb-4">Performance</h3>
-            <PencilSquareIcon className="w-4 h-4 text-zinc-500 cursor-pointer" onClick={() => onEditPerformance("performance")}
-          />
-          </div>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-zinc-500">Towing Capacity</span><span>{specification?.performance?.towingCapacity || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-zinc-500">Max Payload</span><span>{specification?.performance?.maxPayload || "-"}</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-   )}
-  </>
-);
+      )}
+    </>
+  );
 };
 
 export default SpecificationDetails;
