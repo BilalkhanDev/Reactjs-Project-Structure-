@@ -117,6 +117,20 @@ export function ApplicationLayout({ children }) {
                   Fleet List
                 </SidebarItem>
                 <SidebarItem
+                  to="/los"
+                  href="/los"
+                  current={pathname === "/los"}
+                >
+                  Level of Service 
+                </SidebarItem>
+                <SidebarItem
+                  to="/spaceType"
+                  href="/spaceType"
+                  current={pathname === "/spaceType"}
+                >
+                  SpaceType 
+                </SidebarItem>
+                <SidebarItem
                   to="/service"
                   href="/service"
                   current={pathname === "/service"}

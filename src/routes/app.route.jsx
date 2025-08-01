@@ -16,26 +16,45 @@ import DriverForm from '../app/driver/DriverForm'
 import Document from '../app/documents/Document'
 import Vendors from '../app/vendors/Vendors'
 import ServiceList from '../app/fleet/list/ServiceList'
+import LosForm from '../app/fleet/forms/LosForm'
+import LosList from '../app/fleet/list/LosList'
+import SpaceTypeList from '../app/fleet/list/SpaceTypeList'
+import SpaceTypeForm from '../app/fleet/forms/SpaceTypeForm'
 
 
 const AppRoutes = (
   <Route element={<ProtectedRoutes />}>
     <Route path="/" element={<RootLayout />}>
+    {/* Dashboard */}
       <Route index element={<Dashboard />} />
+      {/* Fleet routes */}
       <Route path="fleets" element={<FleetList />} />
       <Route path="fleets/add" element={<OverviewForm />} />
       <Route path="fleets/:fleetId" element={<Fleet/>} />
       <Route path="fleets/:id/edit" element={<FleetForm />} />
+      {/* service routes */}
       <Route path="fleets/:id/service/add" element={<ServiceForm />} />
        <Route path="fleets/:fleetId/service/:serviceId/edit" element={<ServiceForm />} />
        {/* Inspection routes */}
       <Route path="fleets/:fleetId/inspection/:inspectionId"  element={<InspectionForm />} />
+      {/* Driver routes */}
       <Route path="drivers" element={<DriverList/>} />
       <Route path="drivers/add" element={< DriverForm/>}/>
      <Route path="drivers/:driverId/edit" element={<DriverForm />} />
+     {/* Document routes */}
      <Route path="documents" element={<Document/>} />
+     {/* ServiceList routes */}
      <Route path="service" element={<ServiceList/>} />
+     {/* Vendor route */}
       <Route path='vendors' element={<Vendors />} />
+      {/* Level of Service routes */}
+      <Route path="los" element={<LosList/>}/>
+      <Route path="los/add" element={< LosForm/>}/>
+      <Route path="los/:losId/edit" element={< LosForm/>}/>
+      {/* SpcaeType */}
+      <Route path="spaceType" element={<SpaceTypeList/>}/>
+      <Route path="spaceType/add" element={< SpaceTypeForm/>}/>
+      <Route path="spaceType/:spaceTypeId/edit" element={< SpaceTypeForm/>}/>
     </Route>
   </Route>
 )

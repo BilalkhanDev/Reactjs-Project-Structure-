@@ -4,7 +4,7 @@ import { Input } from "components/input";
 import { Select } from "components/select";
 import { Button } from "components/button";
 
-const DriverForm = ({ fleet }) => {
+const Driver = ({ fleet }) => {
   const fleetId = fleet?._id || "";
   return (
     <div className="space-y-4">
@@ -35,4 +35,4 @@ const DriverForm = ({ fleet }) => {
   );
 };
 
-export default DriverForm;
+export default Driver;

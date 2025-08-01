@@ -22,7 +22,7 @@ import { StatusBadge } from "components/badges/StatusBadge";
 import { fuelTypes } from "../../../constant/options/index.js";
 import { useState } from "react";
 import GenericModal from "../../../theme/components/modals/genericModal.jsx";
-import DriverForm from "../forms/DriverForm.jsx";
+import Driver from "../forms/Driver.jsx";
 
 
 const FleetListTable = ({ fleets }) => {
@@ -280,7 +280,7 @@ const handleCloseModal = () => {
         onClose={handleCloseModal}
         title="Assign Driver"
       >
-        <DriverForm closeModal={handleCloseModal} fleet={selectedFleet} />
+        <Driver closeModal={handleCloseModal} fleet={selectedFleet} />
       </GenericModal>
     </>
   );
