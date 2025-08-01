@@ -49,6 +49,7 @@ import {
 } from "@heroicons/react/20/solid";
 import { SidebarGroupItem } from "components/nestedSidebarItems";
 import logo from "/nemt-logo.png";
+import { BriefcaseIcon } from "@heroicons/react/24/outline";
 function AccountDropdownMenu({ anchor }) {
   return (
     <DropdownMenu className="min-w-64" anchor={anchor}>
@@ -131,6 +132,15 @@ export function ApplicationLayout({ children }) {
               >
                 <TicketIcon />
                 <SidebarLabel>Documents</SidebarLabel>
+              </SidebarItem>
+
+              <SidebarItem
+                to="/vendors"
+                current={pathname === "/vendors"}
+                href="/vendors"
+              >
+                <BriefcaseIcon/>
+                <SidebarLabel>Vendors</SidebarLabel>
               </SidebarItem>
 
               <SidebarItem
