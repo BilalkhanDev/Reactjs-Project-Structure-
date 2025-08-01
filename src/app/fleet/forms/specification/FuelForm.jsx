@@ -58,7 +58,7 @@ export default function FuelForm({ initialData = {}, fleetId }) {
       try {
         const resp=  await fleetService.addFuelAndOil(fleetId, payload);      
         setFormValues(values);
-        resetForm({ values });
+        resetForm();
         navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
       } catch (error) {
         console.error("Error submitting fuel data:", error);
@@ -75,7 +75,6 @@ export default function FuelForm({ initialData = {}, fleetId }) {
           initialValues={formValues}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
-          enableReinitialize={true}
         >
           {({ values, handleChange, isSubmitting }) => (
             <Form>

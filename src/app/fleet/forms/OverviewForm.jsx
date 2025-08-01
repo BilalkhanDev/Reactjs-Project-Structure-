@@ -13,6 +13,7 @@ import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant/index.j
 import { capitalize } from "../../../utils";
 import fleetService from "../service/fleet.service.js";
 import { useFleetExtras } from "../../common/extras.jsx";
+import Spinner from "../../../theme/components/spinner.jsx";
 
 
 const validationSchema = Yup.object({
@@ -123,7 +124,7 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
     }
 
     setFormValues(values);
-    resetForm({ values });
+    resetForm();
     navigate("/fleets");
   } catch (error) {
     console.error("Error submitting fleet data:", error);
@@ -159,7 +160,6 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                 initialValues={formValues}
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
-                enableReinitialize={true}
             >
                 {({ values, handleChange, setFieldValue, isSubmitting }) => (
                     <Form>
