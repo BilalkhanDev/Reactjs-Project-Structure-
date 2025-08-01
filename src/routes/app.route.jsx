@@ -16,6 +16,7 @@ import DriverForm from '../app/driver/DriverForm'
 import Document from '../app/documents/Document'
 import Vendors from '../app/vendors/Vendors'
 import VendorForm from '../app/vendors/VenderForm'
+import ServiceList from '../app/fleet/list/ServiceList'
 
 
 const AppRoutes = (
@@ -34,6 +35,7 @@ const AppRoutes = (
       <Route path="drivers/add" element={< DriverForm/>}/>
      <Route path="drivers/:driverId/edit" element={<DriverForm />} />
      <Route path="documents" element={<Document/>} />
+     <Route path="service" element={<ServiceList/>} />
       <Route path='vendors' element={<Vendors />} />
       <Route path="vendors/add" element={<VendorForm/>} />
     </Route>
