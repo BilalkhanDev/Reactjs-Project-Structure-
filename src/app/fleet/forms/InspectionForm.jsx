@@ -25,7 +25,6 @@ const InspectionForm = () => {
             fetchFleets();
         }
     }, []);
-
     const fetchInspectionById = async () => {
         const response = await fleetService.getInspectionById(inspectionId);
         if (!response.data) return console.error("Error fetching form");
@@ -34,18 +33,84 @@ const InspectionForm = () => {
 
         const values = {};
         const shape = {};
+
         response.data.items.forEach((item) => {
-            values[item.itemId] = item.value || "";
-            if (item.required) {
-                shape[item.itemId] = Yup.string().required("Required");
+            const { itemId, type, required } = item;
+
+            // Default values for each type
+            switch (type) {
+                case "photo":
+                    values[itemId] = item.value || []; // Always use array format for consistency
+
+                    if (required) {
+                        shape[itemId] = Yup.array()
+                            .of(
+                                Yup.mixed().test(
+                                    "file-or-url",
+                                    "Must be a valid file or URL",
+                                    (val) => val instanceof File || typeof val === "string"
+                                )
+                            )
+                            .min(1, "Photo is required")
+                            .max(1, "Only one file is allowed");
+                    }
+                    break;
+                case "date":
+                    values[itemId] = "";
+                    if (required) {
+                        shape[itemId] = Yup.string().required("Date is required");
+                    }
+                    break;
+                case "checkbox":
+                case "dropdown":
+                    values[itemId] = "";
+                    if (required) {
+                        shape[itemId] = Yup.string().required("Required");
+                    }
+                    break;
+                case "signature":
+                    values[itemId] = "";
+                    if (required) {
+                        shape[itemId] = Yup.string().required("Signature is required");
+                    }
+                    break;
+                default: // text, number, meter
+                    values[itemId] = "";
+                    if (required) {
+                        shape[itemId] = Yup.string().required("Required");
+                    }
+                    break;
             }
         });
+
+        // Fleet field
         values.fleetId = fleetId;
         shape.fleetId = Yup.string().required("Fleet is required");
 
         setInitialValues(values);
         setValidationSchema(Yup.object().shape(shape));
     };
+
+    // const fetchInspectionById = async () => {
+    //     const response = await fleetService.getInspectionById(inspectionId);
+    //     if (!response.data) return console.error("Error fetching form");
+
+    //     setSelectedInspection(response.data);
+
+    //     const values = {};
+    //     const shape = {};
+    //     response.data.items.forEach((item) => {
+    //         values[item.itemId] = item.value || "";
+    //         if (item.required) {
+    //             shape[item.itemId] = Yup.string().required("Required");
+    //         }
+    //     });
+    //     values.fleetId = fleetId;
+    //     shape.fleetId = Yup.string().required("Fleet is required");
+
+    //     setInitialValues(values);
+    //     setValidationSchema(Yup.object().shape(shape));
+    // };
 
     const fetchFleets = async () => {
         try {
@@ -144,22 +209,23 @@ const InspectionForm = () => {
         for (const [itemId, value] of Object.entries(values)) {
             if (itemId === "fleetId") continue;
 
-            // Case 1: Photo type — file(s)
+            // Case 1: File upload — single file in array
             if (Array.isArray(value) && value[0] instanceof File) {
-                value.forEach((file) => {
-                    formData.append(itemId, file); // itemId becomes fieldname
-                });
+                formData.append(itemId, value[0]); // upload to backend
+                itemValues.push({ itemId }); // no value yet, file will be injected in backend
             }
-            // Case 2: Single file (photo with one upload)
+
+            // Case 2: Direct file
             else if (value instanceof File) {
-                formData.append(itemId, value); // Append file with fieldname as itemId
+                formData.append(itemId, value);
+                itemValues.push({ itemId });
             }
-            // Case 3: Normal value
+
+            // Case 3: Normal (text, number, date, etc.)
             else {
                 itemValues.push({ itemId, value });
             }
         }
-
         // Add itemValues JSON
         formData.append("itemValues", JSON.stringify(itemValues));
         formData.append("status", "1");

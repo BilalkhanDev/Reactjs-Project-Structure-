@@ -11,10 +11,10 @@ import TableSkeleton from "components/skeltons/tableSkelton";
 import TableNoData from "components/no-data-palceholders/NoTableData";
 import fleetService from "../service/fleet.service";
 import { NavLink } from "react-router-dom";
-import { PencilSquareIcon } from "@heroicons/react/16/solid";
+import { EyeIcon } from "@heroicons/react/24/outline";
 
 const InspectionDetails = ({ fleetId }) => {
-  const fetchDetails = useRef(false);
+
   const [inspections, setInspections] = useState([]);
   const [loading, setLoading] = useState(true);
   const fetchInspectionData = useRef(false)
@@ -44,6 +44,7 @@ const InspectionDetails = ({ fleetId }) => {
     "Inspector Name",
     "Inspector Email",
     "Inspection Date",
+    "Inspection Form",
     "Description",
     "Actions"
   ];
@@ -94,8 +95,8 @@ const InspectionDetails = ({ fleetId }) => {
                     {item.description || "-"}
                   </TableCell>
                   <TableCell>
-                    <NavLink to={`/add-service/${item._id}`}>
-                      <PencilSquareIcon height={30} width={30} className="w-5 h-5 text-zinc-500 cursor-pointer" />
+                    <NavLink to={`/inspection/${item.inspectionFormId}/fleet/${fleetId}`}>
+                      <EyeIcon height={30} width={30} className="w-5 h-5 text-zinc-500 cursor-pointer" />
                     </NavLink>
                   </TableCell>
                 </TableRow>

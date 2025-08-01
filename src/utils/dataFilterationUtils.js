@@ -55,3 +55,16 @@ export const filterUpdateFields = (formValues) => {
 
   return filteredValues;
 };
+
+//filter meta fields 
+export const stripMetaFields = (data, fieldsToRemove = ['_id', 'createdAt', 'updatedAt', '__v']) => {
+  const cleaned = {};
+
+  Object.entries(data).forEach(([key, value]) => {
+    if (!fieldsToRemove.includes(key)) {
+      cleaned[key] = value;
+    }
+  });
+
+  return cleaned;
+};

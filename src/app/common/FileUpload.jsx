@@ -31,8 +31,9 @@ const FileUpload = ({ setFieldValue, files = [], fieldName, accept, validateFiel
       if (typeof file === "string" || file?.url) {
         const url = typeof file === "string" ? file : file.url;
         const name = file?.originalname || file?.name || url;
+
         return {
-          preview: `${VITE_ASSET_URL}${url}`,
+          preview: url.startsWith("http") ? url : `${VITE_ASSET_URL}${url}`, // ✅ handle full URL vs relative
           name,
           isNew: false,
           raw: file,
@@ -50,6 +51,7 @@ const FileUpload = ({ setFieldValue, files = [], fieldName, accept, validateFiel
       return null;
     }).filter(Boolean);
   }, [files]);
+
 
   useEffect(() => {
     return () => {
@@ -79,44 +81,44 @@ const FileUpload = ({ setFieldValue, files = [], fieldName, accept, validateFiel
         <input {...getInputProps()} />
         <div className="text-center w-full">
           <PhotoIcon aria-hidden="true" className="mx-auto size-12 text-gray-300" />
-            <div className="mt-4 flex justify-center text-sm text-gray-600">
-              <p className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500">
-                {isDragActive ? "Drop the files here..." : "Upload a file"}
-              </p>
-            </div>
+          <div className="mt-4 flex justify-center text-sm text-gray-600">
+            <p className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 hover:text-indigo-500">
+              {isDragActive ? "Drop the files here..." : "Upload a file"}
+            </p>
+          </div>
         </div>
       </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-              {previews.map((file, index) => (
-                <div
-                  key={index}
-                  className="relative size-20 border border-gray-300 rounded-md overflow-hidden flex items-center justify-center"
-                >
-                  {isImage(file.type) ? (
-                    <img
-                      src={file.preview}
-                      alt={file.name}
-                      className="object-scale-down w-full h-full p-2"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center text-xs">
-                      <DocumentIcon className="h-8 w-8 text-gray-400" />
-                      <span className="truncate">{file.name.slice(0, 6)}...</span>
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemove(index);
-                    }}
-                    className="absolute top-0 right-0 bg-white text-gray-600 rounded-full p-0.5 hover:text-red-600"
-                  >
-                    <XMarkIcon className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {previews.map((file, index) => (
+          <div
+            key={index}
+            className="relative size-20 border border-gray-300 rounded-md overflow-hidden flex items-center justify-center"
+          >
+            {isImage(file.type) ? (
+              <img
+                src={file.preview}
+                alt={file.name}
+                className="object-scale-down w-full h-full p-2"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center text-xs">
+                <DocumentIcon className="h-8 w-8 text-gray-400" />
+                <span className="truncate">{file.name.slice(0, 6)}...</span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRemove(index);
+              }}
+              className="absolute top-0 right-0 bg-white text-gray-600 rounded-full p-0.5 hover:text-red-600"
+            >
+              <XMarkIcon className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
 
       {/* Custom Error Message */}
       {error && (
