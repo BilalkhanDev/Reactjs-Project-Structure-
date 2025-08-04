@@ -149,6 +149,13 @@ export function ApplicationLayout({ children }) {
                   SpaceType 
                 </SidebarItem>
                 <SidebarItem
+                  to="/fundingSource"
+                  href="/fundingSource"
+                  current={pathname === "/fundingSource"}
+                >
+                  Funding Source 
+                </SidebarItem>
+                <SidebarItem
                   to="/service"
                   href="/service"
                   current={pathname === "/service"}

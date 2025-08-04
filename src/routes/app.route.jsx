@@ -16,11 +16,13 @@ import DriverForm from '../app/driver/DriverForm'
 import Document from '../app/documents/Document'
 import Vendors from '../app/vendors/Vendors'
 import VendorForm from '../app/vendors/VenderForm'
-import ServiceList from '../app/serviceTask/ServiceList'
 import LosList from '../app/levelOfService/LosList'
 import LosForm from '../app/levelOfService/LosForm'
 import SpaceTypeList from '../app/spaceType/SpaceTypeList'
 import SpaceTypeForm from '../app/spaceType/SpaceTypeForm'
+import FSList from '../app/fundingSource/FSList'
+import FSForm from '../app/fundingSource/FSForm'
+import ServiceTaskList from '../app/serviceTask/ServiceTaskList'
 
 
 const AppRoutes = (
@@ -44,8 +46,8 @@ const AppRoutes = (
      <Route path="drivers/:driverId/edit" element={<DriverForm />} />
      {/* Document routes */}
      <Route path="documents" element={<Document/>} />
-     {/* ServiceList routes */}
-     <Route path="service" element={<ServiceList/>} />
+     {/* ServiceTaskList routes */}
+     <Route path="service" element={<ServiceTaskList/>} />
      {/* Vendor route */}
       <Route path='vendors' element={<Vendors />} />
       {/* Level of Service routes */}
@@ -57,6 +59,11 @@ const AppRoutes = (
       <Route path="spaceType/add" element={<SpaceTypeForm/>}/>
       <Route path="spaceType/:spaceTypeId/edit" element={< SpaceTypeForm/>}/>
       <Route path="vendors/add" element={<VendorForm/>} />
+      {/* Funding Source */}
+       <Route path="fundingSource" element={<FSList/>}/>
+      <Route path="fundingSource/add" element={<FSForm/>}/>
+      <Route path="fundingSource/:fsId/edit" element={< FSForm/>}/>
+
     </Route>
   </Route>
 )
