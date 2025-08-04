@@ -20,9 +20,15 @@ import { Dropdown, DropdownItem, DropdownMenu, DropdownButton } from 'components
 import { Input, InputGroup } from 'components/input';
 import TableNoData from "components/no-data-palceholders/NoTableData";
 import { useNavigate } from "react-router-dom";
+import losService from "./service/los.service";
+import TableSkeleton from "components/skeltons/tableSkelton";
+import { useRef, useEffect, useState } from "react";
 
 const LosList = () => {
+   const fetchDetails = useRef(false);
   const navigate = useNavigate();
+  const [losDetails, setLosDetails] = useState([]);
+   const [loading, setLoading] = useState(true);
   const header = [
     "Name",
     "Description",
@@ -31,22 +37,25 @@ const LosList = () => {
     "Actions"
   ];
 
-  const documents = [
-    {
-      _id: "1",
-      name: "Document A",
-      description: "This is Document A",
-      createdAt: "2023-07-20",
-      status: "Active",
-    },
-    {
-      _id: "2",
-      name: "Document B",
-      description: "This is Document B",
-      createdAt: "2023-06-15",
-      status: "Inactive",
-    }
-  ];
+  useEffect(() => {
+    if (fetchDetails.current) return; 
+    fetchDetails.current = true; 
+    
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const resp = await losService.getLos();
+        setLosDetails(resp?.results || []);
+      } catch (error) {
+        console.error("Failed to fetch LOS data", error);
+        setLosDetails([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleCreateLos = () => {
     navigate("/los/add");
@@ -93,7 +102,7 @@ const LosList = () => {
           </div>
 
           <div className="flex justify-end items-center text-sm gap-2">
-            <span className="text-gray-600">1 – {documents.length} of {documents.length}</span>
+            <span className="text-gray-600">1 – {losDetails.length} of {losDetails.length}</span>
             <button
               className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
               disabled
@@ -107,43 +116,44 @@ const LosList = () => {
         </div>
       </div>
 
-      <Table
-        bleed
-        className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full"
-      >
-        <TableHead>
-          <TableRow>
-            {header.map((item, index) => (
-              <TableHeader key={index} className="text-left">
-                {item}
-              </TableHeader>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {documents.length > 0 ? (
-            documents.map((doc) => (
-              <TableRow key={doc._id}>
-                <TableCell>{doc.name}</TableCell>
-                <TableCell>{doc.description}</TableCell>
-                <TableCell>{doc.createdAt}</TableCell>
-                <TableCell>{doc.status}</TableCell>
-                <TableCell>
-                  <NavLink to={`/los/${doc._id}/edit`}>
-                    <PencilSquareIcon height={20} width={20} className="w-5 h-5 text-zinc-500 cursor-pointer" />
-                  </NavLink>
+       {loading ? (
+        <TableSkeleton columns={5} rows={5} />
+      ) : (
+        <Table bleed className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full">
+          <TableHead>
+            <TableRow>
+              {header.map((item, index) => (
+                <TableHeader key={index} className="text-left">
+                  {item}
+                </TableHeader>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {losDetails.length > 0 ? (
+              losDetails.map((losDetail) => (
+                <TableRow key={losDetail._id}>
+                  <TableCell>{losDetail.title}</TableCell>
+                  <TableCell>{losDetail.description}</TableCell>
+                  <TableCell>{losDetail.createdAt}</TableCell>
+                  <TableCell>{losDetail.status}</TableCell>
+                  <TableCell>
+                    <NavLink to={`/los/${losDetail._id}/edit`}>
+                      <PencilSquareIcon height={20} width={20} className="w-5 h-5 text-zinc-500 cursor-pointer" />
+                    </NavLink>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={header.length} className="text-center py-4">
+                  <TableNoData />
                 </TableCell>
               </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={header.length} className="text-center py-4">
-                <TableNoData />
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+            )}
+          </TableBody>
+        </Table>
+      )}
     </>
   );
 };
