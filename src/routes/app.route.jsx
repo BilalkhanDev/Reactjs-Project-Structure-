@@ -16,11 +16,11 @@ import DriverForm from '../app/driver/DriverForm'
 import Document from '../app/documents/Document'
 import Vendors from '../app/vendors/Vendors'
 import VendorForm from '../app/vendors/VenderForm'
-import ServiceList from '../app/fleet/list/ServiceList'
-import LosForm from '../app/fleet/forms/LosForm'
-import LosList from '../app/fleet/list/LosList'
-import SpaceTypeList from '../app/fleet/list/SpaceTypeList'
-import SpaceTypeForm from '../app/fleet/forms/SpaceTypeForm'
+import ServiceList from '../app/serviceTask/ServiceList'
+import LosList from '../app/levelOfService/LosList'
+import LosForm from '../app/levelOfService/LosForm'
+import SpaceTypeList from '../app/spaceType/SpaceTypeList'
+import SpaceTypeForm from '../app/spaceType/SpaceTypeForm'
 
 
 const AppRoutes = (
@@ -50,11 +50,11 @@ const AppRoutes = (
       <Route path='vendors' element={<Vendors />} />
       {/* Level of Service routes */}
       <Route path="los" element={<LosList/>}/>
-      <Route path="los/add" element={< LosForm/>}/>
+      <Route path="los/add" element={<LosForm/>}/>
       <Route path="los/:losId/edit" element={< LosForm/>}/>
       {/* SpcaeType */}
       <Route path="spaceType" element={<SpaceTypeList/>}/>
-      <Route path="spaceType/add" element={< SpaceTypeForm/>}/>
+      <Route path="spaceType/add" element={<SpaceTypeForm/>}/>
       <Route path="spaceType/:spaceTypeId/edit" element={< SpaceTypeForm/>}/>
       <Route path="vendors/add" element={<VendorForm/>} />
     </Route>
