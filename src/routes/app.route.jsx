@@ -47,7 +47,7 @@ const AppRoutes = (
       {/* Driver routes */}
       <Route path="drivers" element={<DriverList/>} />
       <Route path="drivers/add" element={< DriverForm/>}/>
-     <Route path="drivers/:driverId/edit" element={<DriverForm />} />
+     <Route path="drivers/:id" element={<DriverForm />} />
      {/* Document routes */}
      <Route path="documents" element={<Document/>} />
      {/* ServiceTaskList routes */}
