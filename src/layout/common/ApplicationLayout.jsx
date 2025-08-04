@@ -135,6 +135,13 @@ export function ApplicationLayout({ children }) {
                   Fleet List
                 </SidebarItem>
                 <SidebarItem
+                  to="/drivers"
+                  href="/drivers"
+                  current={pathname === "/drivers"}
+                >
+                  Drivers
+                </SidebarItem>
+                <SidebarItem
                   to="/los"
                   href="/los"
                   current={pathname === "/los"}
@@ -146,7 +153,7 @@ export function ApplicationLayout({ children }) {
                   href="/spaceType"
                   current={pathname === "/spaceType"}
                 >
-                  SpaceType 
+                  Space Type 
                 </SidebarItem>
                 <SidebarItem
                   to="/fundingSource"
@@ -160,15 +167,9 @@ export function ApplicationLayout({ children }) {
                   href="/service"
                   current={pathname === "/service"}
                 >
-                  Service
+                  Service Tasks
                 </SidebarItem>
-                <SidebarItem
-                  to="/drivers"
-                  href="/drivers"
-                  current={pathname === "/drivers"}
-                >
-                  Drivers
-                </SidebarItem>
+                
 
                 <SidebarItem
                   to="/service-area"
