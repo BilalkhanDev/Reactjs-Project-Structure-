@@ -15,6 +15,7 @@ import DriverList from '../app/driver/DriverList'
 import DriverForm from '../app/driver/DriverForm'
 import Document from '../app/documents/Document'
 import Vendors from '../app/vendors/Vendors'
+import VendorForm from '../app/vendors/VenderForm'
 import ServiceList from '../app/fleet/list/ServiceList'
 import LosForm from '../app/fleet/forms/LosForm'
 import LosList from '../app/fleet/list/LosList'
@@ -55,6 +56,7 @@ const AppRoutes = (
       <Route path="spaceType" element={<SpaceTypeList/>}/>
       <Route path="spaceType/add" element={< SpaceTypeForm/>}/>
       <Route path="spaceType/:spaceTypeId/edit" element={< SpaceTypeForm/>}/>
+      <Route path="vendors/add" element={<VendorForm/>} />
     </Route>
   </Route>
 )

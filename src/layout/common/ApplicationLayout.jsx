@@ -1,4 +1,4 @@
-import { useLocation, Link, NavLink } from "react-router-dom";
+import { useLocation, Link, NavLink, useNavigate } from "react-router-dom";
 
 import { Avatar } from "components/avatar";
 import {
@@ -49,7 +49,25 @@ import {
 } from "@heroicons/react/20/solid";
 import { SidebarGroupItem } from "components/nestedSidebarItems";
 import logo from "/nemt-logo.png";
+import { BriefcaseIcon } from "@heroicons/react/24/outline";
+import { useLocalStorage } from "../../hooks/useLocalStorage";
 function AccountDropdownMenu({ anchor }) {
+
+  const navigate = useNavigate();
+  const [, setAuthToken] = useLocalStorage('auth-token', null)
+  const [, setRefreshToken] = useLocalStorage('refresh-token', null)
+  const [, setExternalApiToken] = useLocalStorage('external-api-token', null)
+  
+  const handleSignOut = () => {
+    setAuthToken(null)
+    setRefreshToken(null)
+    setExternalApiToken(null)
+
+    localStorage.removeItem('auth-token')
+    localStorage.removeItem('refresh-token')
+    localStorage.removeItem('external-api-token')
+    navigate("/login")
+  }
   return (
     <DropdownMenu className="min-w-64" anchor={anchor}>
       <DropdownItem to="/account">
@@ -58,7 +76,7 @@ function AccountDropdownMenu({ anchor }) {
       </DropdownItem>
       <DropdownDivider />
 
-      <DropdownItem to="/login">
+      <DropdownItem onClick={handleSignOut}>
         <ArrowRightStartOnRectangleIcon />
         <DropdownLabel>Sign out</DropdownLabel>
       </DropdownItem>
@@ -152,6 +170,15 @@ export function ApplicationLayout({ children }) {
               >
                 <TicketIcon />
                 <SidebarLabel>Documents</SidebarLabel>
+              </SidebarItem>
+
+              <SidebarItem
+                to="/vendors"
+                current={pathname === "/vendors"}
+                href="/vendors"
+              >
+                <BriefcaseIcon/>
+                <SidebarLabel>Vendors</SidebarLabel>
               </SidebarItem>
 
               <SidebarItem

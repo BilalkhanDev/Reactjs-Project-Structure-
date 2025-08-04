@@ -4,7 +4,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   MagnifyingGlassIcon,
-  PlusIcon,
   StarIcon
 } from "@heroicons/react/24/outline";
 import {
@@ -16,7 +15,7 @@ import {
   TableRow,
 } from "components/table";
 import { Button } from "components/button";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { Dropdown, DropdownItem, DropdownMenu,DropdownButton } from 'components/dropdown';
 import { Checkbox, CheckboxField } from 'components/checkbox';
 import { Input, InputGroup } from 'components/input';
@@ -62,6 +61,7 @@ const vendors = [
 ];
 
 const Vendors = () => {
+  const navigate = useNavigate()
   const header = [
     "",
     "Name",
@@ -75,11 +75,14 @@ const Vendors = () => {
     "Archived At",
     "Watchers"
   ];
+  const handleCreateVendor = () => {
+    navigate("/vendors/add"); 
+  };
   return (
     <>
         <div className="flex items-center justify-between pb-4">
             <h2 className="text-xl font-semibold text-gray-800">Vendors</h2>
-            <Button> <PlusIcon /> Add Vendor</Button>
+            <Button onClick={handleCreateVendor}>Add Vendor</Button>
         </div>
       {/* Top Filters and Tabs */}
       <div className="mb-4 bg-gray-100 p-4 rounded-md">
