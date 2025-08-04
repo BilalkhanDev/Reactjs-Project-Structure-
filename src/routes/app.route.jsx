@@ -65,6 +65,7 @@ const AppRoutes = (
       <Route path="vendors/add" element={<VendorForm/>} />
       <Route path='service-area' element={<ServiceAreaList />} />
       <Route path='service-area/add' element={< ServiceAreaForm/>} />
+      <Route path='service-area/edit/:id' element={< ServiceAreaForm/>} />
       <Route path='equipments' element={<EquipmentsList />} />
       <Route path='equipments/add' element={< EquipmentsForm/>} />
       {/* Funding Source */}

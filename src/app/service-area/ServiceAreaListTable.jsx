@@ -2,7 +2,8 @@ import {
   EyeIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  MagnifyingGlassIcon
+  MagnifyingGlassIcon,
+  ChevronDownIcon,
 } from "@heroicons/react/24/outline";
 import {
   Table,
@@ -12,19 +13,48 @@ import {
   TableHeader,
   TableRow,
 } from "components/table";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { Checkbox, CheckboxField } from 'components/checkbox';
 import { Input, InputGroup } from 'components/input';
 import { StatusBadge } from "components/badges/StatusBadge";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { Dropdown, DropdownItem, DropdownMenu,DropdownButton } from 'components/dropdown';
 import { FunnelIcon} from "@heroicons/react/24/outline";
+import { useState, useEffect } from "react";
+import serviceAreaService from "./service/serviceArea.service";
 
 const ServiceAreaListTable = () => {
+  const [statusFilter, setStatusFilter] = useState();
+  const navigate = useNavigate();
+  const [serviceAreas, setServiceAreas] = useState([]);
 
-    const header = ["Actions", "Name", "Zip Code", "Status"];
+  const header = ["Actions", "Name", "Description", "Zip Code", "Status"];
 
-   return (
+  useEffect(() => {
+    fetchServiceAreas();
+  }, []);
+
+  const fetchServiceAreas = async () => {
+    try {
+      const resp = await serviceAreaService.getAllServiceAreas();
+      setServiceAreas(resp?.results || []);
+      console.log("res",resp,resp)
+    } catch (error) {
+      console.error("Error fetching service areas:", error);
+    }
+  };
+
+  const onHandleEdit = (id) => {
+      navigate(`/service-area/edit/${id}`);
+  };
+  
+  const filteredServiceArea = serviceAreas.filter((item) => {
+    if (!statusFilter) return true;
+    const status = item.isActive ? "active" : "inactive";
+    return status === statusFilter.toLowerCase();
+  });
+  
+  return (
     <>
         
       {/* Top Filters and Tabs */}
@@ -51,7 +81,27 @@ const ServiceAreaListTable = () => {
                 aria-label="Search"
               />
             </InputGroup>
-            
+            {/* Asset Status */}
+              <div className="relative">
+                <Dropdown>
+                  <DropdownButton
+                    outline
+                    className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+                  >
+                    {statusFilter || "Status"}
+                    <ChevronDownIcon className="ml-1 w-4 h-4" />
+                  </DropdownButton>
+
+                  <DropdownMenu>
+                    <DropdownItem onClick={() => setStatusFilter("Active")}>
+                      Active
+                    </DropdownItem>
+                    <DropdownItem onClick={() => setStatusFilter("Inactive")}>
+                      Inactive
+                    </DropdownItem>
+                  </DropdownMenu>
+                </Dropdown>
+              </div>
             <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
               {/* Filters Button */}
               <Dropdown>
@@ -80,11 +130,8 @@ const ServiceAreaListTable = () => {
             >
                 <ChevronLeftIcon className="size-4"/>
             </button>
-
             <button
-                className="w-8 h-8 flex items-center justify-center border rounded"
-                onClick={() => {/* your next page logic */}}
-            >
+                className="w-8 h-8 flex items-center justify-center border rounded">
                 <ChevronRightIcon className="size-4" />
             </button>
             </div>
@@ -110,33 +157,39 @@ const ServiceAreaListTable = () => {
             </TableRow>
           </TableHead>
 
-          <TableBody>
-            {[
-              { name: "Sacramento", zip: "95843", status: "Active" },
-              {
-                name: "Santa Clara",
-                zip: "95051, 94040, 95014, 94306, 95131, 95129",
-                status: "Active",
-              },
-            ].map((row, idx) => (
+           <TableBody>
+          {filteredServiceArea.length > 0 ? (
+            filteredServiceArea.map((item, idx) => (
               <TableRow key={idx}>
                 <TableCell className="text-center align-middle">
-                  <PencilSquareIcon className="size-5 mx-auto cursor-pointer" />
+                  <PencilSquareIcon
+                    onClick={() => onHandleEdit(item._id)}
+                    className="size-5 mx-auto cursor-pointer"
+                  />
                 </TableCell>
-                <TableCell className="font-medium">{row.name}</TableCell>
-                <TableCell className="text-gray-600">{row.zip}</TableCell>
+                <TableCell className="font-medium">{item.title}</TableCell>
+                <TableCell className="font-medium">{item.description}</TableCell>
+                <TableCell className="text-gray-600">
+                  {Array.isArray(item.zipCodes)
+                    ? item.zipCodes.join(", ")
+                    : item.zipCodes}
+                </TableCell>
                 <TableCell className="text-center">
-                  <span className="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">
-                    {row.status}
-                  </span>
+                  <StatusBadge action={item.isActive ? "active" : "inactive"} />
                 </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={header.length} className="text-center py-4">
+                No service areas found.
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
     </>
   );
 };
 
 export default ServiceAreaListTable;
-
