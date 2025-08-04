@@ -12,15 +12,8 @@ import { Select } from "components/select";
 
 const validationSchema = Yup.object({
     name: Yup.string().required('Name is required'),
-    phone: Yup.string().required('Phone Number is required'),
-    website: Yup.string().required('Website is required'),
-    labels: Yup.string().required('Labels is required'),
-    address: Yup.string().required('Address is required'),
-    city: Yup.string().required('City is required'),
-    zipCode: Yup.string().required('Zipcode is required'),
-    contactName: Yup.string().required('Contact Name is required'),
-    phone: Yup.string().required('Phone Number is required'),
-    email: Yup.string().required('Email is required'),
+    zipCode: Yup.string().required('Zip Code is required'),
+    status: Yup.string().required('Status is required'),
 });
 
 export default function ServiceAreaForm() {

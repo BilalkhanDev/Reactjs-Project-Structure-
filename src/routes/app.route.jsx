@@ -18,6 +18,8 @@ import Vendors from '../app/vendors/Vendors'
 import VendorForm from '../app/vendors/VenderForm'
 import ServiceAreaList from '../app/service-area/ServiceAreaList'
 import ServiceAreaForm from '../app/service-area/ServiceAreaForm'
+import EquipmentsList from '../app/equipments/EquipmentsList'
+import EquipmentsForm from '../app/equipments/EquipmentsForm'
 
 
 const AppRoutes = (
@@ -40,6 +42,8 @@ const AppRoutes = (
       <Route path="vendors/add" element={<VendorForm/>} />
       <Route path='service-area' element={<ServiceAreaList />} />
       <Route path='service-area/add' element={< ServiceAreaForm/>} />
+      <Route path='equipments' element={<EquipmentsList />} />
+      <Route path='equipments/add' element={< EquipmentsForm/>} />
     </Route>
   </Route>
 )
