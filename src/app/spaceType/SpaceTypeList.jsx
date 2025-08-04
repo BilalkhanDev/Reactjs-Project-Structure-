@@ -63,7 +63,7 @@ const SpaceTypeList = () => {
     <>
       <div>
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-6">
-          <h2 className="text-xl font-semibold text-gray-800">SpaceType</h2>
+          <h2 className="text-xl font-semibold text-gray-800">Space Type</h2>
           <Button onClick={handleCreateSpaceType}>
             Add
           </Button>
