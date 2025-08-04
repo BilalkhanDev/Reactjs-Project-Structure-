@@ -20,30 +20,58 @@ import ServiceAreaList from '../app/service-area/ServiceAreaList'
 import ServiceAreaForm from '../app/service-area/ServiceAreaForm'
 import EquipmentsList from '../app/equipments/EquipmentsList'
 import EquipmentsForm from '../app/equipments/EquipmentsForm'
+import LosList from '../app/levelOfService/LosList'
+import LosForm from '../app/levelOfService/LosForm'
+import SpaceTypeList from '../app/spaceType/SpaceTypeList'
+import SpaceTypeForm from '../app/spaceType/SpaceTypeForm'
+import FSList from '../app/fundingSource/FSList'
+import FSForm from '../app/fundingSource/FSForm'
+import ServiceTaskList from '../app/serviceTask/ServiceTaskList'
 
 
 const AppRoutes = (
   <Route element={<ProtectedRoutes />}>
     <Route path="/" element={<RootLayout />}>
+    {/* Dashboard */}
       <Route index element={<Dashboard />} />
+      {/* Fleet routes */}
       <Route path="fleets" element={<FleetList />} />
       <Route path="fleets/add" element={<OverviewForm />} />
       <Route path="fleets/:fleetId" element={<Fleet/>} />
       <Route path="fleets/:id/edit" element={<FleetForm />} />
+      {/* service routes */}
       <Route path="fleets/:id/service/add" element={<ServiceForm />} />
        <Route path="fleets/:fleetId/service/:serviceId/edit" element={<ServiceForm />} />
        {/* Inspection routes */}
       <Route path="fleets/:fleetId/inspection/:inspectionId"  element={<InspectionForm />} />
+      {/* Driver routes */}
       <Route path="drivers" element={<DriverList/>} />
       <Route path="drivers/add" element={< DriverForm/>}/>
      <Route path="drivers/:driverId/edit" element={<DriverForm />} />
+     {/* Document routes */}
      <Route path="documents" element={<Document/>} />
+     {/* ServiceTaskList routes */}
+     <Route path="service" element={<ServiceTaskList/>} />
+     {/* Vendor route */}
       <Route path='vendors' element={<Vendors />} />
+      {/* Level of Service routes */}
+      <Route path="los" element={<LosList/>}/>
+      <Route path="los/add" element={<LosForm/>}/>
+      <Route path="los/:losId/edit" element={< LosForm/>}/>
+      {/* SpcaeType */}
+      <Route path="spaceType" element={<SpaceTypeList/>}/>
+      <Route path="spaceType/add" element={<SpaceTypeForm/>}/>
+      <Route path="spaceType/:spaceTypeId/edit" element={< SpaceTypeForm/>}/>
       <Route path="vendors/add" element={<VendorForm/>} />
       <Route path='service-area' element={<ServiceAreaList />} />
       <Route path='service-area/add' element={< ServiceAreaForm/>} />
       <Route path='equipments' element={<EquipmentsList />} />
       <Route path='equipments/add' element={< EquipmentsForm/>} />
+      {/* Funding Source */}
+       <Route path="fundingSource" element={<FSList/>}/>
+      <Route path="fundingSource/add" element={<FSForm/>}/>
+      <Route path="fundingSource/:fsId/edit" element={< FSForm/>}/>
+
     </Route>
   </Route>
 )
