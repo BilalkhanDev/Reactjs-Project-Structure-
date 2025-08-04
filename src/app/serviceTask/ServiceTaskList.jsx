@@ -20,7 +20,7 @@ import { Checkbox, CheckboxField } from 'components/checkbox';
 import { Input, InputGroup } from 'components/input';
 import TableNoData from "components/no-data-palceholders/NoTableData";
 
-const ServiceList = () => {
+const ServiceTaskList = () => {
   const header = [
     "",
     " Name",
@@ -242,4 +242,4 @@ const ServiceList = () => {
   );
 };
 
-export default ServiceList;
+export default ServiceTaskList;
