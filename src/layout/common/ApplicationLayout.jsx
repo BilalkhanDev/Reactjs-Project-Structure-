@@ -148,6 +148,14 @@ export function ApplicationLayout({ children }) {
                 >
                   Drivers
                 </SidebarItem>
+
+                <SidebarItem
+                  to="/service-area"
+                  href="/service-area"
+                  current={pathname === "/service-area"}
+                >
+                  Service Area
+                </SidebarItem>
               </SidebarGroupItem>
               <SidebarItem
                 to="/documents"
