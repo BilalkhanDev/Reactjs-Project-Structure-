@@ -6,6 +6,7 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Checkbox, CheckboxField } from 'components/checkbox';
 import Spinner from '../../../../theme/components/spinner';
+import { Select } from "components/select";
 
 
 
@@ -42,7 +43,7 @@ export default function AddServiceArea() {
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
         >
-          {({ values, handleChange, isSubmitting }) => (
+          {({ values, handleChange, isSubmitting, setFieldValue }) => (
             <Form>
                 <div>
                     <h2 className="text-2xl font-semibold py-6">Service Area</h2>
@@ -86,20 +87,21 @@ export default function AddServiceArea() {
     
                     {/* website */}
                     <div>
-                    <Field>
-                        <Label>Status</Label>
-                        <Input
-                        type="text"
-                        name="status"
-                        value={values.status}
-                        onChange={handleChange}
-                        />
-                        <ErrorMessage
-                        name="status"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
-                        />
-                    </Field>
+                        <Field>
+                            <Label>Status</Label>
+                            <Select
+                            name="status"
+                            value={values.status || ""} 
+                            onChange={(e) => {
+                                const selectedValue = e.target.value;
+                                setFieldValue("status", selectedValue); 
+                            }}
+                            >
+                            <option value="">-- Select Status --</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            </Select>
+                        </Field>
                     </div>
                 </div>
                 <div className="col-span-2 flex justify-end pt-6 space-x-3">
