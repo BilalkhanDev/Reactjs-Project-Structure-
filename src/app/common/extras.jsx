@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import fleetService from "../fleet/service/fleet.service";
+import losService from "../levelOfService/service/los.service";
 
 
 export function useFleetExtras() {
@@ -29,7 +30,7 @@ export function useFleetExtras() {
   useEffect(() => {
     async function fetchLOSOptions() {
       try {
-        const response = await fleetService.getLos();
+        const response = await losService.getLos();
         setLosOptions(response || []);
       } catch (error) {
         console.error("LOS fetch failed:", error);

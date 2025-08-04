@@ -20,23 +20,46 @@ import { useRef } from "react";
 
 // Validation Schema
 const issueValidationSchema = Yup.object({
-  fleetId: Yup.string().required("Fleet ID is required"),
-  serviceId: Yup.string().required("Service ID is required"),
-  priority: Yup.string().required("Priority is required"),
-  summary: Yup.string().required("Summary is required"),
-  description: Yup.string().required("Description is required"),
-  labels: Yup.string().required("Label is required"),
-  primaryMeter: Yup.number().required("Primary Meter is required"),
-  reportedBy: Yup.string().required("Reported By is required"),
-  assignedTo: Yup.string().required("Assigned To is required"),
-  primaryMeterDue: Yup.string().required("Primary Meter Due To is required"),
-  dueDate: Yup.date().required("Due Date is required"),
-  reportedDate: Yup.date().required("Reported Date is required"),
-  //  documents: Yup.array()
-  //   .of(Yup.mixed())
-  //   .min(1, " document is required")
-  //   .max(3, "Cannot upload more than 3 documents"),
+  fleetId: Yup.string().trim().required("Fleet ID is required"),
+  serviceId: Yup.string().trim().required("Service ID is required"),
+  priority: Yup.number()
+    .oneOf([0, 1, 2, 3, 4], "Priority must be one of 0,1,2,3,4")
+    .typeError("Priority must be a number")
+    .required("Priority is required"),
+  reportedDate: Yup.date()
+    .required("Reported Date is required")
+    .typeError("Reported Date is required"),
+  summary: Yup.string()
+    .trim()
+    .required("Summary is required")
+    .min(1, "Summary cannot be empty"),
+  description: Yup.string()
+    .trim()
+    .required("Description is required"),
+  labels: Yup.number()
+    .oneOf([0, 1, 2, 3], "Labels must be one of 0,1,2,3")
+    .typeError("Labels must be a number")
+    .nullable(),
+  primaryMeter: Yup.number()
+    .typeError("Primary Meter must be a number")
+    .nullable(),
+  reportedBy: Yup.string()
+    .trim()
+    .required("Reported By is required")
+    .min(1, "Reported By cannot be empty"),
+  assignedTo: Yup.string()
+    .trim()
+    .nullable(),
+  dueDate: Yup.date().nullable(),
+  primaryMeterDue: Yup.number()
+    .typeError("Primary Meter Due must be a number")
+    .nullable(),
+  documents: Yup.array()
+    .of(Yup.string())
+    .nullable(),
 });
+
+
 
 const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => {
   const fetchServiceDetails = useRef(false);
@@ -115,6 +138,7 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchServiceData}) => 
 
 
 const handleIssueSubmit = async (values, { resetForm }) => {
+  console.log("Vlaues",values)
   try {
     values.fleetId = values.fleetId || fleetId;
     values.serviceId = values.serviceId || serviceId;
@@ -136,7 +160,6 @@ const handleIssueSubmit = async (values, { resetForm }) => {
       formData.append("existingDocuments", JSON.stringify(existingDocs));
     }
 
-    // Append non-document fields
     Object.entries(cleanedValues).forEach(([key, value]) => {
       if (key === "documents") return;
       if (value instanceof Date) {
@@ -146,7 +169,6 @@ const handleIssueSubmit = async (values, { resetForm }) => {
       }
     });
 
-    // Debug output
     for (let [k, v] of formData.entries()) {
       console.log(`${k}:`, v instanceof File ? `File(${v.name})` : v);
     }
@@ -211,7 +233,7 @@ const handleIssueSubmit = async (values, { resetForm }) => {
                 disabled={!!values.serviceId}
               >
                 <option value="">Select Service Id</option>
-                {services?.results?.map((service) => (
+                {services?.map((service) => (
                   <option key={service._id} value={service._id}>
                     {service?._id}
                   </option>

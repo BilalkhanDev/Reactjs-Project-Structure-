@@ -29,16 +29,16 @@ const SpecificationDetails = () => {
       const overviewResponse = await fleetService.getFleetsOverview(fleetId);
       const specificationResponse = await fleetService.getFleetsSpecifications(fleetId);
 
-      setBasicDetails(overviewResponse || {});
-      // Merge default keys with fetched data to prevent undefined
+     setBasicDetails(overviewResponse?.results|| {});
+      const specs = specificationResponse?.results|| {};
       setSpecification({
-        engine: specificationResponse?.engine || {},
-        transmission: specificationResponse?.transmission || {},
-        weight: specificationResponse?.weight || {},
-        wheel: specificationResponse?.wheel || {},
-        fuel: specificationResponse?.fuel || {},
-        wheelAndTire: specificationResponse?.wheelAndTire || {},
-        performance: specificationResponse?.performance || {},
+        engine: specs?.engine || {},
+        transmission: specs?.transmission || {},
+        weight: specs?.weight || {},
+        wheel: specs?.wheel || {},
+        fuel: specs?.fuel || {},
+        wheelAndTire: specs?.wheelAndTire || {},
+        performance: specs?.performance || {},
       });
       setLoading(false)
 

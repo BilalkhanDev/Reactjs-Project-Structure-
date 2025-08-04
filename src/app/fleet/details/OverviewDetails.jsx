@@ -7,6 +7,7 @@ import fleetService from "../service/fleet.service";
 import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
 import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant";
 import { useRef } from "react";
+import losService from "../../levelOfService/service/los.service";
 
 const OverviewDetails = () => {
   const fetchDetails = useRef(false);
@@ -26,7 +27,7 @@ const OverviewDetails = () => {
     try {
       const overview = await fleetService.getFleetsOverview(fleetId);
       const fundingSources = await fleetService.getFundingSourec();
-      const los = await fleetService.getLos();
+      const los = await losService.getLos();
       const serviceAreas = await fleetService.getServiceArea();
       const spaceTypes = await fleetService.getSpaceTypes();
       const equipments = await fleetService.getEquipments();
@@ -61,176 +62,187 @@ const OverviewDetails = () => {
         return;
       }
 
-      setBasicDetails(data.overview || {});
+      setBasicDetails(data.overview?.results?.[0] || {});
       setDriver(data.overview || {});
       setOwner(data.overview?.owner || {});
-      setFundingSourcesList(data.fundingSources || []);
-      setLosList(data.los || []);
-      setserviceAreaList(data.serviceAreas || []);
-      setspacetypeList(data.spaceTypes || []);
-      setEquipmentsList(data.equipments || []);
+      setFundingSourcesList(data.fundingSources?.results || []);
+      setLosList(data.los?.results || []);
+      setserviceAreaList(data.serviceAreas?.results || []);
+      setspacetypeList(data.spaceTypes?.results || []);
+      setEquipmentsList(data.equipments?.results || []);
       setLoading(false);
     }
 
     fetchData();
   }, [fleetId]);
-  function getFundingSourceNamesByIds(ids) {
-    if (!Array.isArray(ids)) return "-";
-    const names = ids.map(id => {
-      const match = fundingSourcesList.find(item => item._id === id);
-      return match?.displayName;
-    });
-    return names
-  }
-  function getLosNamesByIds(ids) {
-    if (!ids) return "-";
-    const idArray = Array.isArray(ids) ? ids : [ids]; 
-    const los = idArray.map((id) => {
-      const match = losList.find((item) => item._id === id);
-      return match?.title;
-    });
-    return los
-  }
 
-  function getServiceAreaNamesByIds(ids) {
-    if (!Array.isArray(ids)) return "-";
-    const names = ids.map((id) => {
-      console.log("id", id);
-      const match = serviceAreaList.find((item) => item._id === id);
-      return match?.name;
-    });
-    return names;
-  }
 
-  function getSpaceTypesNamesByIds(ids) {
-    if (!ids) return "-";
-    const idArray = Array.isArray(ids) ? ids : [ids];
-    const spaceType = idArray.map((id) => {
-      const match = spacetypeList.find((item) => item._id === id);
-      return match?.title;
-    });
-    return spaceType
-  }
-
-  function getEquimentsByIds(ids) {
-    if (!ids) return "-";
-    const idArray = Array.isArray(ids) ? ids : [ids];
-    const equipments = idArray.map((id) => {
-      const match = equipmentsList.find((item) => item._id === id);
-      return match?.title;
-    });
-    return equipments
-  }
+ function mapIdsToTitles(ids, list) {
+  if (!ids) return [];
+  const idArray = Array.isArray(ids) ? ids : [ids]; // Ensure it's always an array
+  return idArray.map(id => {
+    const match = list.find(item => item._id === id);
+    return match?.title || "-";
+  });
+}
 
   return (
-     <>
-    {loading ? (
-      <SkeletonGrid rows={1} colsPerRow={2} />
-    ) : (
-    <div className="flex flex-col lg:flex-row gap-8 mt-6">
+    <>
+      {loading ? (
+        <SkeletonGrid rows={1} colsPerRow={2} />
+      ) : (
+        <div className="flex flex-col lg:flex-row gap-8 mt-6">
+          {/* Left Section – Fleet Basic Details */}
+          <div className="bg-white rounded-lg shadow p-6 w-full lg:w-2/3">
+            <Subheading>Fleet Basic Details</Subheading>
+            <DescriptionList className="mt-4">
+              <DescriptionTerm>ID</DescriptionTerm>
+              <DescriptionDetails>{basicDetails._id || "-"}</DescriptionDetails>
 
-      {/* Left Section – Fleet Basic Details */}
-      <div className="bg-white rounded-lg shadow p-6 w-full lg:w-2/3">
-        <Subheading>Fleet Basic Details</Subheading>
-        <DescriptionList className="mt-4">
-          <DescriptionTerm>ID</DescriptionTerm>
-          <DescriptionDetails>{basicDetails._id || "-"}</DescriptionDetails>
+              <DescriptionTerm>Reg No.</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.setiDecall || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Reg No.</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.setiDecall || "-"}</DescriptionDetails>
+              <DescriptionTerm>Status</DescriptionTerm>
+              <DescriptionDetails>
+                <StatusBadge action={basicDetails.status || "-"} />
+              </DescriptionDetails>
 
-          <DescriptionTerm>Status</DescriptionTerm>
-          <DescriptionDetails>
-            <StatusBadge action={basicDetails.status || "-"} />
-          </DescriptionDetails>
+              <DescriptionTerm>ServiceAreas</DescriptionTerm>
+              <DescriptionDetails className="flex flex-wrap gap-2">
+                {mapIdsToTitles(
+                  basicDetails?.serviceAreas,
+                  serviceAreaList
+                ).map((name, index) => (
+                  <span
+                    key={index}
+                    className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full"
+                  >
+                    {name}
+                  </span>
+                ))}
+              </DescriptionDetails>
 
-          <DescriptionTerm>ServiceAreas</DescriptionTerm>
-          <DescriptionDetails className="flex flex-wrap gap-2">
-            {getServiceAreaNamesByIds(basicDetails?.serviceAreas || []).map((name, index) => (
-              <span 
-                key={index} 
-                className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full"
-              >
-                {name}
-              </span>
-            ))}
-          </DescriptionDetails>
+              <DescriptionTerm>Level of Service</DescriptionTerm>
+              <DescriptionDetails>
+                {mapIdsToTitles(basicDetails?.los, losList).join(", ")}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Level of Service</DescriptionTerm>
-          <DescriptionDetails>{getLosNamesByIds(basicDetails?.los)}</DescriptionDetails>
+              <DescriptionTerm>SpaceType</DescriptionTerm>
+              <DescriptionDetails>
+                {mapIdsToTitles(basicDetails?.spaceType, spacetypeList).join(
+                  ", "
+                )}
+              </DescriptionDetails>
+              <DescriptionTerm>Body Type</DescriptionTerm>
+              <DescriptionDetails>
+                {bodyTypes.find((ft) => ft.value == basicDetails?.bodyType)
+                  ?.label || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>SpaceType</DescriptionTerm>
-          <DescriptionDetails>{getSpaceTypesNamesByIds(basicDetails?.spaceType)}</DescriptionDetails>
+              <DescriptionTerm>Equipments</DescriptionTerm>
+              <DescriptionDetails>
+                {mapIdsToTitles(basicDetails?.equipments, equipmentsList).join(
+                  ", "
+                )}
+              </DescriptionDetails>
+              <DescriptionTerm>Capacity</DescriptionTerm>
+              <DescriptionDetails>
+                {capacityOptions.find(
+                  (ft) => ft.value == basicDetails?.capacity
+                )?.label || "-"}
+              </DescriptionDetails>
+              <DescriptionTerm>Funding Sources</DescriptionTerm>
+              <DescriptionDetails className="flex flex-wrap gap-2">
+                {mapIdsToTitles(
+                  basicDetails?.fundingSources,
+                  fundingSourcesList
+                ).map((name, index) => (
+                  <span
+                    key={index}
+                    className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full"
+                  >
+                    {name}
+                  </span>
+                ))}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Body Type</DescriptionTerm>
-          <DescriptionDetails>{bodyTypes.find(ft => ft.value == basicDetails?.bodyType)?.label || "-"}</DescriptionDetails>
+              <DescriptionTerm>VIN</DescriptionTerm>
+              <DescriptionDetails>{basicDetails.vin || "-"}</DescriptionDetails>
 
-          <DescriptionTerm>Equipments</DescriptionTerm>
-          <DescriptionDetails>{getEquimentsByIds(basicDetails.equipments)}</DescriptionDetails>
+              <DescriptionTerm>License Plate</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.driverCarNumber || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Capacity</DescriptionTerm>
-          <DescriptionDetails>{capacityOptions.find(ft => ft.value == basicDetails?.capacity)?.label || "-"}</DescriptionDetails>
+              <DescriptionTerm>Current Meter</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.realOdometer || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Funding Sources</DescriptionTerm>
-          <DescriptionDetails className="flex flex-wrap gap-2">
-            {getFundingSourceNamesByIds(basicDetails?.fundingSources || []).map((name, index) => (
-              <span 
-                key={index} 
-                className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full"
-              >
-                {name}
-              </span>
-            ))}
-          </DescriptionDetails>
+              <DescriptionTerm>Year</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.driverCarYear || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>VIN</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.vin || "-"}</DescriptionDetails>
+              <DescriptionTerm>Make & Model</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.driverCarModel || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>License Plate</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.driverCarNumber || "-"}</DescriptionDetails>
+              <DescriptionTerm>Color</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.driverCarColor || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Current Meter</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.realOdometer || "-"}</DescriptionDetails>
+              <DescriptionTerm>Fuel Type</DescriptionTerm>
+              <DescriptionDetails>
+                {fuelTypes.find((ft) => ft.value == basicDetails?.fuelType)
+                  ?.label || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Year</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.driverCarYear || "-"}</DescriptionDetails>
+              <DescriptionTerm>Gas Card Number</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.gasCardNumber || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Make & Model</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.driverCarModel || "-"}</DescriptionDetails>
+              <DescriptionTerm>Limitation</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.limitation || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Color</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.driverCarColor || "-"}</DescriptionDetails>
+              <DescriptionTerm>Notes</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.notes || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Fuel Type</DescriptionTerm>
-          <DescriptionDetails>{fuelTypes.find(ft => ft.value == basicDetails?.fuelType)?.label || "-"}</DescriptionDetails>
+              <DescriptionTerm>Company</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.company || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Gas Card Number</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.gasCardNumber || "-"}</DescriptionDetails>
+              <DescriptionTerm>Source</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.source || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Limitation</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.limitation || "-"}</DescriptionDetails>
+              <DescriptionTerm>CreatedAt</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.createdAt || "-"}
+              </DescriptionDetails>
 
-          <DescriptionTerm>Notes</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.notes || "-"}</DescriptionDetails>
+              <DescriptionTerm>UpdatedAt</DescriptionTerm>
+              <DescriptionDetails>
+                {basicDetails.updatedAt || "-"}
+              </DescriptionDetails>
+            </DescriptionList>
+          </div>
 
-          <DescriptionTerm>Company</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.company || "-"}</DescriptionDetails>
-
-          <DescriptionTerm>Source</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.source || "-"}</DescriptionDetails>
-
-          <DescriptionTerm>CreatedAt</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.createdAt || "-"}</DescriptionDetails>
-
-          <DescriptionTerm>UpdatedAt</DescriptionTerm>
-          <DescriptionDetails>{basicDetails.updatedAt || "-"}</DescriptionDetails>
-        </DescriptionList>
-      </div>
-
-      {/* Right Section – Driver and Owner Info */}
-      <div className="flex flex-col gap-4 w-full lg:w-1/2">
-        {/* Driver Info Box */}
-        {/* <div className="bg-white rounded-lg shadow p-6">
+          {/* Right Section – Driver and Owner Info */}
+          <div className="flex flex-col gap-4 w-full lg:w-1/2">
+            {/* Driver Info Box */}
+            {/* <div className="bg-white rounded-lg shadow p-6">
           <Subheading level="h3" className="text-lg mb-4">Vehicle Info</Subheading>
           <DescriptionList>
             <DescriptionTerm>Color</DescriptionTerm>
@@ -247,39 +259,65 @@ const OverviewDetails = () => {
           </DescriptionList>
         </div> */}
 
-        {/* Stats Cards Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <StatCard label="Open Issues" value="24" sub="17 Overdue" color="orange" />
-        <StatCard label="Service Reminders" value="0" sub="0 Due Soon" color="blue" />
-        <StatCard label="Contact Renewal Reminders" value="0" sub="0 Due Soon" color="blue" />
-        <StatCard label="Time to Resolve" value="4.8d" sub="Avg. this month" color="yellow" />
-      </div>
+            {/* Stats Cards Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <StatCard
+                label="Open Issues"
+                value="24"
+                sub="17 Overdue"
+                color="orange"
+              />
+              <StatCard
+                label="Service Reminders"
+                value="0"
+                sub="0 Due Soon"
+                color="blue"
+              />
+              <StatCard
+                label="Contact Renewal Reminders"
+                value="0"
+                sub="0 Due Soon"
+                color="blue"
+              />
+              <StatCard
+                label="Time to Resolve"
+                value="4.8d"
+                sub="Avg. this month"
+                color="yellow"
+              />
+            </div>
 
-        {/* Owner Info Box */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <Subheading level="h3" className="text-lg mb-4">Owner Information</Subheading>
-          <DescriptionList>
-            <DescriptionTerm>Name</DescriptionTerm>
-            <DescriptionDetails>{owner?.name || "-"}</DescriptionDetails>
+            {/* Owner Info Box */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <Subheading level="h3" className="text-lg mb-4">
+                Owner Information
+              </Subheading>
+              <DescriptionList>
+                <DescriptionTerm>Name</DescriptionTerm>
+                <DescriptionDetails>{owner?.name || "-"}</DescriptionDetails>
 
-            <DescriptionTerm>Address</DescriptionTerm>
-            <DescriptionDetails>{owner?.address || "-"}</DescriptionDetails>
+                <DescriptionTerm>Address</DescriptionTerm>
+                <DescriptionDetails>{owner?.address || "-"}</DescriptionDetails>
 
-            <DescriptionTerm>Business</DescriptionTerm>
-            <DescriptionDetails>{owner?.business || "-"}</DescriptionDetails>
+                <DescriptionTerm>Business</DescriptionTerm>
+                <DescriptionDetails>
+                  {owner?.business || "-"}
+                </DescriptionDetails>
 
-            <DescriptionTerm>License No</DescriptionTerm>
-            <DescriptionDetails>{owner?.licenseNo || "-"}</DescriptionDetails>
+                <DescriptionTerm>License No</DescriptionTerm>
+                <DescriptionDetails>
+                  {owner?.licenseNo || "-"}
+                </DescriptionDetails>
 
-            <DescriptionTerm>Phone No</DescriptionTerm>
-            <DescriptionDetails>{owner?.phone || "-"}</DescriptionDetails>
-          </DescriptionList>
+                <DescriptionTerm>Phone No</DescriptionTerm>
+                <DescriptionDetails>{owner?.phone || "-"}</DescriptionDetails>
+              </DescriptionList>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-   )}
-  </>
-);
+      )}
+    </>
+  );
 }
 export default OverviewDetails;
 

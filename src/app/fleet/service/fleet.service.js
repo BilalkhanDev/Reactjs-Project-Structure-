@@ -128,16 +128,6 @@ const fleetService = {
     }
   },
 
-  async getLos() {
-    try {
-      const resp = await api.get("common/los");
-      return resp.data;
-    } catch (error) {
-      console.error("Fleet Fetch Failed", error);
-      throw error;
-    }
-  },
-
   async getFundingSourec() {
     try {
       const resp = await api.get("common/fs");
@@ -313,12 +303,10 @@ async addFuelAndOil(fleetId, payload) {
 
 //Fleet Information
 async addFleetInfo(fleetId, payload) {
-  const token = localStorage.getItem("external-api-token");
 
    try {
     const requestBody = {
       ...payload,
-      token: token, 
     };
 
     const resp = await api.put(`fleet/update/${fleetId}`, requestBody)
