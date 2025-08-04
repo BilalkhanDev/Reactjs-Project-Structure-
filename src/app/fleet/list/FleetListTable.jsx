@@ -54,16 +54,18 @@ const handleCloseModal = () => {
   setSelectedFleet(null);
 };
 
-  const filteredFleets = statusFilter
-    ? fleets.filter((fleet) => (fleet.status || "").toLowerCase() === statusFilter.toLowerCase())
-    : fleets;
+ const filteredFleets = statusFilter
+  ? fleets.results.filter((fleet) => (fleet.status || "").toLowerCase() === statusFilter.toLowerCase())
+  : fleets.results;
   return (
     <>
       <div className="mb-4 bg-gray-100 p-4 rounded-md">
         {/* Tabs */}
         <div className="flex items-center justify-between pb-2">
           <div className="flex gap-4 text-sm font-medium text-gray-600">
-          <button className="border-b-2 border-black pb-1 text-black">All</button>
+            <button className="border-b-2 border-black pb-1 text-black">
+              All
+            </button>
             <button className="hover:text-black">Assigned</button>
             <button className="hover:text-black">Unassigned</button>
             {/* <button className="hover:text-black">Archived</button>
@@ -77,7 +79,11 @@ const handleCloseModal = () => {
           <div className="flex gap-2 flex-wrap items-center">
             <InputGroup>
               <MagnifyingGlassIcon />
-            <Input name="search" placeholder="Search&hellip;" aria-label="Search" />
+              <Input
+                name="search"
+                placeholder="Search&hellip;"
+                aria-label="Search"
+              />
             </InputGroup>
             <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
               {/* Asset Type */}
@@ -170,7 +176,10 @@ const handleCloseModal = () => {
           </div>
           {/* Right controls */}
           <div className="flex justify-end items-center text-sm gap-2">
-            <span className="text-gray-600">1 – 100 of 150</span>
+            <span className="text-gray-600">
+              1 – {filteredFleets?.length || 0} of{" "}
+              {fleets?.total || fleets?.results?.length || 0}
+            </span>
 
             <button
               className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
@@ -210,7 +219,7 @@ const handleCloseModal = () => {
         </TableHead>
         <TableBody>
           {filteredFleets && filteredFleets.length > 0 ? (
-            filteredFleets.map((fleet) => (
+            filteredFleets?.map((fleet) => (
               <TableRow key={fleet._id}>
                 <TableCell className="first:pl-5">
                   <CheckboxField>

@@ -172,7 +172,7 @@ const handleIssueSubmit = async (values, { resetForm }) => {
     <Formik
       enableReinitialize={true}
       initialValues={formInitials}
-      // validationSchema={issueValidationSchema}
+      validationSchema={issueValidationSchema}
       onSubmit={handleIssueSubmit}
     >
       {({ values, handleChange, setFieldValue,validateField, isSubmitting }) => (
@@ -189,7 +189,7 @@ const handleIssueSubmit = async (values, { resetForm }) => {
                 disabled={!!values.fleetId}
               >
                 <option value="">Select Fleet</option>
-                {fleets.map((fleet) => (
+                {fleets?.results?.map((fleet) => (
                   <option key={fleet._id} value={fleet._id}>
                     {fleet?.losDetails?.title}-{fleet?.driverCarNumber}-
                     {fleet?.setiDecall}
@@ -211,7 +211,7 @@ const handleIssueSubmit = async (values, { resetForm }) => {
                 disabled={!!values.serviceId}
               >
                 <option value="">Select Service Id</option>
-                {services.map((service) => (
+                {services?.results?.map((service) => (
                   <option key={service._id} value={service._id}>
                     {service?._id}
                   </option>

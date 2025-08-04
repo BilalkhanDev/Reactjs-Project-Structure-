@@ -226,7 +226,7 @@ const ServiceForm = () => {
                   }`}
                 >
                   <option value="">Select Fleet</option>
-                  {fleets.map((fleet) => (
+                  {fleets.results?.map((fleet) => (
                     <option key={fleet._id} value={fleet._id}>
                       {fleet?._id}
                     </option>

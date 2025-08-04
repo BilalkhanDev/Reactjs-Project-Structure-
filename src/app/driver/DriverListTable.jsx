@@ -58,7 +58,7 @@ const DriverListTable = ({ drivers,loading }) => {
           {/* Pagination Controls */}
           <div className="flex items-center text-sm gap-2">
             <span className="text-gray-600">
-              1 – {drivers.length} of {drivers.length}
+              1 – {drivers?.results?.length} of {drivers?.results?.length}
             </span>
             <button className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50" disabled>
               <ChevronLeftIcon className="size-4" />
@@ -86,10 +86,10 @@ const DriverListTable = ({ drivers,loading }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {drivers.length > 0 ? (
-              drivers.map((driver) => (
+            {drivers?.results?.length > 0 ? (
+              drivers?.results?.map((driver) => (
                 <TableRow key={driver._id}>
-                  <TableCell>{driver.name}</TableCell>
+                  <TableCell>{driver.firstName}</TableCell>
                   <TableCell>{driver.contactNumber}</TableCell>
                   <TableCell>{driver.serviceArea}</TableCell>
                   <TableCell>{driver.createAt}</TableCell>

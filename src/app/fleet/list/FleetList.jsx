@@ -44,9 +44,9 @@ const FleetList = () => {
   }, []);
 
   const filteredAndSortedFleets = useMemo(() => {
-    if (!fleets || fleets.length === 0) return [];
+    if (!fleets?.results || fleets.results.length === 0) return [];
 
-    let filtered = [...fleets];
+  let filtered = [...fleets.results];
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
@@ -102,7 +102,7 @@ const FleetList = () => {
         {loading ? (
           <TableSkeleton columns={5} rows={6} />
         ) : filteredAndSortedFleets?.length > 0 ? (
-          <FleetListTable fleets={filteredAndSortedFleets} />
+          <FleetListTable fleets={{ results: filteredAndSortedFleets, total: filteredAndSortedFleets.length }} />
         ) : (
           <NoTableData />
         )}
