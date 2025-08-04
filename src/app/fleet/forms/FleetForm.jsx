@@ -16,6 +16,7 @@ import Wheels from "./specification/WheelForm";
 import OverviewForm from "./OverviewForm";
 import fleetService from "../service/fleet.service";
 import { useLocation } from "react-router-dom";
+import DimensionForm from "./specification/DimensionForm";
 
 const FleetForm = () => {
   const { id: fleetId } = useParams();
@@ -29,6 +30,7 @@ const FleetForm = () => {
   const [performanceData, setPerformanceData] = useState(null);
   const [transmissionData, setTransmissionData] = useState(null);
   const [wheelAndTireData, setWheelAndTireData] = useState(null);
+  const [dimensionData, setDimensionData] = useState(null);
   const [basicDeltailsData, setBasicDeltailsData] = useState(null);
   const [specificationDetails, setSpecfDetail]=useState({
     engine:{},
@@ -36,7 +38,8 @@ const FleetForm = () => {
     transmission:{},
     wheel:{},
     weight:{},
-    performance: {}
+    performance: {},
+    dimension: {}
   })
 
 
@@ -70,6 +73,9 @@ const FleetForm = () => {
     if (location.state.wheelAndTireData) {
       setWheelAndTireData(location.state.wheelAndTireData);
     }
+    if (location.state.dimensionData) {
+      setDimensionData(location.state.dimensionData);
+    }
   }
   },[fleetId,activeTabIndex,location.state])
   
@@ -101,6 +107,10 @@ const FleetForm = () => {
         {
           name: "Performance",
           content: <Performance isEdit={!!performanceData} initialData={specificationDetails.performance} fleetId={fleetId} />,
+        },
+        {
+          name: "Dimensions",
+          content: <DimensionForm isEdit={!!dimensionData} initialData={specificationDetails.dimension} fleetId={fleetId} />,
         },
       ],
     },
