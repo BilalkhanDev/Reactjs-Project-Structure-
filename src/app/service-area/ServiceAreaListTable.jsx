@@ -1,11 +1,8 @@
 import {
-  ChevronDownIcon,
-  FunnelIcon,
+  EyeIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  MagnifyingGlassIcon,
-  StarIcon,
-  PencilSquareIcon
+  MagnifyingGlassIcon
 } from "@heroicons/react/24/outline";
 import {
   Table,
@@ -15,24 +12,21 @@ import {
   TableHeader,
   TableRow,
 } from "components/table";
-import { Button } from "components/button";
-import { NavLink, useNavigate } from "react-router-dom";
-import { Dropdown, DropdownItem, DropdownMenu,DropdownButton } from 'components/dropdown';
+import { NavLink } from "react-router-dom";
+import { Checkbox, CheckboxField } from 'components/checkbox';
 import { Input, InputGroup } from 'components/input';
+import { StatusBadge } from "components/badges/StatusBadge";
+import { PencilSquareIcon } from "@heroicons/react/24/outline";
+import { Dropdown, DropdownItem, DropdownMenu,DropdownButton } from 'components/dropdown';
+import { FunnelIcon} from "@heroicons/react/24/outline";
 
-const ServiceArea = () => {
-  const navigate = useNavigate()
-  const header = ["Actions", "Name", "Zip Code", "Status"];
+const ServiceAreaListTable = () => {
 
-  const handleCreateService = () => {
-    navigate("/service-area/add"); 
-  };
-  return (
+    const header = ["Actions", "Name", "Zip Code", "Status"];
+
+   return (
     <>
-        <div className="flex items-center justify-between pb-4">
-            <h2 className="text-xl font-semibold text-gray-800">Service Area</h2>
-            <Button onClick={handleCreateService}>Add Service Area</Button>
-        </div>
+        
       {/* Top Filters and Tabs */}
       <div className="mb-4 bg-gray-100 p-4 rounded-md">
         {/* Tabs */}
@@ -57,7 +51,7 @@ const ServiceArea = () => {
                 aria-label="Search"
               />
             </InputGroup>
-
+            
             <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
               {/* Filters Button */}
               <Dropdown>
@@ -144,4 +138,5 @@ const ServiceArea = () => {
   );
 };
 
-export default ServiceArea;
+export default ServiceAreaListTable;
+

@@ -5,7 +5,7 @@ import { Button } from 'components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Checkbox, CheckboxField } from 'components/checkbox';
-import Spinner from '../../../../theme/components/spinner';
+import Spinner from '../../theme/components/spinner';
 import { Select } from "components/select";
 
 
@@ -23,7 +23,7 @@ const validationSchema = Yup.object({
     email: Yup.string().required('Email is required'),
 });
 
-export default function AddServiceArea() {
+export default function ServiceAreaForm() {
     const [formValues, setFormValues] = useState({
         name: '',
         zipCode: '',
