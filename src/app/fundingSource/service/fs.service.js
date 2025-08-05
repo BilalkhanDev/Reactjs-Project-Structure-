@@ -4,9 +4,11 @@ const {api} = request;
 
 const fundingSourceService = {
 
-    async getFundingSourec() {
+    async getFundingSourec(query= {}) {
     try {
-      const resp = await api.get("common/fs");
+      const params = new URLSearchParams(query).toString(); 
+
+      const resp = await api.get(`common/fs?${params}`);
       return resp.data;
     } catch (error) {
       console.error("Fleet Fetch Failed", error);

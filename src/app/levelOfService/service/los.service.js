@@ -4,9 +4,10 @@ const {api} = request;
 
 const losService = {
 
-  async getLos() {
+  async getLos(query = {}) {
     try {
-      const resp = await api.get("common/los");
+      const params = new URLSearchParams(query).toString(); 
+      const resp = await api.get(`common/los?${params}`);
       return resp.data;
     } catch (error) {
       console.error("Fleet Fetch Failed", error);

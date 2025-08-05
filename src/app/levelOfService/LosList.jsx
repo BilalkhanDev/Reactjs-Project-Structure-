@@ -1,6 +1,5 @@
 import {
   ChevronDownIcon,
-  FunnelIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   MagnifyingGlassIcon,
@@ -15,69 +14,80 @@ import {
   TableRow,
 } from "components/table";
 import { Button } from "components/button";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { StatusBadge } from "../../theme/components/badges/statusBadge";
 import { Dropdown, DropdownItem, DropdownMenu, DropdownButton } from 'components/dropdown';
 import { Input, InputGroup } from 'components/input';
 import TableNoData from "components/no-data-palceholders/NoTableData";
-import { useNavigate } from "react-router-dom";
 import losService from "./service/los.service";
 import TableSkeleton from "components/skeltons/tableSkelton";
 import { useRef, useEffect, useState } from "react";
 
 const LosList = () => {
-  const [statusFilter, setStatusFilter] = useState();
-  const fetchDetails = useRef(false);
-  const navigate = useNavigate();
+  const [statusFilter, setStatusFilter] = useState("");
   const [losDetails, setLosDetails] = useState([]);
   const [loading, setLoading] = useState(true);
-  const header = [
-    "Name",
-    "Description",
-    "Created At",
-    "Status",
-    "Actions"
-  ];
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const limit = 10;
+  const navigate = useNavigate();
+  const isFirstRender = useRef(true);
 
-    const filteredLos = statusFilter
-    ? losDetails.filter((space) =>
-        statusFilter.toLowerCase() === "active"
-          ? space.isActive
-          : !space.isActive
-      )
-    : losDetails;
+  const header = ["Name", "Description", "Created At", "Status", "Actions"];
+
+  const fetchData = async (currentPage = 1, status = "") => {
+    setLoading(true);
+    try {
+      const query = { limit, page: currentPage };
+      if (status) {
+        query.isActive = status === "Active" ? true : false;
+      }
+      const resp = await losService.getLos(query);
+      setLosDetails(resp?.results || []);
+      setTotalResults(resp?.totalResults || 0);
+    } catch (error) {
+      console.error("Failed to fetch LOS data", error);
+      setLosDetails([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    if (fetchDetails.current) return; 
-    fetchDetails.current = true; 
-    
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const resp = await losService.getLos();
-        setLosDetails(resp?.results || []);
-      } catch (error) {
-        console.error("Failed to fetch LOS data", error);
-        setLosDetails([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      fetchData(page, statusFilter);
+    } else {
+      fetchData(page, statusFilter);
+    }
+  }, [page, statusFilter]);
 
   const handleCreateLos = () => {
     navigate("/los/add");
+  };
+
+  const handleStatusFilterChange = (status) => {
+    setPage(1);
+    setStatusFilter(status);
+  };
+
+  const handleNextPage = () => {
+    if (page * limit < totalResults) {
+      setPage((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (page > 1) {
+      setPage((prev) => prev - 1);
+    }
   };
 
   return (
     <>
       <div>
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-6">
-          <h2 className="text-xl font-semibold text-gray-800">
-            Level of Service
-          </h2>
+          <h2 className="text-xl font-semibold text-gray-800">Level of Service</h2>
           <Button onClick={handleCreateLos}>Add</Button>
         </div>
       </div>
@@ -105,12 +115,9 @@ const LosList = () => {
                 </DropdownButton>
 
                 <DropdownMenu>
-                  <DropdownItem onClick={() => setStatusFilter("Active")}>
-                    Active
-                  </DropdownItem>
-                  <DropdownItem onClick={() => setStatusFilter("InActive")}>
-                    Inactive
-                  </DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
                 </DropdownMenu>
               </Dropdown>
             </div>
@@ -118,15 +125,22 @@ const LosList = () => {
 
           <div className="flex justify-end items-center text-sm gap-2">
             <span className="text-gray-600">
-              1 – {filteredLos.length} of {filteredLos.length}
+              {losDetails.length > 0
+                ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + losDetails.length}`
+                : 0} of {totalResults}
             </span>
             <button
+              onClick={handlePrevPage}
               className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-              disabled
+              disabled={page === 1}
             >
               <ChevronLeftIcon className="size-4" />
             </button>
-            <button className="w-8 h-8 flex items-center justify-center border rounded">
+            <button
+              onClick={handleNextPage}
+              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+              disabled={page * limit >= totalResults}
+            >
               <ChevronRightIcon className="size-4" />
             </button>
           </div>
@@ -150,16 +164,14 @@ const LosList = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredLos.length > 0 ? (
-              filteredLos.map((losDetail) => (
+            {losDetails.length > 0 ? (
+              losDetails.map((losDetail) => (
                 <TableRow key={losDetail._id}>
                   <TableCell>{losDetail.title}</TableCell>
                   <TableCell>{losDetail.description}</TableCell>
                   <TableCell>{losDetail.createdAt}</TableCell>
                   <TableCell>
-                    <StatusBadge
-                      action={losDetail.isActive ? "active" : "inactive"}
-                    />
+                    <StatusBadge action={losDetail.isActive ? "active" : "inactive"} />
                   </TableCell>
                   <TableCell>
                     <NavLink to={`/los/${losDetail._id}/edit`}>

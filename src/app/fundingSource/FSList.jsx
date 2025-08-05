@@ -18,17 +18,22 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { Dropdown, DropdownItem, DropdownMenu, DropdownButton } from 'components/dropdown';
 import { Input, InputGroup } from 'components/input';
 import TableNoData from "components/no-data-palceholders/NoTableData";
-import { useEffect,useState,useRef} from "react";
-import fundingSourceService from "./service/fs.service";
 import TableSkeleton from "components/skeltons/tableSkelton";
 import { StatusBadge } from "../../theme/components/badges/statusBadge";
+import { useEffect, useState, useRef } from "react";
+import fundingSourceService from "./service/fs.service";
 
 const FSList = () => {
   const navigate = useNavigate();
-  const [statusFilter, setStatusFilter] = useState();
-  const [fsDetails, setfsDetails] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [fsDetails, setFsDetails] = useState([]);
   const [loading, setLoading] = useState(true);
-  const fetchDetails = useRef(false);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const limit = 10;
+
+  const isFirstRender = useRef(true);
+
   const header = [
     "Name",
     "Address",
@@ -38,36 +43,53 @@ const FSList = () => {
     "Actions"
   ];
 
-   const filteredFundingSource = statusFilter
-    ? fsDetails.filter((space) =>
-        statusFilter.toLowerCase() === "active"
-          ? space.isActive
-          : !space.isActive
-      )
-    : fsDetails;
+  const fetchData = async (currentPage = 1, status = "") => {
+    setLoading(true);
+    try {
+      const query = { limit, page: currentPage };
+      if (status) {
+        query.isActive = status === "Active" ? true : false;
+      }
+
+      const resp = await fundingSourceService.getFundingSourec(query);
+      setFsDetails(resp?.results || []);
+      setTotalResults(resp?.totalResults || 0);
+    } catch (error) {
+      console.error("Failed to fetch Funding Source data", error);
+      setFsDetails([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    if (fetchDetails.current) return;
-    fetchDetails.current = true;
-
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const resp = await fundingSourceService.getFundingSourec();
-        setfsDetails(resp?.results || []);
-      } catch (error) {
-        console.error("Failed to fetch LOS data", error);
-        setfsDetails([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      fetchData(page, statusFilter);
+      return;
+    }
+    fetchData(page, statusFilter);
+  }, [page, statusFilter]);
 
   const handleCreateFundingSource = () => {
     navigate("/fundingSource/add");
+  };
+
+  const handleStatusFilterChange = (status) => {
+    setPage(1);
+    setStatusFilter(status);
+  };
+
+  const handleNextPage = () => {
+    if (page * limit < totalResults) {
+      setPage((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (page > 1) {
+      setPage((prev) => prev - 1);
+    }
   };
 
   return (
@@ -92,6 +114,7 @@ const FSList = () => {
                 aria-label="Search"
               />
             </InputGroup>
+
             <div className="relative">
               <Dropdown>
                 <DropdownButton
@@ -103,11 +126,14 @@ const FSList = () => {
                 </DropdownButton>
 
                 <DropdownMenu>
-                  <DropdownItem onClick={() => setStatusFilter("Active")}>
+                  <DropdownItem onClick={() => handleStatusFilterChange("Active")}>
                     Active
                   </DropdownItem>
-                  <DropdownItem onClick={() => setStatusFilter("InActive")}>
+                  <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>
                     Inactive
+                  </DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("")}>
+                    All
                   </DropdownItem>
                 </DropdownMenu>
               </Dropdown>
@@ -116,21 +142,28 @@ const FSList = () => {
 
           <div className="flex justify-end items-center text-sm gap-2">
             <span className="text-gray-600">
-              1 – {filteredFundingSource.length} of{" "}
-              {filteredFundingSource.length}
+              {fsDetails.length > 0
+                ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + fsDetails.length}`
+                : 0} of {totalResults}
             </span>
             <button
+              onClick={handlePrevPage}
               className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-              disabled
+              disabled={page === 1}
             >
               <ChevronLeftIcon className="size-4" />
             </button>
-            <button className="w-8 h-8 flex items-center justify-center border rounded">
+            <button
+              onClick={handleNextPage}
+              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+              disabled={page * limit >= totalResults}
+            >
               <ChevronRightIcon className="size-4" />
             </button>
           </div>
         </div>
       </div>
+
       {loading ? (
         <TableSkeleton columns={5} rows={5} />
       ) : (
@@ -148,17 +181,15 @@ const FSList = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredFundingSource.length > 0 ? (
-              filteredFundingSource.map((fs) => (
+            {fsDetails.length > 0 ? (
+              fsDetails.map((fs) => (
                 <TableRow key={fs._id}>
                   <TableCell>{fs.title}</TableCell>
                   <TableCell>{fs?.address?.name}</TableCell>
                   <TableCell>{fs.contactNumber}</TableCell>
                   <TableCell>{fs.phoneNumber}</TableCell>
                   <TableCell>
-                    <StatusBadge
-                      action={fs.isActive ? "active" : "inactive"}
-                    />
+                    <StatusBadge action={fs.isActive ? "active" : "inactive"} />
                   </TableCell>
                   <TableCell>
                     <NavLink to={`/fundingSource/${fs._id}/edit`}>
@@ -184,5 +215,4 @@ const FSList = () => {
     </>
   );
 };
-
 export default FSList;

@@ -19,16 +19,21 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { Dropdown, DropdownItem, DropdownMenu, DropdownButton } from 'components/dropdown';
 import { Input, InputGroup } from 'components/input';
 import TableNoData from "components/no-data-palceholders/NoTableData";
-import { useEffect,useState,useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import spaceTypeService from "./service/spaceType.service";
 import TableSkeleton from "components/skeltons/tableSkelton";
 
 const SpaceTypeList = () => {
-  const [statusFilter, setStatusFilter] = useState();
-  const fetchDetails = useRef(false);
-  const navigate = useNavigate();
+  const [statusFilter, setStatusFilter] = useState("");
   const [spaceTypesDetails, setSpaceTypeDetails] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const limit = 10;
+  const navigate = useNavigate();
+
+  const isFirstRender = useRef(true);
+
   const header = [
     "Name",
     "Description",
@@ -39,36 +44,53 @@ const SpaceTypeList = () => {
     "Status",
     "Actions",
   ];
-  const filteredSpaceTypes = statusFilter
-    ? spaceTypesDetails.filter((space) =>
-        statusFilter.toLowerCase() === "active"
-          ? space.isActive
-          : !space.isActive
-      )
-    : spaceTypesDetails;
+
+  const fetchData = async (currentPage = 1, status = "") => {
+    setLoading(true);
+    try {
+      const query = { limit, page: currentPage };
+      if (status) {
+        query.isActive = status === "Active" ? true : false;
+      }
+      const resp = await spaceTypeService.getSpaceTypes(query);
+      setSpaceTypeDetails(resp?.results || []);
+      setTotalResults(resp?.totalResults || 0);
+    } catch (error) {
+      console.error("Failed to fetch space types", error);
+      setSpaceTypeDetails([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    if (fetchDetails.current) return;
-    fetchDetails.current = true;
-
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const resp = await spaceTypeService.getSpaceTypes();
-        setSpaceTypeDetails(resp?.results || []);
-      } catch (error) {
-        console.error("Failed to fetch LOS data", error);
-        setSpaceTypeDetails([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      fetchData(page, statusFilter);
+    } else {
+      fetchData(page, statusFilter);
+    }
+  }, [page, statusFilter]);
 
   const handleCreateSpaceType = () => {
     navigate("/spaceType/add");
+  };
+
+  const handleStatusFilterChange = (status) => {
+    setPage(1);
+    setStatusFilter(status);
+  };
+
+  const handleNextPage = () => {
+    if (page * limit < totalResults) {
+      setPage((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (page > 1) {
+      setPage((prev) => prev - 1);
+    }
   };
 
   return (
@@ -93,43 +115,48 @@ const SpaceTypeList = () => {
             </InputGroup>
 
             <div className="relative">
-                <Dropdown>
-                  <DropdownButton
-                    outline
-                    className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                  >
-                    {statusFilter || "Status"}
-                    <ChevronDownIcon className="ml-1 w-4 h-4" />
-                  </DropdownButton>
+              <Dropdown>
+                <DropdownButton
+                  outline
+                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+                >
+                  {statusFilter || "Status"}
+                  <ChevronDownIcon className="ml-1 w-4 h-4" />
+                </DropdownButton>
 
-                  <DropdownMenu>
-                    <DropdownItem onClick={() => setStatusFilter("Active")}>
-                      Active
-                    </DropdownItem>
-                    <DropdownItem onClick={() => setStatusFilter("InActive")}>
-                      Inactive
-                    </DropdownItem>
-                  </DropdownMenu>
-                </Dropdown>
-              </div>
+                <DropdownMenu>
+                  <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
+            </div>
           </div>
 
           <div className="flex justify-end items-center text-sm gap-2">
             <span className="text-gray-600">
-              1 – {filteredSpaceTypes.length} of {filteredSpaceTypes.length}
+              {spaceTypesDetails.length > 0
+                ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + spaceTypesDetails.length}`
+                : 0} of {totalResults}
             </span>
             <button
+              onClick={handlePrevPage}
               className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-              disabled
+              disabled={page === 1}
             >
               <ChevronLeftIcon className="size-4" />
             </button>
-            <button className="w-8 h-8 flex items-center justify-center border rounded">
+            <button
+              onClick={handleNextPage}
+              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+              disabled={page * limit >= totalResults}
+            >
               <ChevronRightIcon className="size-4" />
             </button>
           </div>
         </div>
       </div>
+
       {loading ? (
         <TableSkeleton columns={5} rows={5} />
       ) : (
@@ -147,8 +174,8 @@ const SpaceTypeList = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredSpaceTypes.length > 0 ? (
-              filteredSpaceTypes.map((space) => (
+            {spaceTypesDetails.length > 0 ? (
+              spaceTypesDetails.map((space) => (
                 <TableRow key={space._id}>
                   <TableCell>{space.title}</TableCell>
                   <TableCell>{space.description}</TableCell>
@@ -159,7 +186,6 @@ const SpaceTypeList = () => {
                   <TableCell>
                     <StatusBadge action={space.isActive ? "active" : "inactive"} />
                   </TableCell>
-
                   <TableCell>
                     <NavLink to={`/spaceType/${space._id}/edit`}>
                       <PencilSquareIcon
