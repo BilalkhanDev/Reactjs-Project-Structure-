@@ -99,7 +99,7 @@ const ServiceForm = () => {
   ) => {
     try {
       const fleetData = await fleetService.getFleets();
-      setFleets(fleetData || []);
+      setFleets(fleetData?.results || []);
 
       const vendorResponse = await fleetService.getVendor();
       setVendors(vendorResponse?.data || []);
@@ -113,6 +113,7 @@ const ServiceForm = () => {
           documents: Array.isArray(data.documents) ? data.documents : [],
         };
         setFormInitials(formattedData);
+        setIssues(data.issues || []);
       }
     } catch (error) {
       console.error("Failed to fetch data:", error);

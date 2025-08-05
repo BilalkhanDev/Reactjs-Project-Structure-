@@ -146,21 +146,21 @@ export function ApplicationLayout({ children }) {
                   href="/los"
                   current={pathname === "/los"}
                 >
-                  Level of Service 
+                  Level of Services
                 </SidebarItem>
                 <SidebarItem
                   to="/spaceType"
                   href="/spaceType"
                   current={pathname === "/spaceType"}
                 >
-                  Space Type 
+                  Space Types
                 </SidebarItem>
                 <SidebarItem
                   to="/fundingSource"
                   href="/fundingSource"
                   current={pathname === "/fundingSource"}
                 >
-                  Funding Source 
+                  Funding Sources
                 </SidebarItem>
                 <SidebarItem
                   to="/service"
@@ -176,7 +176,7 @@ export function ApplicationLayout({ children }) {
                   href="/service-area"
                   current={pathname === "/service-area"}
                 >
-                  Service Area
+                  Service Areas
                 </SidebarItem>
 
                 <SidebarItem

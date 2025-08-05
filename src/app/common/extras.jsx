@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import fleetService from "../fleet/service/fleet.service";
+import losService from "../levelOfService/service/los.service";
 
 
 export function useFleetExtras() {
@@ -11,7 +12,7 @@ export function useFleetExtras() {
     async function fetchServiceAreas() {
       try {
         const response = await fleetService.getServiceArea();
-        const formatted = response.map(area => ({
+        const formatted = response?.results?.map(area => ({
           label: area.name,
           value: area._id,
           color: "#007bff",
@@ -29,7 +30,7 @@ export function useFleetExtras() {
   useEffect(() => {
     async function fetchLOSOptions() {
       try {
-        const response = await fleetService.getLos();
+        const response = await losService.getLos();
         setLosOptions(response || []);
       } catch (error) {
         console.error("LOS fetch failed:", error);
@@ -45,7 +46,7 @@ export function useFleetExtras() {
     async function fetchFundingSources() {
       try {
         const response = await fleetService.getFundingSourec();
-        const formatted = response.map(source => ({
+        const formatted = response?.results?.map(source => ({
           label: source.displayName,
           value: source._id,
           color: "#6c5ce7",
@@ -81,7 +82,7 @@ useEffect(() => {
     try {
       const response = await fleetService.getEquipments();
       if (Array.isArray(response)) {
-        const formatted = response.map((item) => ({
+        const formatted = response?.results?.map((item) => ({
           label: item.title,
           value: item._id,
         }));

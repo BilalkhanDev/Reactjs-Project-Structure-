@@ -4,11 +4,10 @@ const { apiMultipart ,api} = request;
 
 const fleetService = {
   async getFleets() {
-    const token = localStorage.getItem("external-api-token");
 
     try {
       // name sholud be "token"
-      const resp = await api.post("/fleet/all", { token });
+      const resp = await api.get("/fleet");
       return resp.data;
     } catch (error) {
       console.error("Fleet Fetched Failed", error);
@@ -17,11 +16,9 @@ const fleetService = {
   },
 
   async getFleetsOverview(fleetId) {
-    const token = localStorage.getItem("external-api-token");
 
     try {
-      const resp = await api.post("fleet/get-specific", {
-        token,
+      const resp = await api.get("fleet", {
         id: fleetId,
       });
       return resp.data;
@@ -43,7 +40,7 @@ const fleetService = {
 
   async getAllInspections() {
     try {
-      const resp = await api.get("inspection", {});
+      const resp = await api.get("inspection-submission/all-aggregated", {});
       return resp.data;
     } catch (error) {
       console.error("Fleet Fetch Failed", error);
@@ -131,21 +128,9 @@ const fleetService = {
     }
   },
 
-  async getLos() {
-    const token = localStorage.getItem("external-api-token");
-    try {
-      const resp = await api.post("common/los", { token });
-      return resp.data;
-    } catch (error) {
-      console.error("Fleet Fetch Failed", error);
-      throw error;
-    }
-  },
-
   async getFundingSourec() {
-    const token = localStorage.getItem("external-api-token");
     try {
-      const resp = await api.post("common/fs", { token });
+      const resp = await api.get("common/fs");
       return resp.data;
     } catch (error) {
       console.error("Fleet Fetch Failed", error);
@@ -154,9 +139,8 @@ const fleetService = {
   },
 
   async getServiceArea() {
-    const token = localStorage.getItem("external-api-token");
     try {
-      const resp = await api.post("common/serviceArea", { token });
+      const resp = await api.get("common/service-area");
       return resp.data;
     } catch (error) {
       console.error("Fleet Fetch Failed", error);
@@ -165,9 +149,9 @@ const fleetService = {
   },
 
   async getSpaceTypes() {
-    const token = localStorage.getItem("external-api-token");
+    
     try {
-      const resp = await api.post("common/spaceTypes", { token });
+      const resp = await api.get("common/space-type");
       return resp.data;
     } catch (error) {
       console.error("Fleet Fetch Failed", error);
@@ -186,9 +170,8 @@ const fleetService = {
   },
 
   async getEquipments() {
-    const token = localStorage.getItem("external-api-token");
     try {
-      const resp = await api.post("/common/equipment", { token }); 
+      const resp = await api.get("/common/equipment"); 
       return resp.data;
     } catch (error) {
       console.error("Failed to fetch equipment options", error);
@@ -196,15 +179,12 @@ const fleetService = {
   },
 
  async createFleet(payload) {
-  const token = localStorage.getItem("external-api-token");
-
   try {
     const requestBody = {
       ...payload,
-      token: token, 
     };
 
-    const resp = await api.post("fleet/create", requestBody)
+    const resp = await api.post("fleet", requestBody)
 
     return resp.data;
   } catch (error) {
@@ -323,12 +303,10 @@ async addFuelAndOil(fleetId, payload) {
 
 //Fleet Information
 async addFleetInfo(fleetId, payload) {
-  const token = localStorage.getItem("external-api-token");
 
    try {
     const requestBody = {
       ...payload,
-      token: token, 
     };
 
     const resp = await api.put(`fleet/update/${fleetId}`, requestBody)

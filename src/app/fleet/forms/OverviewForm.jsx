@@ -217,7 +217,7 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                         }}
                                         >
                                         <option value="">Select Level Of Service</option>
-                                        {losOptions.map((option) => (
+                                        {losOptions?.results?.map((option) => (
                                             <option key={option._id} value={option._id}>
                                             {option.title}
                                             </option>
@@ -245,7 +245,7 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                     }}
                                     >
                                     <option value="">-- Select Space Type --</option>
-                                    {spaceTypeOptions.map((option) => (
+                                    {spaceTypeOptions?.results?.map((option) => (
                                         <option key={option._id} value={option._id}>
                                         {option.title}
                                         </option>
