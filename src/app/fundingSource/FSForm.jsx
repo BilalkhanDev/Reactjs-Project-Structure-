@@ -8,8 +8,8 @@ import { Formik, Form, ErrorMessage } from "formik";
 import Spinner from "components/spinner.jsx";
 import { useNavigate, useParams } from "react-router-dom";
 import fundingSourceService from "./service/fs.service";
+import {allZones } from "../common/extras";
 
-const timeZones = ["UTC+5", "UTC+6", "UTC+7"];
 const validationSchema = Yup.object({
   title: Yup.string().required("Name is required"),
   contactNumber: Yup.string().required("Contact Number is required"),
@@ -133,7 +133,11 @@ const FSForm = () => {
                   value={values.title}
                   onChange={handleChange}
                 />
-                <ErrorMessage name="title" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="title"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -143,7 +147,11 @@ const FSForm = () => {
                   value={values.contactNumber}
                   onChange={handleChange}
                 />
-                <ErrorMessage name="contactNumber" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="contactNumber"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -153,7 +161,11 @@ const FSForm = () => {
                   value={values.phoneNumber}
                   onChange={handleChange}
                 />
-                <ErrorMessage name="phoneNumber" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="phoneNumber"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -163,7 +175,11 @@ const FSForm = () => {
                   value={values.email}
                   onChange={handleChange}
                 />
-                <ErrorMessage name="email" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="email"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -173,7 +189,11 @@ const FSForm = () => {
                   value={values.address.name}
                   onChange={handleChange}
                 />
-                <ErrorMessage name="address.name" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="address.name"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -183,7 +203,11 @@ const FSForm = () => {
                   value={values.address.city}
                   onChange={handleChange}
                 />
-                <ErrorMessage name="address.city" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="address.city"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -193,7 +217,11 @@ const FSForm = () => {
                   value={values.address.state}
                   onChange={handleChange}
                 />
-                <ErrorMessage name="address.state" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="address.state"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -203,7 +231,11 @@ const FSForm = () => {
                   value={values.address.zipCode}
                   onChange={handleChange}
                 />
-                <ErrorMessage name="address.zipCode" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="address.zipCode"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -214,11 +246,17 @@ const FSForm = () => {
                   onChange={handleChange}
                 >
                   <option value="">Select Time Zone</option>
-                  {timeZones.map((zone) => (
-                    <option key={zone} value={zone}>{zone}</option>
+                  {allZones.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
                   ))}
                 </Select>
-                <ErrorMessage name="timeZone" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="timeZone"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <Field>
@@ -232,7 +270,11 @@ const FSForm = () => {
                   <option value="true">Active</option>
                   <option value="false">Inactive</option>
                 </Select>
-                <ErrorMessage name="isActive" component="div" className="text-red-500 text-xs mt-1" />
+                <ErrorMessage
+                  name="isActive"
+                  component="div"
+                  className="text-red-500 text-xs mt-1"
+                />
               </Field>
 
               <div className="col-span-2 flex justify-end pt-6 space-x-3">
