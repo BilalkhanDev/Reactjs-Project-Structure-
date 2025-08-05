@@ -41,8 +41,8 @@ export const fuelTypes = [
 
 // BodyType.js
 export const bodyTypes = [
-  { label: "mini cut", value: 0 },
-  { label: "full cut", value: 1 },
+  { label: "Half Cut", value: 'Half-Cut' },
+  { label: "full cut", value: 'Full-Cut' },
 ]
 
 // TransmissionType.js

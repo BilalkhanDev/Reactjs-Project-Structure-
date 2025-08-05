@@ -22,6 +22,8 @@ const validationSchema = Yup.object({
     los: Yup.string().required('Level Of Service is required'),
     spaceType: Yup.string().required('Space Type is required'),
     bodyType: Yup.string().required('Body Type is required'),
+    type: Yup.string().required('Type is required'),
+    group: Yup.string().required('Group is required'),
     capacity: Yup.string().required('Capacities is required'),
     equipments: Yup.array().min(1, 'Equipments is required'),
     fundingSources: Yup.array().min(1, 'Funding Sources is required'),
@@ -60,6 +62,8 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
         driverCarYear: "",
         driverCarColor: "",
         bodyType: "",
+        type: "",
+        group: "",
         fuelType: "",
         realOdometer: "",
         gasCardNumber: "",
@@ -101,6 +105,8 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
         driverCarYear: values.driverCarYear,
         driverCarColor: values.driverCarColor,
         bodyType: values.bodyType,
+        type:values.type,
+        group:values.group,
         fuelType: values.fuelType,
         realOdometer: values.realOdometer,
         gasCardNumber: values.gasCardNumber,
@@ -211,9 +217,6 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                         onChange={(e) => {
                                             const selectedId = e.target.value || ""; 
                                             setFieldValue("los", selectedId); 
-
-                                            const selectedLOS = losOptions.find(opt => opt._id === selectedId) || null;
-                                            setFieldValue("losDetails", selectedLOS);
                                         }}
                                         >
                                         <option value="">Select Level Of Service</option>
@@ -223,7 +226,6 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                             </option>
                                         ))}
                                     </Select>
-
                                     <ErrorMessage
                                     name="los"
                                     component="div"
@@ -239,9 +241,7 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                     value={values.spaceType || ""} 
                                     onChange={(e) => {
                                         const selectedId = e.target.value;
-                                        const selectedSpaceType = spaceTypeOptions.find(opt => opt._id === selectedId);
                                         setFieldValue("spaceType", selectedId);
-                                        setFieldValue("spaceTypeDetails", selectedSpaceType || null);
                                     }}
                                     >
                                     <option value="">-- Select Space Type --</option>
@@ -363,6 +363,38 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                     />
                                     <ErrorMessage
                                         name="vin"
+                                        component="div"
+                                        className="text-red-500 text-xs mt-1"
+                                    />
+                                </Field>
+                            </div>
+                            <div>
+                                <Field>
+                                    <Label>Type</Label>
+                                    <Input
+                                        type="text"
+                                        name="type"
+                                        value={values.type}
+                                        onChange={handleChange}
+                                    />
+                                    <ErrorMessage
+                                        name="type"
+                                        component="div"
+                                        className="text-red-500 text-xs mt-1"
+                                    />
+                                </Field>
+                            </div>
+                            <div>
+                                <Field>
+                                    <Label>Group</Label>
+                                    <Input
+                                        type="text"
+                                        name="group"
+                                        value={values.group}
+                                        onChange={handleChange}
+                                    />
+                                    <ErrorMessage
+                                        name="group"
                                         component="div"
                                         className="text-red-500 text-xs mt-1"
                                     />
