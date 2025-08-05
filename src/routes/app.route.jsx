@@ -63,11 +63,14 @@ const AppRoutes = (
       <Route path="spaceType/add" element={<SpaceTypeForm/>}/>
       <Route path="spaceType/:spaceTypeId/edit" element={< SpaceTypeForm/>}/>
       <Route path="vendors/add" element={<VendorForm/>} />
+      {/* Service Area */}
       <Route path='service-area' element={<ServiceAreaList />} />
       <Route path='service-area/add' element={< ServiceAreaForm/>} />
       <Route path='service-area/edit/:id' element={< ServiceAreaForm/>} />
+      {/* Equipments */}
       <Route path='equipments' element={<EquipmentsList />} />
       <Route path='equipments/add' element={< EquipmentsForm/>} />
+      <Route path='equipments/edit/:id' element={< EquipmentsForm/>} />
       {/* Funding Source */}
        <Route path="fundingSource" element={<FSList/>}/>
       <Route path="fundingSource/add" element={<FSForm/>}/>
