@@ -1,9 +1,9 @@
 export const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
         case 'active':
-        return 'lime'
+        return 'green'
         case 'inactive':
-        return 'yellow'
+        return 'red'
         case 'archived':
         return 'gray'
         default:
