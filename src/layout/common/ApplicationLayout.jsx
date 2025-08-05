@@ -178,6 +178,14 @@ export function ApplicationLayout({ children }) {
                 >
                   Service Areas
                 </SidebarItem>
+
+                <SidebarItem
+                  to="/equipments"
+                  href="/equipments"
+                  current={pathname === "/equipments"}
+                >
+                  Equipments
+                </SidebarItem>
               </SidebarGroupItem>
               <SidebarItem
                 to="/documents"
