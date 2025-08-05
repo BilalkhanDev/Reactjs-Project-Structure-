@@ -8,6 +8,8 @@ import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
 import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant";
 import { useRef } from "react";
 import losService from "../../levelOfService/service/los.service";
+import spaceTypeService from "../../spaceType/service/spaceType.service";
+import fundingSourceService from "../../fundingSource/service/fs.service";
 
 const OverviewDetails = () => {
   const fetchDetails = useRef(false);
@@ -26,10 +28,10 @@ const OverviewDetails = () => {
  async function fetchAllFleetData(fleetId) {
     try {
       const overview = await fleetService.getFleetsOverview(fleetId);
-      const fundingSources = await fleetService.getFundingSourec();
+      const fundingSources = await fundingSourceService.getFundingSourec();
       const los = await losService.getLos();
       const serviceAreas = await fleetService.getServiceArea();
-      const spaceTypes = await fleetService.getSpaceTypes();
+      const spaceTypes = await spaceTypeService.getSpaceTypes();
       const equipments = await fleetService.getEquipments();
 
       return {

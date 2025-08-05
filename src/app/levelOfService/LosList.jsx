@@ -16,6 +16,7 @@ import {
 } from "components/table";
 import { Button } from "components/button";
 import { NavLink } from "react-router-dom";
+import { StatusBadge } from "../../theme/components/badges/statusBadge";
 import { Dropdown, DropdownItem, DropdownMenu, DropdownButton } from 'components/dropdown';
 import { Input, InputGroup } from 'components/input';
 import TableNoData from "components/no-data-palceholders/NoTableData";
@@ -25,10 +26,11 @@ import TableSkeleton from "components/skeltons/tableSkelton";
 import { useRef, useEffect, useState } from "react";
 
 const LosList = () => {
-   const fetchDetails = useRef(false);
+  const [statusFilter, setStatusFilter] = useState();
+  const fetchDetails = useRef(false);
   const navigate = useNavigate();
   const [losDetails, setLosDetails] = useState([]);
-   const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const header = [
     "Name",
     "Description",
@@ -36,6 +38,14 @@ const LosList = () => {
     "Status",
     "Actions"
   ];
+
+    const filteredLos = statusFilter
+    ? losDetails.filter((space) =>
+        statusFilter.toLowerCase() === "active"
+          ? space.isActive
+          : !space.isActive
+      )
+    : losDetails;
 
   useEffect(() => {
     if (fetchDetails.current) return; 
@@ -65,10 +75,10 @@ const LosList = () => {
     <>
       <div>
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-6">
-          <h2 className="text-xl font-semibold text-gray-800">Level of Service</h2>
-          <Button onClick={handleCreateLos}>
-            Add
-          </Button>
+          <h2 className="text-xl font-semibold text-gray-800">
+            Level of Service
+          </h2>
+          <Button onClick={handleCreateLos}>Add</Button>
         </div>
       </div>
 
@@ -84,25 +94,32 @@ const LosList = () => {
               />
             </InputGroup>
 
-            <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
+            <div className="relative">
               <Dropdown>
                 <DropdownButton
                   outline
                   className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
                 >
-                  Status
+                  {statusFilter || "Status"}
                   <ChevronDownIcon className="ml-1 w-4 h-4" />
                 </DropdownButton>
+
                 <DropdownMenu>
-                  <DropdownItem>Active</DropdownItem>
-                  <DropdownItem>Inactive</DropdownItem>
+                  <DropdownItem onClick={() => setStatusFilter("Active")}>
+                    Active
+                  </DropdownItem>
+                  <DropdownItem onClick={() => setStatusFilter("InActive")}>
+                    Inactive
+                  </DropdownItem>
                 </DropdownMenu>
               </Dropdown>
             </div>
           </div>
 
           <div className="flex justify-end items-center text-sm gap-2">
-            <span className="text-gray-600">1 – {losDetails.length} of {losDetails.length}</span>
+            <span className="text-gray-600">
+              1 – {filteredLos.length} of {filteredLos.length}
+            </span>
             <button
               className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
               disabled
@@ -116,10 +133,13 @@ const LosList = () => {
         </div>
       </div>
 
-       {loading ? (
+      {loading ? (
         <TableSkeleton columns={5} rows={5} />
       ) : (
-        <Table bleed className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full">
+        <Table
+          bleed
+          className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full"
+        >
           <TableHead>
             <TableRow>
               {header.map((item, index) => (
@@ -130,16 +150,24 @@ const LosList = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {losDetails.length > 0 ? (
-              losDetails.map((losDetail) => (
+            {filteredLos.length > 0 ? (
+              filteredLos.map((losDetail) => (
                 <TableRow key={losDetail._id}>
                   <TableCell>{losDetail.title}</TableCell>
                   <TableCell>{losDetail.description}</TableCell>
                   <TableCell>{losDetail.createdAt}</TableCell>
-                  <TableCell>{losDetail.status}</TableCell>
+                  <TableCell>
+                    <StatusBadge
+                      action={losDetail.isActive ? "active" : "inactive"}
+                    />
+                  </TableCell>
                   <TableCell>
                     <NavLink to={`/los/${losDetail._id}/edit`}>
-                      <PencilSquareIcon height={20} width={20} className="w-5 h-5 text-zinc-500 cursor-pointer" />
+                      <PencilSquareIcon
+                        height={20}
+                        width={20}
+                        className="w-5 h-5 text-zinc-500 cursor-pointer"
+                      />
                     </NavLink>
                   </TableCell>
                 </TableRow>

@@ -1,7 +1,7 @@
 // utils/stringUtils.js
 export const toSentenceCase=(str)=> {
   if (!str) return ''
-  return str
+  return String(str)
     .toLowerCase()
     .split(' ')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -9,7 +9,7 @@ export const toSentenceCase=(str)=> {
 }
 
 export const capitalize=(str)=> {
-  return str
+  return String(str)
     .split(' ')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ')

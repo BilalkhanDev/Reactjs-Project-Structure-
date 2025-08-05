@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import fleetService from "../fleet/service/fleet.service";
 import losService from "../levelOfService/service/los.service";
+import spaceTypeService from "../spaceType/service/spaceType.service";
+import fundingSourceService from "../fundingSource/service/fs.service";
 
 
 export function useFleetExtras() {
@@ -45,7 +47,7 @@ export function useFleetExtras() {
   useEffect(() => {
     async function fetchFundingSources() {
       try {
-        const response = await fleetService.getFundingSourec();
+        const response = await fundingSourceService.getFundingSourec();
         const formatted = response?.results?.map(source => ({
           label: source.displayName,
           value: source._id,
@@ -64,7 +66,7 @@ export function useFleetExtras() {
   useEffect(() => {
     async function fetchSpaceTypes() {
       try {
-        const response = await fleetService.getSpaceTypes();
+        const response = await spaceTypeService.getSpaceTypes();
         setSpaceTypeOptions(response || []);
       } catch (error) {
         console.error("Space Type fetch failed:", error);

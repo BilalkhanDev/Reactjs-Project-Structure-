@@ -1,5 +1,6 @@
 export const getStatusColor = (status) => {
-    switch (status?.toLowerCase()) {
+const statusStr = String(status || '').toLowerCase();
+    switch (statusStr) {
         case 'active':
         return 'lime'
         case 'inactive':

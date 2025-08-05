@@ -91,7 +91,7 @@ const fleetService = {
 
   async addIssues(payload) {
     try {
-      const resp = await apiMultipart.post("issue/create", payload);
+      const resp = await apiMultipart.post("issue", payload);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);
@@ -128,16 +128,6 @@ const fleetService = {
     }
   },
 
-  async getFundingSourec() {
-    try {
-      const resp = await api.get("common/fs");
-      return resp.data;
-    } catch (error) {
-      console.error("Fleet Fetch Failed", error);
-      throw error;
-    }
-  },
-
   async getServiceArea() {
     try {
       const resp = await api.get("common/service-area");
@@ -148,16 +138,7 @@ const fleetService = {
     }
   },
 
-  async getSpaceTypes() {
-    
-    try {
-      const resp = await api.get("common/space-type");
-      return resp.data;
-    } catch (error) {
-      console.error("Fleet Fetch Failed", error);
-      throw error;
-    }
-  },
+
 
   async getVendor() {
     try {
