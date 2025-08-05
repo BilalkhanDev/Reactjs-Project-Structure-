@@ -47,7 +47,7 @@ const AppRoutes = (
       {/* Driver routes */}
       <Route path="drivers" element={<DriverList/>} />
       <Route path="drivers/add" element={< DriverForm/>}/>
-     <Route path="drivers/:driverId/edit" element={<DriverForm />} />
+     <Route path="drivers/:id" element={<DriverForm />} />
      {/* Document routes */}
      <Route path="documents" element={<Document/>} />
      {/* ServiceTaskList routes */}
@@ -65,6 +65,7 @@ const AppRoutes = (
       <Route path="vendors/add" element={<VendorForm/>} />
       <Route path='service-area' element={<ServiceAreaList />} />
       <Route path='service-area/add' element={< ServiceAreaForm/>} />
+      <Route path='service-area/edit/:id' element={< ServiceAreaForm/>} />
       <Route path='equipments' element={<EquipmentsList />} />
       <Route path='equipments/add' element={< EquipmentsForm/>} />
       {/* Funding Source */}

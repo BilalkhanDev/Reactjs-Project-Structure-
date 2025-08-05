@@ -1,8 +1,9 @@
+import { useEffect, useState } from "react";
 import {
-  EyeIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  MagnifyingGlassIcon
+  MagnifyingGlassIcon,
+  PencilSquareIcon,
 } from "@heroicons/react/24/outline";
 import {
   Table,
@@ -13,69 +14,92 @@ import {
   TableRow,
 } from "components/table";
 import { NavLink } from "react-router-dom";
-import { Checkbox, CheckboxField } from 'components/checkbox';
-import { Input, InputGroup } from 'components/input';
+import { Input, InputGroup } from "components/input";
+import { Select } from "components/select";
 import { StatusBadge } from "components/badges/StatusBadge";
-import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import TableSkeleton from "components/skeltons/tableSkelton";
 import TableNoData from "components/no-data-palceholders/NoTableData";
-import { Select } from "components/select";
+import driverService from "./service/driver.service";
 
-const DriverListTable = ({ drivers,loading }) => {
+const DriverListTable = () => {
+  const [drivers, setDrivers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const header = [
-
     "Name",
     "Contact No.",
     "Service Area(s)",
+    "Email",
+    "Address",
+    "Zip Code",
     "Created At",
-    "Status",
-    "Action"
+    "Action",
   ];
 
-   return (
-    <>
-       {/* Filters Row */}
-    <div className="mb-4 bg-gray-100 p-4 rounded-md">
-      <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
-        <div className="flex gap-2 flex-wrap items-center">
-          <InputGroup>
-            <MagnifyingGlassIcon />
-            <Input name="search" placeholder="Search&hellip;" aria-label="Search" />
-          </InputGroup>
-        </div>
+  // Fetch drivers
+  const fetchDrivers = async () => {
+    try {
+      setLoading(true);
+      const res = await driverService.getAllDrivers();
+      setDrivers(res?.results || []);
+    } catch (error) {
+      console.error("Failed to fetch drivers:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        <div className="flex items-center gap-4">
-           <div className="flex items-center gap-2">
-            <Select
-              // value={statusFilter}
-              // onChange={(e) => setStatusFilter(e.target.value)}
-            >
+  useEffect(() => {
+    fetchDrivers();
+  }, []);
+  
+
+  return (
+    <>
+      {/* Filters */}
+      <div className="mb-4 bg-gray-100 p-4 rounded-md">
+        <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
+          <div className="flex gap-2 flex-wrap items-center">
+            <InputGroup>
+              <MagnifyingGlassIcon />
+              <Input name="search" placeholder="Search…" aria-label="Search" />
+            </InputGroup>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <Select>
               <option value="">Select Status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </Select>
-          </div>
-          {/* Pagination Controls */}
-          <div className="flex items-center text-sm gap-2">
-            <span className="text-gray-600">
-              1 – {drivers.length} of {drivers.length}
-            </span>
-            <button className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50" disabled>
-              <ChevronLeftIcon className="size-4" />
-            </button>
-            <button className="w-8 h-8 flex items-center justify-center border rounded">
-              <ChevronRightIcon className="size-4" />
-            </button>
+
+            {/* Pagination */}
+            <div className="flex items-center text-sm gap-2">
+              <span className="text-gray-600">
+                1 – {drivers.length} of {drivers.length}
+              </span>
+              <button
+                className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+                disabled
+              >
+                <ChevronLeftIcon className="size-4" />
+              </button>
+              <button className="w-8 h-8 flex items-center justify-center border rounded">
+                <ChevronRightIcon className="size-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-      {/* Table or Skeleton */}
+      {/* Table */}
       {loading ? (
-        <TableSkeleton columns={6} rows={5} />
+        <TableSkeleton columns={8} rows={5} />
       ) : (
-        <Table bleed className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full">
+        <Table
+          bleed
+          className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full"
+        >
           <TableHead>
             <TableRow>
               {header.map((item, index) => (
@@ -85,27 +109,48 @@ const DriverListTable = ({ drivers,loading }) => {
               ))}
             </TableRow>
           </TableHead>
+
           <TableBody>
             {drivers.length > 0 ? (
               drivers.map((driver) => (
                 <TableRow key={driver._id}>
-                  <TableCell>{driver.name}</TableCell>
-                  <TableCell>{driver.contactNumber}</TableCell>
-                  <TableCell>{driver.serviceArea}</TableCell>
-                  <TableCell>{driver.createAt}</TableCell>
                   <TableCell>
-                    <StatusBadge action={driver.status} />
+                    {`${driver.firstName || ""} ${driver.lastName || ""}`}
                   </TableCell>
+                  <TableCell>{driver.contactNumber || "-"}</TableCell>
                   <TableCell>
-                    <NavLink to={`/drivers/${driver._id}/edit`}>
-                      <PencilSquareIcon height={20} width={20} className="w-5 h-5 text-zinc-500 cursor-pointer" />
+                    {Array.isArray(driver.serviceAreas)
+                      ? driver.serviceAreas.map((a) => a.name || a).join(", ")
+                      : driver.serviceArea || "-"}
+                  </TableCell>
+                  <TableCell>{driver.email || "-"}</TableCell>
+                  <TableCell>{driver.address || "-"}</TableCell>
+                  <TableCell>{driver.zipcode || "-"}</TableCell>
+                  <TableCell>
+                    {driver.startDate
+                      ? new Date(driver.startDate).toLocaleDateString()
+                      : "-"}
+                  </TableCell>
+                  {/* <TableCell>
+                    <StatusBadge action={driver.status || "active"} />
+                  </TableCell> */}
+                  <TableCell>
+                    <NavLink to={`/drivers/${driver._id}`}>
+                      <PencilSquareIcon
+                        height={20}
+                        width={20}
+                        className="w-5 h-5 text-zinc-500 cursor-pointer"
+                      />
                     </NavLink>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={header.length} className="text-center text-zinc-400">
+                <TableCell
+                  colSpan={header.length}
+                  className="text-center text-zinc-400"
+                >
                   <TableNoData />
                 </TableCell>
               </TableRow>
@@ -118,4 +163,3 @@ const DriverListTable = ({ drivers,loading }) => {
 };
 
 export default DriverListTable;
-

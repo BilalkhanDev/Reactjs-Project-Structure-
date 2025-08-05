@@ -8,7 +8,7 @@ import { Formik, Form, ErrorMessage } from "formik";
 import Spinner from "components/spinner.jsx";
 import DatePicker from "react-datepicker";
 import { useNavigate, useParams } from "react-router-dom";
-import fleetService from "../fleet/service/fleet.service";
+import driverService from "../driver/service/driver.service";
 
 // Dummy Dropdown Data
 const genders = ["Male","Female","Other"];
@@ -31,11 +31,12 @@ const validationSchema = Yup.object({
   garageAddress: Yup.string().required("Garage Address is required"),
 });
 
-const DriverForm = (initialData) => {
-  const { driverId } = useParams();
-  const navigate = useNavigate();
 
-  const [formValues, setFormValues] = useState({
+const DriverForm = () => {
+    const { id } = useParams();
+    const navigate = useNavigate();
+
+    const [formValues, setFormValues] = useState({
       firstName: "",
       lastName: "",
       gender: "",
@@ -44,51 +45,73 @@ const DriverForm = (initialData) => {
       startDate: "",
       endDate: "",
       license: "",
-      email:"",
+      email: "",
       contactNumber: "",
       serviceArea: "",
-      garageAddress: ""
-  });
+      garageAddress: "",
+      status: "",
+    });
+    const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (initialData) {
-        setFormValues(prev => {
-        const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
-        return isSame ? prev : initialData;
-        });
-    }
-  }, [initialData]);
-  
-  const handleSubmit = async (values, { resetForm }) => {
-    const payload = {
-      firstName: values.firstName,
+    useEffect(() => {
+      if (id) {
+        setLoading(true);
+        driverService.getDriverById(id)
+          .then((res) => {
+            setFormValues({
+              firstName: res.firstName || "",
+              lastName: res.lastName || "",
+              gender: res.gender || "",
+              address: res.address || "",
+              contactNumber: res.contactNumber || "",
+              startDate: res.startDate || "",
+              endDate: res.endDate || "",
+              license: res.license || "",
+              email: res.email || "",
+              serviceArea: res.serviceArea || "",
+              zipcode: res.zipcode || "",
+              garageAddress: res.garageAddress || "",
+              status: res.status || "active",
+            });
+          })
+          .finally(() => setLoading(false));
+      }
+    }, [id]);
+
+      const handleSubmit = async (values, { resetForm }) => {
+      const payload = {
+        firstName: values.firstName,
         lastName: values.lastName,
         gender: values.gender,
+        addvaluess: values.addvaluess,
         address: values.address,
+        contactNumber: values.contactNumber,
         startDate: values.startDate,
-        startDate: values.startDate,
+        endDate: values.endDate,
         license: values.license,
         email: values.email,
-        contactNumber: values.contactNumber,
         serviceArea: values.serviceArea,
+        zipcode: values.zipcode,
         garageAddress: values.garageAddress,
+        status: values.status || "active",
+      };
+
+      console.log("Submitting Payload:", payload);
+
+      try {
+        if (formValues.id) {
+          await driverService.updateDriverById(formValues.id, payload);
+        } else {
+          await driverService.createDriver(payload);
+        }
+
+        resetForm();
+        navigate("/drivers");
+      } catch (error) {
+        console.error("Error submitting service data:", error.response?.data || error);
+      }
     };
 
-  
-    try {
-      if (driverId) {
-        console.log("Updating driver with ID:", driverId);
-        await fleetService.updateDriverById(driverId, payload);
-      } else {
-        console.log("Creating new driver");
-        await fleetService.createDriver(payload);
-      }
-      resetForm({ values: "" });
-      navigate("/drivers");
-    } catch (error) {
-      console.error("Error submitting driver data:", error);
-  }
-};
 
 
   return (
@@ -98,6 +121,7 @@ const DriverForm = (initialData) => {
         initialValues={formValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
+        enableReinitialize
       >
         {({ values, handleChange, setFieldValue, isSubmitting }) => (
           <Form className="grid grid-cols-2 gap-4">
