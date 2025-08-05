@@ -5,8 +5,8 @@ import { Button } from 'components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { useNavigate } from "react-router";
-import fleetService from '../../service/fleet.service';
 import Spinner from "../../../../theme/components/spinner";
+import specificationService from '../../service/specification.service';
 
 
 
@@ -56,7 +56,7 @@ export default function FuelForm({ initialData = {}, fleetId }) {
 
 
       try {
-        const resp=  await fleetService.addFuelAndOil(fleetId, payload);      
+        const resp=  await specificationService.updateSpecification(fleetId, payload);      
         setFormValues(values);
         resetForm();
         navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
@@ -75,6 +75,7 @@ export default function FuelForm({ initialData = {}, fleetId }) {
           initialValues={formValues}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
+          enableReinitialize
         >
           {({ values, handleChange, isSubmitting }) => (
             <Form>
