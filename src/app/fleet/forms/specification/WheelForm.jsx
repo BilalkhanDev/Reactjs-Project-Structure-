@@ -8,8 +8,8 @@ import * as Yup from 'yup';
 import { useNavigate } from "react-router";
 import { driverTypes, brakeSystems } from "../../../../constant";
 import { capitalize } from "utils";
-import fleetService from "../../service/fleet.service";
 import Spinner from '../../../../theme/components/spinner'
+import specificationService from "../../service/specification.service";
 
 
 
@@ -76,7 +76,7 @@ const WheelForm = ({ initialData = {}, fleetId }) => {
 
 
     try {
-        const resp=  await fleetService.addWheelAndTire(fleetId, payload);      
+        const resp=  await specificationService.updateSpecification(fleetId, payload);      
         setFormValues(values);
         resetForm();
         navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
@@ -94,6 +94,7 @@ const WheelForm = ({ initialData = {}, fleetId }) => {
                     initialValues={formValues}
                     validationSchema={validationSchema}
                     onSubmit={handleSubmit}
+                    enableReinitialize
             >
             {({ values, handleChange, isSubmitting }) => (
             <Form>

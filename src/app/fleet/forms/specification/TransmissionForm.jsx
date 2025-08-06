@@ -7,9 +7,9 @@ import { Select } from "components/select.jsx";
 import { Formik, Form, ErrorMessage } from 'formik';
 import { capitalize } from 'utils/stringUtlis.js';
 import * as Yup from 'yup';
-import fleetService from '../../service/fleet.service.js';
 import { transmissionTypes } from '../../../../constant/index.js';
 import Spinner from '../../../../theme/components/spinner.jsx'
+import specificationService from '../../service/specification.service.js';
 
 
 
@@ -51,7 +51,7 @@ const TransmissionForm = ({  initialData = {}, fleetId }) => {
     };
 
     try {
-      const resp=  await fleetService.addTransmission(fleetId, payload);   
+      const resp=  await specificationService.updateSpecification(fleetId, payload);   
       setFormValues(values);
       resetForm();
      navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
@@ -70,6 +70,7 @@ const TransmissionForm = ({  initialData = {}, fleetId }) => {
         initialValues={formValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
+        enableReinitialize
       >
         {({ values, handleChange, isSubmitting }) => (
           <Form>

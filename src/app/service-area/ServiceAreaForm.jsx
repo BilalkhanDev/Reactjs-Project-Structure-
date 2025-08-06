@@ -9,6 +9,7 @@ import { Select } from "components/select";
 import serviceAreaService from './service/serviceArea.service';
 import { useNavigate } from 'react-router';
 import { useParams } from "react-router-dom";
+import { Textarea } from 'components/textarea';
 
 const validationSchema = Yup.object({
   title: Yup.string().required('Title is required'),
@@ -77,16 +78,16 @@ export default function ServiceAreaForm() {
       onSubmit={handleSubmit}
     >
       {({ values, handleChange, isSubmitting, setFieldValue }) => (
-        <Form>
-          <div>
-            <h2 className="text-2xl font-semibold py-6">Service Area</h2>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+        <Form className="max-w-4xl p-6 bg-white shadow-md rounded-xl overflow-hidden border border-gray-100"> 
+          
+          <h2 className="text-2xl font-semibold">Add</h2>
+          
+          <div className="grid grid-cols-2 gap-6 mt-6">
             
-            {/* Name */}
-            <div>   
+            {/* Title */}
+            <div>
               <Field>
-                <Label>Name</Label>
+                <Label className="font-medium mb-1 block">Title</Label>
                 <Input
                   type="text"
                   name="title"
@@ -101,46 +102,10 @@ export default function ServiceAreaForm() {
               </Field>
             </div>
 
-            {/* Description */}
-            <div>   
-              <Field>
-                <Label>Description</Label>
-                <Input
-                  type="text"
-                  name="description"
-                  value={values.description}
-                  onChange={handleChange}
-                />
-                <ErrorMessage
-                  name="description"
-                  component="div"
-                  className="text-red-500 text-xs mt-1"
-                />
-              </Field>
-            </div>
-  
-            {/* Zip Codes */}
-            <div>
-              <Field>
-                <Label>Zip Code</Label>
-                <Input
-                  type="text"
-                  name="zipCodes"
-                  value={values.zipCodes}
-                  onChange={handleChange}
-                />
-                <ErrorMessage
-                  name="zipCodes"
-                  component="div"
-                  className="text-red-500 text-xs mt-1"
-                />
-              </Field>
-            </div>
-  
             {/* Status */}
             <div>
               <Field>
-                <Label>Status</Label>
+                <Label className="font-medium mb-1 block">Status</Label>
                 <Select
                   name="isActive"
                   value={values.isActive || ""} 
@@ -159,7 +124,48 @@ export default function ServiceAreaForm() {
             </div>
           </div>
 
-          <div className="col-span-2 flex justify-end pt-6 space-x-3">
+          {/* Description */}
+          <div className="mt-6">
+            <Field>
+              <Label className="font-medium mb-1 block">Description</Label>
+              <Textarea
+                name="description"
+                rows={3}
+                value={values.description}
+                onChange={handleChange}
+              />
+              <ErrorMessage
+                name="description"
+                component="div"
+                className="text-red-500 text-xs mt-1"
+              />
+            </Field>
+          </div>
+
+          {/* Zip Code */}
+          <div className="mt-6 border border-dashed border-gray-300 rounded-lg p-4">
+            <Field>
+              <Label className="font-medium mb-1 block">Zip Code</Label>
+              <div className="flex gap-3">
+                <Input
+                  type="text"
+                  name="zipCodes"
+                  value={values.zipCodes}
+                  onChange={handleChange}
+                  className="flex-1"
+                />
+                <Button type="button" variant="secondary">Add</Button>
+              </div>
+              <ErrorMessage
+                name="zipCodes"
+                component="div"
+                className="text-red-500 text-xs mt-1"
+              />
+            </Field>
+          </div>
+
+          {/* Submit */}
+          <div className="flex justify-end mt-6">
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <div className="flex items-center space-x-2">
@@ -174,5 +180,6 @@ export default function ServiceAreaForm() {
         </Form>
       )}
     </Formik>
+
   );
 }

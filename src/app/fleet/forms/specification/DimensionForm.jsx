@@ -5,17 +5,19 @@ import { Input } from 'components/input';
 import { Button } from 'components/button';
 import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import fleetService from '../../service/fleet.service';
 import Spinner from '../../../../theme/components/spinner'
+import specificationService from '../../service/specification.service';
 
 
 const validationSchema = Yup.object({
     width: Yup.string().required('Width is required'),
     height: Yup.string().required('Height is required'),
     length: Yup.string().required('Length is required'),
-    groundClearance: Yup.string().required('Ground Clearance is required'),
-    bedLength: Yup.string().required('Bed Length is required'),
-    rampWidth: Yup.string().required('Ramp Width is required'),
+    interior_vol: Yup.string().required('Interior Volume is required'),
+    passenger_vol: Yup.string().required('Passenger Volume is required'),
+    cargo_vol: Yup.string().required('Cargo Volume is required'),
+    ground_clearance: Yup.string().required('Ground Clearance is required'),
+    bed_length: Yup.string().required('Bed Length is required'),
 });
 
 export default function DimensionForm({ initialData = {}, fleetId }) {
@@ -25,9 +27,11 @@ export default function DimensionForm({ initialData = {}, fleetId }) {
     width: '',
     height: '',
     length: '',
-    groundClearance: '',
-    bedLength: '',
-    rampWidth: '',
+    interior_vol: '',
+    passenger_vol: '',
+    cargo_vol: '',
+    ground_clearance: '',
+    bed_length: '',
   });
 
 
@@ -49,14 +53,14 @@ export default function DimensionForm({ initialData = {}, fleetId }) {
         interior_vol: values.interior_vol,
         passenger_vol: values.passenger_vol,
         cargo_vol: values.cargo_vol,
-        groundClearance: values.groundClearance,
-        bedLength: values.bedLength,
+        ground_clearance: values.ground_clearance,
+        bed_length: values.bed_length,
       },
     };
 
 
     try {
-      const resp=  await fleetService.addDimension(fleetId, payload);      
+      const resp=  await specificationService.updateSpecification(fleetId, payload);      
       setFormValues(values);
       resetForm();
       navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
@@ -76,6 +80,7 @@ export default function DimensionForm({ initialData = {}, fleetId }) {
         initialValues={formValues}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
+        enableReinitialize
       >
         {({ values, handleChange, isSubmitting }) => (
           <Form>
@@ -199,12 +204,12 @@ export default function DimensionForm({ initialData = {}, fleetId }) {
                   </div>
                   <Input
                     type="text"
-                    name="groundClearance"
-                    value={values.groundClearance}
+                    name="ground_clearance"
+                    value={values.ground_clearance}
                     onChange={handleChange}
                   />
                   <ErrorMessage
-                    name="groundClearance"
+                    name="ground_clearance"
                     component="div"
                     className="text-red-500 text-xs mt-1"
                   />
@@ -219,32 +224,12 @@ export default function DimensionForm({ initialData = {}, fleetId }) {
                   </div>
                   <Input
                     type="text"
-                    name="bedLength"
-                    value={values.bedLength}
+                    name="bed_length"
+                    value={values.bed_length}
                     onChange={handleChange}
                   />
                   <ErrorMessage
-                    name="bedLength"
-                    component="div"
-                    className="text-red-500 text-xs mt-1"
-                  />
-                </Field>
-              </div>
-
-              <div>
-                <Field>
-                  <div className='flex gap-1 items-center'>
-                    <Label>Ramp Width</Label>
-                    <span className='text-gray-400 font-semibold text-xs'>(mm)</span>
-                  </div>
-                  <Input
-                    type="text"
-                    name="rampWidth"
-                    value={values.rampWidth}
-                    onChange={handleChange}
-                  />
-                  <ErrorMessage
-                    name="rampWidth"
+                    name="bed_length"
                     component="div"
                     className="text-red-500 text-xs mt-1"
                   />

@@ -15,7 +15,7 @@ export function useFleetExtras() {
       try {
         const response = await fleetService.getServiceArea();
         const formatted = response?.results?.map(area => ({
-          label: area.name,
+          label: area.title,
           value: area._id,
           color: "#007bff",
         }));
@@ -49,7 +49,7 @@ export function useFleetExtras() {
       try {
         const response = await fundingSourceService.getFundingSourec();
         const formatted = response?.results?.map(source => ({
-          label: source.displayName,
+          label: source.title,
           value: source._id,
           color: "#6c5ce7",
         }));
@@ -77,21 +77,19 @@ export function useFleetExtras() {
 
   // Equipments
 
+const [selectedEquipments, setSelectedEquipments] = useState([]);
 const [equipmentOptions, setEquipmentOptions] = useState([]);
 
 useEffect(() => {
   async function fetchEquipments() {
     try {
       const response = await fleetService.getEquipments();
-      if (Array.isArray(response)) {
-        const formatted = response?.results?.map((item) => ({
-          label: item.title,
-          value: item._id,
-        }));
-        setEquipmentOptions(formatted);
-      } else {
-        console.error("Invalid equipment format:", response);
-      }
+      const formatted = response?.results?.map((item) => ({
+        label: item.title,
+        value: item._id,
+        color: "#0984e3", 
+      }));
+      setEquipmentOptions(formatted);
     } catch (error) {
       console.error("Equipment fetch failed:", error);
     }

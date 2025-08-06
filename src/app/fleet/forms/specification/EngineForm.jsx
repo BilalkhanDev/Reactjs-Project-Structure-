@@ -8,8 +8,8 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import {capitalize} from "../../../../utils";
 import { fuelInductions, campTypes, blockTypes, aspirations } from "../../../../constant";
-import fleetService from "../../service/fleet.service";
 import Spinner from "../../../../theme/components/spinner";
+import specificationService from "../../service/specification.service";
 
 const validationSchema = Yup.object({
     engineSummary: Yup.string().required('Engine Summary is required'),
@@ -62,6 +62,7 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
     const payload = {
       engine: {
         engineSummary: values.engineSummary,
+        engineBrand: values.engineBrand,
         aspiration: values.aspiration,
         blockType: values.blockType,
         bore: values.bore,
@@ -80,7 +81,7 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
 
 
     try {
-      const resp=  await fleetService.addEngine(fleetId, payload);      
+      const resp=  await specificationService.updateSpecification(fleetId, payload);      
       setFormValues(values);
       resetForm();
       navigate(`/fleets/${fleetId}`, { state: { tabIndex: 1 } });
@@ -99,6 +100,7 @@ const EngineForm = ({  initialData = {}, fleetId }) => {
             initialValues={formValues}
             validationSchema={validationSchema}
             onSubmit={handleSubmit}
+            enableReinitialize
         >
         {({ values, handleChange, isSubmitting }) => (
         <Form>

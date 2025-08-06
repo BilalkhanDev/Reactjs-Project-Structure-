@@ -19,7 +19,6 @@ const SpecificationDetails = () => {
     weight: {},
     wheel: {},
     fuel: {},
-    wheelAndTire: {},
     performance: {},
     dimension: {},
   });
@@ -31,15 +30,14 @@ const SpecificationDetails = () => {
       const specificationResponse = await fleetService.getFleetsSpecifications(fleetId);
 
      setBasicDetails(overviewResponse?.results|| {});
-      const specs = specificationResponse?.results|| {};
       setSpecification({
-        engine: specs?.engine || {},
-        transmission: specs?.transmission || {},
-        weight: specs?.weight || {},
-        wheel: specs?.wheel || {},
-        fuel: specs?.fuel || {},
-        wheelAndTire: specs?.wheelAndTire || {},
-        performance: specs?.performance || {},
+        engine: specificationResponse?.engine || {},
+        transmission: specificationResponse?.transmission || {},
+        weight: specificationResponse?.weight || {},
+        wheel: specificationResponse?.wheel || {},
+        fuel: specificationResponse?.fuel || {},
+        performance: specificationResponse?.performance || {},
+        dimension: specificationResponse?.dimension || {},
       });
       setLoading(false)
 
@@ -112,11 +110,11 @@ const SpecificationDetails = () => {
     });
   };
 
-  const onEditDimension = (performanceData) => {
+  const onEditDimension = (dimensionData) => {
     navigate(`/fleets/${fleetId}/edit`, {
       state: {
-        tabIndex: 6,
-        performanceData,
+        tabIndex: 7,
+        dimensionData,
       },
     });
   };
@@ -145,7 +143,7 @@ const SpecificationDetails = () => {
                   </div>
                   <div class="flex justify-between px-4 py-2">
                     <div class="text-xs leading-tight font-medium text-zinc-950">Brand</div>
-                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.brand || "-"}</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.engine?.engineBrand || "-"}</div>
                   </div>
                   <div class="flex justify-between px-4 py-2">
                     <div class="text-xs leading-tight font-medium text-zinc-950">Aspiration</div>
@@ -389,15 +387,11 @@ const SpecificationDetails = () => {
                   </div>
                   <div class="flex justify-between px-4 py-2">
                     <div class="text-xs leading-tight font-medium text-zinc-950">Ground Clearance</div>
-                    <div class="text-xs leading-tight text-zinc-500">{specification?.dimension?.groundClearance || "-"}</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.dimension?.ground_clearance || "-"}</div>
                   </div>
                   <div class="flex justify-between px-4 py-2">
                     <div class="text-xs leading-tight font-medium text-zinc-950">Bed Length</div>
-                    <div class="text-xs leading-tight text-zinc-500">{specification?.dimension?.bedLength || "-"}</div>
-                  </div>
-                  <div class="flex justify-between px-4 py-2">
-                    <div class="text-xs leading-tight font-medium text-zinc-950">Ramp Width</div>
-                    <div class="text-xs leading-tight text-zinc-500">{specification?.dimension?.rampWidth || "-"}</div>
+                    <div class="text-xs leading-tight text-zinc-500">{specification?.dimension?.bed_length || "-"}</div>
                   </div>
                 </div>
               </div>
