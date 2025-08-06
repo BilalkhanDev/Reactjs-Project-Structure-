@@ -30,7 +30,7 @@ const FleetListTable = ({ fleets }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedFleet, setSelectedFleet] = useState(null);
   const header = [
-    "",
+    "Actions",
     "Name",
     "Operator",
     "Year",
@@ -41,7 +41,6 @@ const FleetListTable = ({ fleets }) => {
     "Group",
     "Current Meter",
     "License Plate",
-    "Actions",
   ];
 
   const handleOpenModal = (fleet) => {
@@ -59,7 +58,7 @@ const handleCloseModal = () => {
   : fleets.results;
   return (
     <>
-      <div className="mb-4 bg-gray-100 p-4 rounded-md">
+      <div className="mb-4 bg-gray-100 p-3 rounded-md">
         {/* Tabs */}
         <div className="flex items-center justify-between pb-2">
           <div className="flex gap-4 text-sm font-medium text-gray-600">
@@ -205,29 +204,30 @@ const handleCloseModal = () => {
       >
         <TableHead>
           <TableRow>
-            <TableHeader className="first:pl-5">
-              <CheckboxField>
-                <Checkbox name="discoverability" value="show_on_events_page" />
-              </CheckboxField>
-            </TableHeader>
-            {header.slice(1).map((item, index) => (
-              <TableHeader key={index} className="text-left">
-                {item}
-              </TableHeader>
-            ))}
-          </TableRow>
+              {header.map((item, index) => (
+                <TableHeader
+                  key={index}
+                  className={
+                    item === "Actions"
+                      ? "text-center w-20"
+                      : item === "Status"
+                      ? "text-center w-24"
+                      : "text-left"
+                  }
+                >
+                  {item}
+                </TableHeader>
+              ))}
+            </TableRow>
         </TableHead>
         <TableBody>
           {filteredFleets && filteredFleets.length > 0 ? (
             filteredFleets?.map((fleet) => (
               <TableRow key={fleet._id}>
-                <TableCell className="first:pl-5">
-                  <CheckboxField>
-                    <Checkbox
-                      name="discoverability"
-                      value="show_on_events_page"
-                    />
-                  </CheckboxField>
+                <TableCell>
+                  <NavLink to={`/fleets/${fleet._id}`}>
+                    <EyeIcon className="cursor-pointer mx-auto size-5" />
+                  </NavLink>
                 </TableCell>
                 <TableCell className="font-medium flex items-center gap-2">
                   {fleet?.imageUrl ? (
@@ -268,11 +268,6 @@ const handleCloseModal = () => {
                 <TableCell>{fleet?.group || "St pauls"}</TableCell>
                 <TableCell>{fleet?.realOdometer || "0 mi"}</TableCell>
                 <TableCell>{fleet?.driverCarNumber || ""}</TableCell>
-                <TableCell>
-                  <NavLink to={`/fleets/${fleet._id}`}>
-                    <EyeIcon className="cursor-pointer size-5" />
-                  </NavLink>
-                </TableCell>
               </TableRow>
             ))
           ) : (
