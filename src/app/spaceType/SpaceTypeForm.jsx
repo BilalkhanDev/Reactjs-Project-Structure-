@@ -104,9 +104,6 @@ const SpaceTypeForm = () => {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">
-            {spaceTypeId ? "Edit" : "Add"}
-        </h2>
       {loading ? (
         <Spinner />
       ) : (
@@ -116,8 +113,11 @@ const SpaceTypeForm = () => {
           onSubmit={handleSubmit}
         >
           {({ values, handleChange, isSubmitting }) => (
-            <Form className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <Form className="p-6 bg-white shadow-md rounded-xl overflow-hidden border border-gray-100">
+              <h2 className="text-2xl font-bold mb-6">
+                {spaceTypeId ? "Edit" : "Add"}
+              </h2>
+              <div className="grid grid-cols-2 gap-6 mt-6">
                 <Field>
                   <Label>Level Of Service</Label>
                   <Select name="los" value={values.los} onChange={handleChange}>
@@ -165,6 +165,8 @@ const SpaceTypeForm = () => {
                     className="text-red-500 text-xs mt-1"
                   />
                 </Field>
+
+                {/* UnLoad Time */}
                 <Field>
                   <Label>UnLoad Time</Label>
                   <Input
@@ -179,34 +181,35 @@ const SpaceTypeForm = () => {
                     className="text-red-500 text-xs mt-1"
                   />
                 </Field>
-                <Field>
-                  <Label>Status</Label>
-                  <Select
-                    name="isActive"
-                    value={values.isActive}
-                    onChange={handleChange}
-                  >
-                    <option value="" disabled>
-                      Select Status
-                    </option>
-                    <option value="true">Active</option>
-                    <option value="false">Inactive</option>
-                  </Select>
-                  <ErrorMessage
-                    name="isActive"
-                    component="div"
-                    className="text-red-500 text-xs mt-1"
-                  />
-                </Field>
-                <div className="col-span-1">
+                <div className="flex flex-col gap-6">
                   <Field>
-                    <Label>Description</Label>
+                    <Label>Status</Label>
+                    <Select
+                      name="isActive"
+                      value={values.isActive}
+                      onChange={handleChange}
+                    >
+                      <option value="" disabled>
+                        Select Status
+                      </option>
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
+                    </Select>
+                    <ErrorMessage
+                      name="isActive"
+                      component="div"
+                      className="text-red-500 text-xs mt-1"
+                    />
+                  </Field>
+
+                  {/* Description below Status, same width */}
+                  <Field>
+                    <Label className="font-medium mb-1 block">Description</Label>
                     <Textarea
                       name="description"
-                      placeholder="Enter Description"
+                      rows={3}
                       value={values.description}
                       onChange={handleChange}
-                      rows={2}
                     />
                     <ErrorMessage
                       name="description"
@@ -215,8 +218,9 @@ const SpaceTypeForm = () => {
                     />
                   </Field>
                 </div>
-              </div>
 
+              </div>
+              {/* Submit Button */}
               <div className="flex justify-end space-x-2 pt-4">
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? (

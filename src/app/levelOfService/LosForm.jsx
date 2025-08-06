@@ -72,9 +72,6 @@ const LosForm = () => {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">
-        {losId ? "Edit" : "Add"}
-      </h2>
 
       {loading ? (
         <Spinner />
@@ -86,8 +83,11 @@ const LosForm = () => {
           onSubmit={handleSubmit}
         >
           {({ values, handleChange, isSubmitting }) => (
-            <Form className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <Form className="max-w-4xl p-6 bg-white shadow-md rounded-xl overflow-hidden border border-gray-100">
+              <h2 className="text-2xl font-bold mb-6">
+                {losId ? "Edit" : "Add"}
+              </h2>
+              <div className="grid grid-cols-2 gap-6 mt-6">
                 <Field>
                   <Label>Title</Label>
                   <Input
@@ -122,8 +122,9 @@ const LosForm = () => {
                     className="text-red-500 text-xs mt-1"
                   />
                 </Field>
+              </div>
 
-                <div className="col-span-1">
+                <div className="mt-6">
                   <Field>
                     <Label>Description</Label>
                     <Textarea
@@ -140,7 +141,6 @@ const LosForm = () => {
                     />
                   </Field>
                 </div>
-              </div>
 
               <div className="flex justify-end space-x-2 pt-4">
                 <Button type="submit" disabled={isSubmitting}>
