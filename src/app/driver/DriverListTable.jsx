@@ -107,13 +107,9 @@ const DriverListTable = () => {
           </TableHead>
 
           <TableBody>
-            {drivers?.results?.length > 0 ? (
-              drivers?.results?.map((driver) => (
+            {drivers?.length > 0 ? (
+              drivers?.map((driver) => (
                 <TableRow key={driver._id}>
-                  <TableCell>{driver.firstName}</TableCell>
-                  <TableCell>{driver.contactNumber}</TableCell>
-                  <TableCell>{driver.serviceArea}</TableCell>
-                  <TableCell>{driver.createAt}</TableCell>
                   <TableCell>
                     {`${driver.firstName || ""} ${driver.lastName || ""}`}
                   </TableCell>
