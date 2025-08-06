@@ -20,35 +20,66 @@ import { StatusBadge } from "components/badges/StatusBadge";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { Dropdown, DropdownItem, DropdownMenu,DropdownButton } from 'components/dropdown';
 import { FunnelIcon} from "@heroicons/react/24/outline";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import TableSkeleton from "components/skeltons/tableSkelton";
 import serviceAreaService from "./service/serviceArea.service";
 
 const ServiceAreaListTable = () => {
+
   const [statusFilter, setStatusFilter] = useState();
-  const navigate = useNavigate();
   const [serviceAreas, setServiceAreas] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const limit = 10;
+  const isFirstRender = useRef(true);
 
   const header = ["Actions", "Name", "Description", "Zip Code", "Status"];
 
-  useEffect(() => {
-    fetchServiceAreas();
-  }, []);
-
-  const fetchServiceAreas = async () => {
+  const fetchData = async (currentPage = 1, status = "") => {
+    setLoading(true);
     try {
-      const resp = await serviceAreaService.getAllServiceAreas();
+      const query = { limit, page: currentPage };
+      if (status) {
+        query.isActive = status === "Active" ? true : false;
+      }
+      const resp = await serviceAreaService.getAllServiceAreas(query);
       setServiceAreas(resp?.results || []);
-      console.log("res",resp,resp)
+      setTotalResults(resp?.totalResults || 0);
     } catch (error) {
-      console.error("Error fetching service areas:", error);
+      console.error("Failed to fetch LOS data", error);
+      setServiceAreas([]);
+    } finally {
+      setLoading(false);
     }
   };
-  
-  const filteredServiceArea = serviceAreas.filter((item) => {
-    if (!statusFilter) return true;
-    const status = item.isActive ? "active" : "inactive";
-    return status === statusFilter.toLowerCase();
-  });
+
+    useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      fetchData(page, statusFilter);
+    } else {
+      fetchData(page, statusFilter);
+    }
+  }, [page, statusFilter]);
+
+  const handleStatusFilterChange = (status) => {
+      setPage(1);
+      setStatusFilter(status);
+    };
+    
+    const handleNextPage = () => {
+      if (page * limit < totalResults) {
+        setPage((prev) => prev + 1);
+      }
+    };
+
+    const handlePrevPage = () => {
+      if (page > 1) {
+        setPage((prev) => prev - 1);
+      }
+    };
+
   
   return (
     <>
@@ -71,45 +102,51 @@ const ServiceAreaListTable = () => {
 
             {/* Status Filter */}
             <div className="relative">
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-white px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  {statusFilter || "Status"}
-                  <ChevronDownIcon className="ml-1 w-4 h-4" />
-                </DropdownButton>
+            <Dropdown>
+              <DropdownButton
+                outline
+                className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+              >
+                {statusFilter || "Status"}
+                <ChevronDownIcon className="ml-1 w-4 h-4" />
+              </DropdownButton>
 
-                <DropdownMenu>
-                  <DropdownItem onClick={() => setStatusFilter("Active")}>
-                    Active
-                  </DropdownItem>
-                  <DropdownItem onClick={() => setStatusFilter("Inactive")}>
-                    Inactive
-                  </DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
+              <DropdownMenu>
+                <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
             </div>
           </div>
 
           {/* Right Section: Pagination */}
           <div className="flex items-center text-sm gap-2">
-            <span className="text-gray-600">1 – 100 of 150</span>
-
-            <button
-                className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-                disabled
-            >
-                <ChevronLeftIcon className="size-4"/>
-            </button>
-            <button
-                className="w-8 h-8 flex items-center justify-center border rounded">
-                <ChevronRightIcon className="size-4" />
-            </button>
+            <span className="text-gray-600">
+            {serviceAreas.length > 0
+              ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + serviceAreas.length}`
+              : 0} of {totalResults}
+          </span>
+          <button
+            onClick={handlePrevPage}
+            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+            disabled={page === 1}
+          >
+            <ChevronLeftIcon className="size-4" />
+          </button>
+          <button
+            onClick={handleNextPage}
+            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+            disabled={page * limit >= totalResults}
+          >
+            <ChevronRightIcon className="size-4" />
+          </button>
           </div>
         </div>
       </div>
-        
+        {loading ? (
+        <TableSkeleton columns={5} rows={5} />
+      ) : (
         <Table className="border border-gray-200 w-full rounded-md">
           <TableHead className="bg-gray-50">
             <TableRow>
@@ -131,8 +168,8 @@ const ServiceAreaListTable = () => {
           </TableHead>
 
            <TableBody>
-          {filteredServiceArea.length > 0 ? (
-            filteredServiceArea.map((item) => (
+          {serviceAreas.length > 0 ? (
+            serviceAreas.map((item) => (
               <TableRow key={item._id}>
                   <TableCell>
                     <NavLink to={`/service-area/edit/${item._id}`}>
@@ -164,6 +201,7 @@ const ServiceAreaListTable = () => {
           )}
         </TableBody>
       </Table>
+      )}
     </>
   );
 };

@@ -3,9 +3,10 @@ const { api } = request;
 
 const serviceAreaService = {
   // Get All Service Areas
-  async getAllServiceAreas(limit = 10, page = 1) {
+  async getAllServiceAreas(query = {}) {
     try {
-      const resp = await api.get(`/common/service-area?limit=${limit}&page=${page}`);
+      const params = new URLSearchParams(query).toString(); 
+      const resp = await api.get(`/common/service-area?${params}`);
       return resp.data;
     } catch (error) {
       console.error("Get All Service Areas Failed", error);

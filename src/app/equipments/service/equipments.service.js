@@ -3,9 +3,10 @@ const { api } = request;
 
 const equipmentService = {
   // Get All Equipments
-  async getAllEquipments(limit = 10, page = 1) {
+  async getAllEquipments(query= {}) {
     try {
-      const resp = await api.get(`/common/equipment?limit=${limit}&page=${page}`);
+      const params = new URLSearchParams(query).toString(); 
+      const resp = await api.get(`/common/equipment?${params}`);
       return resp.data;
     } catch (error) {
       console.error("Get All Equipments Failed", error);
