@@ -94,7 +94,9 @@ export default function ServiceAreaForm() {
         return (
           <Form className="max-w-4xl p-6 bg-white shadow-md rounded-xl overflow-hidden border border-gray-100">
           
-            <h2 className="text-2xl font-semibold">Add</h2>
+            <h2 className="text-2xl font-semibold">
+              {id ? "Edit" : "Add"}
+            </h2>
 
             <div className="grid grid-cols-2 gap-6 mt-6">
             

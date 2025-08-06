@@ -105,7 +105,7 @@ const SpaceTypeForm = () => {
   return (
     <div>
       <h2 className="text-2xl font-bold mb-6">
-            {spaceTypeService ? "Edit" : "Add"}
+            {spaceTypeId ? "Edit" : "Add"}
         </h2>
       {loading ? (
         <Spinner />
