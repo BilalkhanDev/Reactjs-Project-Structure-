@@ -9,6 +9,9 @@ import Spinner from "components/spinner.jsx";
 import { useNavigate, useParams } from "react-router-dom";
 import fundingSourceService from "./service/fs.service";
 import {allZones } from "../common/extras";
+import GooglePlaceAutocomplete from "../common/GooglePlaceAutocomplete";
+import {getGoogleApiKey} from '../common/mapService/getGoogleApiKey'
+
 
 const validationSchema = Yup.object({
   title: Yup.string().required("Name is required"),
@@ -26,6 +29,8 @@ const validationSchema = Yup.object({
 });
 
 const FSForm = () => {
+  const [googleApiKey, setGoogleApiKey] = useState("");
+
   const { fsId } = useParams();
   const navigate = useNavigate();
 
@@ -43,6 +48,21 @@ const FSForm = () => {
     email: "",
     isActive: "",
   });
+
+  useEffect(() => {
+  const fetchApiKey = async () => {
+    try {
+      // const apiKey = 'AIzaSyD2HySFosBG3gNFwJdV2_yftLA5fTrJm5c'
+      const apiKey = await getGoogleApiKey();
+      setGoogleApiKey(apiKey);
+    } catch (err) {
+      console.error("Failed to load Google Maps API Key", err);
+    }
+  };
+
+  fetchApiKey();
+}, []);
+
 
   const [loading, setLoading] = useState(false);
 
@@ -124,7 +144,7 @@ const FSForm = () => {
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
         >
-          {({ values, handleChange, isSubmitting }) => (
+          {({ values, handleChange, setFieldValue, isSubmitting }) => (
             <Form className="grid grid-cols-2 gap-4">
               <Field>
                 <Label>Name</Label>
@@ -184,11 +204,38 @@ const FSForm = () => {
 
               <Field>
                 <Label>Address</Label>
-                <Input
-                  name="address.name"
-                  value={values.address.name}
-                  onChange={handleChange}
-                />
+                {googleApiKey ? (
+                  <GooglePlaceAutocomplete
+                    apiKey={googleApiKey}
+                    onPlaceSelect={(place) => {
+                      if (place && place.formatted_address) {
+                        // Set Address Name
+                        setFieldValue("address.name", place.formatted_address);
+
+                        // Extract City, State, ZipCode from place.address_components
+                        const components = place.address_components;
+
+                        const city = components.find((c) =>
+                          c.types.includes("locality")
+                        )?.long_name;
+                        const state = components.find((c) =>
+                          c.types.includes("administrative_area_level_1")
+                        )?.short_name;
+                        const zip = components.find((c) =>
+                          c.types.includes("postal_code")
+                        )?.long_name;
+
+                        if (city) setFieldValue("address.city", city);
+                        if (state) setFieldValue("address.state", state);
+                        if (zip) setFieldValue("address.zipCode", zip);
+                      }
+                    }}
+                    placeholder="Search Address"
+                    className="form-control"
+                  />
+                ) : (
+                  <div>Loading Address Field...</div> // Optional: Loader Placeholder until API key loads
+                )}
                 <ErrorMessage
                   name="address.name"
                   component="div"
