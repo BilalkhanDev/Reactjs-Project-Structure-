@@ -8,6 +8,7 @@ import DatePicker from "react-datepicker";
 import { Select } from "components/select";
 import { Button } from "../../../theme/components/button";
 import FileUpload from "../../common/FileUpload";
+import inspectionService from "../service/inspection.service";
 
 const InspectionForm = () => {
     const { inspectionId, fleetId } = useParams();
@@ -26,9 +27,9 @@ const InspectionForm = () => {
         }
     }, []);
     const fetchInspectionById = async () => {
-        const response = await fleetService.getInspectionById(inspectionId);
+        const response = await inspectionService.getInspectionById(inspectionId);
         if (!response.data) return console.error("Error fetching form");
-
+         console.log("ress",response.data)
         setSelectedInspection(response.data);
 
         const values = {};
@@ -91,31 +92,12 @@ const InspectionForm = () => {
         setValidationSchema(Yup.object().shape(shape));
     };
 
-    // const fetchInspectionById = async () => {
-    //     const response = await fleetService.getInspectionById(inspectionId);
-    //     if (!response.data) return console.error("Error fetching form");
-
-    //     setSelectedInspection(response.data);
-
-    //     const values = {};
-    //     const shape = {};
-    //     response.data.items.forEach((item) => {
-    //         values[item.itemId] = item.value || "";
-    //         if (item.required) {
-    //             shape[item.itemId] = Yup.string().required("Required");
-    //         }
-    //     });
-    //     values.fleetId = fleetId;
-    //     shape.fleetId = Yup.string().required("Fleet is required");
-
-    //     setInitialValues(values);
-    //     setValidationSchema(Yup.object().shape(shape));
-    // };
 
     const fetchFleets = async () => {
         try {
             const response = await fleetService.getFleets();
-            setFleets(response);
+          
+            setFleets(response.results);
         } catch (error) {
             console.log("Error in fetching fleets");
         }
@@ -192,8 +174,7 @@ const InspectionForm = () => {
 
         // Add simple fields
         formData.append("inspectionId", inspectionId);
-        formData.append("fleetId", values.fleetId);
-        formData.append("inspectionDate", new Date().toISOString());
+        formData.append("fleet", values.fleetId);
         formData.append(
             "inspectedBy",
             JSON.stringify({
@@ -207,34 +188,29 @@ const InspectionForm = () => {
         const itemValues = [];
 
         for (const [itemId, value] of Object.entries(values)) {
-            if (itemId === "fleetId") continue;
+            if (itemId === "fleet") continue;
 
-            // Case 1: File upload — single file in array
             if (Array.isArray(value) && value[0] instanceof File) {
                 formData.append(itemId, value[0]); // upload to backend
                 itemValues.push({ itemId }); // no value yet, file will be injected in backend
             }
-
-            // Case 2: Direct file
             else if (value instanceof File) {
                 formData.append(itemId, value);
                 itemValues.push({ itemId });
             }
-
-            // Case 3: Normal (text, number, date, etc.)
             else {
                 itemValues.push({ itemId, value });
             }
         }
         // Add itemValues JSON
         formData.append("itemValues", JSON.stringify(itemValues));
-        formData.append("status", "1");
+        formData.append("status", "active");
 
         for (const pair of formData.entries()) {
             console.log(pair[0], pair[1]);
         }
         try {
-            await fleetService.inspectionSubmission(formData)
+            await inspectionService.inspectionSubmission(formData)
             navigate(`/fleets/${fleetId}`)
         } catch (err) {
             console.error("❌ Submission failed:", err);

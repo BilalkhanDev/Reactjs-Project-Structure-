@@ -34,7 +34,7 @@ export default function VendorForm() {
         zipCode: '',
         notes: '',
         contactName: '',
-        phone: '',
+        contactPhone: '',
         email: '',
     });
 

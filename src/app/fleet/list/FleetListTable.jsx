@@ -262,10 +262,9 @@ const handleCloseModal = () => {
                   <StatusBadge action={fleet?.status} />
                 </TableCell>
                 <TableCell>
-                  {fuelTypes.find((ft) => ft.value == fleet?.fuelType)?.label ||
-                    ""}
+                  {fleet?.fuelType?.name}
                 </TableCell>
-                <TableCell>{fleet?.group || "St pauls"}</TableCell>
+                <TableCell>{fleet?.group?.name || "St pauls"}</TableCell>
                 <TableCell>{fleet?.realOdometer || "0 mi"}</TableCell>
                 <TableCell>{fleet?.driverCarNumber || ""}</TableCell>
                 <TableCell>

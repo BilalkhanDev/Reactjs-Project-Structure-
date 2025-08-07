@@ -27,6 +27,7 @@ import SpaceTypeForm from '../app/spaceType/SpaceTypeForm'
 import FSList from '../app/fundingSource/FSList'
 import FSForm from '../app/fundingSource/FSForm'
 import ServiceTaskList from '../app/serviceTask/ServiceTaskList'
+import InspectionDetails from '../app/fleet/details/InspectionDetails'
 
 
 const AppRoutes = (
@@ -44,6 +45,7 @@ const AppRoutes = (
        <Route path="fleets/:fleetId/service/:serviceId/edit" element={<ServiceForm />} />
        {/* Inspection routes */}
       <Route path="fleets/:fleetId/inspection/:inspectionId"  element={<InspectionForm />} />
+      <Route path="fleets/inspection-details/:id"  element={<InspectionDetails />} />
       {/* Driver routes */}
       <Route path="drivers" element={<DriverList/>} />
       <Route path="drivers/add" element={< DriverForm/>}/>
