@@ -61,6 +61,34 @@ export function useFleetExtras() {
     fetchFundingSources();
   }, []);
 
+  //fleet type
+  const [fleetTypOptions, setFleetTypeOptions] = useState([]);
+  useEffect(() => {
+    async function fetchFleetTypes() {
+      try {
+        const response = await fleetService.getFleetType();
+        setFleetTypeOptions(response || []);
+      } catch (error) {
+        console.error("Fleet Type fetch failed:", error);
+      }
+    }
+    fetchFleetTypes();
+  }, []);
+
+  //fleet company
+  const [fleetCompanyOptions, setFleetCompanyOptions] = useState([]);
+  useEffect(() => {
+    async function fetchFleetCompany() {
+      try {
+        const response = await fleetService.getAllFleetCompany();
+        setFleetCompanyOptions(response || []);
+      } catch (error) {
+        console.error("Fleet Type fetch failed:", error);
+      }
+    }
+    fetchFleetCompany();
+  }, []);
+
   // Space Types
   const [spaceTypeOptions, setSpaceTypeOptions] = useState([]);
   useEffect(() => {
@@ -110,6 +138,8 @@ useEffect(() => {
     fundingSourceOptions,
     spaceTypeOptions,
     equipmentOptions,
+    fleetTypOptions,
+    fleetCompanyOptions
   };
 
 
