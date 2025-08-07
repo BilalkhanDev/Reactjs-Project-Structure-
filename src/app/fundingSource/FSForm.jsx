@@ -10,7 +10,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import fundingSourceService from "./service/fs.service";
 import {allZones } from "../common/extras";
 import GooglePlaceAutocomplete from "../common/GooglePlaceAutocomplete";
-import {getGoogleApiKey} from '../common/mapService/getGoogleApiKey'
+// import {getGoogleApiKey} from '../common/mapService/getGoogleApiKey'
 
 
 const validationSchema = Yup.object({
@@ -40,6 +40,7 @@ const FSForm = () => {
     phoneNumber: "",
     address: {
       name: "",
+      coords:[],
       city: "",
       state: "",
       zipCode: "",
@@ -52,8 +53,8 @@ const FSForm = () => {
   useEffect(() => {
   const fetchApiKey = async () => {
     try {
-      // const apiKey = 'AIzaSyD2HySFosBG3gNFwJdV2_yftLA5fTrJm5c'
-      const apiKey = await getGoogleApiKey();
+      const apiKey = 'AIzaSyD2HySFosBG3gNFwJdV2_yftLA5fTrJm5c'
+      // const apiKey = await getGoogleApiKey();
       setGoogleApiKey(apiKey);
     } catch (err) {
       console.error("Failed to load Google Maps API Key", err);
@@ -204,37 +205,42 @@ const FSForm = () => {
 
               <Field>
                 <Label>Address</Label>
-                {googleApiKey ? (
-                  <GooglePlaceAutocomplete
-                    apiKey={googleApiKey}
-                    onPlaceSelect={(place) => {
-                      if (place && place.formatted_address) {
-                        // Set Address Name
-                        setFieldValue("address.name", place.formatted_address);
+                {googleApiKey && (
+                  <div className="w-full">
+                    <div className="relative">
+                      <div className="shadow-sm border border-gray-300 rounded-md">
+                        <GooglePlaceAutocomplete
+                          apiKey={googleApiKey}
+                          onPlaceSelect={(place) => {
+                            if (place && place.formatted_address) {
+                              setFieldValue(
+                                "address.name",
+                                place.formatted_address
+                              );
 
-                        // Extract City, State, ZipCode from place.address_components
-                        const components = place.address_components;
+                              const components = place.address_components;
+                              const city = components.find((c) =>
+                                c.types.includes("locality")
+                              )?.long_name;
+                              const state = components.find((c) =>
+                                c.types.includes("administrative_area_level_1")
+                              )?.short_name;
+                              const zip = components.find((c) =>
+                                c.types.includes("postal_code")
+                              )?.long_name;
 
-                        const city = components.find((c) =>
-                          c.types.includes("locality")
-                        )?.long_name;
-                        const state = components.find((c) =>
-                          c.types.includes("administrative_area_level_1")
-                        )?.short_name;
-                        const zip = components.find((c) =>
-                          c.types.includes("postal_code")
-                        )?.long_name;
-
-                        if (city) setFieldValue("address.city", city);
-                        if (state) setFieldValue("address.state", state);
-                        if (zip) setFieldValue("address.zipCode", zip);
-                      }
-                    }}
-                    placeholder="Search Address"
-                    className="form-control"
-                  />
-                ) : (
-                  <div>Loading Address Field...</div> // Optional: Loader Placeholder until API key loads
+                              if (city) setFieldValue("address.city", city);
+                              if (state) setFieldValue("address.state", state);
+                              if (zip) setFieldValue("address.zipCode", zip);
+                              
+                            }
+                          }}
+                          placeholder="Search Address"
+                          className="w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 )}
                 <ErrorMessage
                   name="address.name"

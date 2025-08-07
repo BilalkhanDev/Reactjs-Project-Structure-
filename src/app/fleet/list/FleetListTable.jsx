@@ -19,7 +19,7 @@ import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from 'components
 import { Checkbox, CheckboxField } from 'components/checkbox';
 import { Input, InputGroup } from 'components/input';
 import { StatusBadge } from "components/badges/StatusBadge";
-import { fuelTypes } from "../../../constant/options/index.js";
+
 import { useState } from "react";
 import GenericModal from "../../../theme/components/modals/genericModal.jsx";
 import Driver from "../forms/Driver.jsx";
@@ -251,7 +251,7 @@ const handleCloseModal = () => {
                     style={{ color: "oklch(0.54 0.09 155.41)" }}
                     className="underline hover:opacity-80"
                   >
-                    {fleet?.operator || "Unassigned"}
+                    {fleet?.assigned_driver || "Unassigned"}
                   </button>
                 </TableCell>
 
@@ -262,10 +262,9 @@ const handleCloseModal = () => {
                   <StatusBadge action={fleet?.status} />
                 </TableCell>
                 <TableCell>
-                  {fuelTypes.find((ft) => ft.value == fleet?.fuelType)?.label ||
-                    ""}
+                  {fleet?.fuelType?.title}
                 </TableCell>
-                <TableCell>{fleet?.group || "St pauls"}</TableCell>
+                <TableCell>{fleet?.group?.name || "St pauls"}</TableCell>
                 <TableCell>{fleet?.realOdometer || "0 mi"}</TableCell>
                 <TableCell>{fleet?.driverCarNumber || ""}</TableCell>
               </TableRow>

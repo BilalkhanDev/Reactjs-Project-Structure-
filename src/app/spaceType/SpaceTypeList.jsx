@@ -30,10 +30,10 @@ const SpaceTypeList = () => {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
   const limit = 10;
   const navigate = useNavigate();
-
-  const isFirstRender = useRef(true);
+  const lastQueryRef = useRef({});
 
   const header = [
     "Actions",
@@ -46,13 +46,18 @@ const SpaceTypeList = () => {
     "Status",
   ];
 
-  const fetchData = async (currentPage = 1, status = "") => {
+  const fetchData = async (currentPage = 1, status = "", search = "") => {
+    const query = { limit, page: currentPage };
+    if (status) query.isActive = status === "Active";
+    if (search) query.search = search;
+
+    if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
+      return;
+    }
+    lastQueryRef.current = query;
+
     setLoading(true);
     try {
-      const query = { limit, page: currentPage };
-      if (status) {
-        query.isActive = status === "Active" ? true : false;
-      }
       const resp = await spaceTypeService.getSpaceTypes(query);
       setSpaceTypeDetails(resp?.results || []);
       setTotalResults(resp?.totalResults || 0);
@@ -65,13 +70,19 @@ const SpaceTypeList = () => {
   };
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      fetchData(page, statusFilter);
-    } else {
-      fetchData(page, statusFilter);
-    }
+    fetchData(page, statusFilter, searchTerm);
   }, [page, statusFilter]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      fetchData(1, statusFilter, searchTerm);
+      setPage(1);
+    }, 600);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchTerm]);
 
   const handleCreateSpaceType = () => {
     navigate("/spaceType/add");
@@ -96,36 +107,35 @@ const SpaceTypeList = () => {
 
   return (
     <>
-    {/* Filters */}
-    <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
-      <div className="max-sm:w-full sm:flex-1">
-        <Heading>Space Type</Heading>
+      {/* Filters */}
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+        <div className="max-sm:w-full sm:flex-1">
+          <Heading>Space Type</Heading>
+        </div>
+        <div className="relative">
+          <Button onClick={handleCreateSpaceType}>Add</Button>
+        </div>
       </div>
-      <div className="relative">
-        <Button onClick={handleCreateSpaceType}>
-          Add
-        </Button>
-      </div>
-    </div>
-    <div className="mb-4 rounded-md bg-white mt-4">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-      
-        {/* Left Section: Search + Status */}
-        <div className="flex items-center gap-4 flex-wrap">
-          {/* Wider Search */}
-          <InputGroup className="w-72"> 
-            <MagnifyingGlassIcon className="text-gray-400" />
-            <Input
-              name="search"
-              placeholder="Search"
-              aria-label="Search"
-              className="placeholder:text-gray-400"
-            />
-          </InputGroup>
 
-          {/* Status Filter */}
+      <div className="mb-4 rounded-md bg-white mt-4">
+        <div className="flex items-center justify-between flex-wrap gap-4">
 
-          <div className="relative">
+          {/* Search + Filter */}
+          <div className="flex items-center gap-4 flex-wrap">
+            <InputGroup className="w-72">
+              <MagnifyingGlassIcon className="text-gray-400" />
+              <Input
+                name="search"
+                placeholder="Search"
+                value={searchTerm}
+                onChange={(e) => {
+                  setPage(1);
+                  setSearchTerm(e.target.value);
+                }}
+                className="placeholder:text-gray-400"
+              />
+            </InputGroup>
+
             <Dropdown>
               <DropdownButton
                 outline
@@ -142,15 +152,14 @@ const SpaceTypeList = () => {
               </DropdownMenu>
             </Dropdown>
           </div>
-        </div>
 
-        {/* Right Section: Pagination */}
-
-        <div className="flex justify-end items-center text-sm gap-2">
-          <span className="text-gray-600">
+          {/* Pagination */}
+          <div className="flex justify-end items-center text-sm gap-2">
+            <span className="text-gray-600">
               {spaceTypesDetails.length > 0
                 ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + spaceTypesDetails.length}`
-                : 0} of {totalResults}
+                : 0}{" "}
+              of {totalResults}
             </span>
             <button
               onClick={handlePrevPage}
@@ -166,17 +175,15 @@ const SpaceTypeList = () => {
             >
               <ChevronRightIcon className="size-4" />
             </button>
+          </div>
         </div>
       </div>
-    </div>
 
+      {/* Table */}
       {loading ? (
         <TableSkeleton columns={5} rows={5} />
       ) : (
-        <Table
-          bleed
-          className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full"
-        >
+        <Table className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full">
           <TableHead>
             <TableRow>
               {header.map((item, index) => (
@@ -200,7 +207,7 @@ const SpaceTypeList = () => {
               spaceTypesDetails.map((space) => (
                 <TableRow key={space._id}>
                   <TableCell>
-                    <NavLink to={`/spaceType/${space._id}/edit`}>
+                    <NavLink to={`/spaceType/${space?._id}/edit`}>
                       <PencilSquareIcon
                         height={20}
                         width={20}
@@ -208,9 +215,9 @@ const SpaceTypeList = () => {
                       />
                     </NavLink>
                   </TableCell>
-                  <TableCell>{space.title}</TableCell>
+                  <TableCell>{space?.title}</TableCell>
                   <TableCell>{space.description}</TableCell>
-                  <TableCell>{space.los}</TableCell>
+                  <TableCell>{space?.los?.title}</TableCell>
                   <TableCell>{space.loadTime}</TableCell>
                   <TableCell>{space.unloadTime}</TableCell>
                   <TableCell>{space.createdAt}</TableCell>

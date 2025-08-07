@@ -14,6 +14,7 @@ const GooglePlaceAutocomplete = ({ apiKey, radius, onPlaceSelect, placeholder = 
 
       autocompleteRef.current.addListener('place_changed', () => {
         const place = autocompleteRef.current.getPlace();
+        console.log("on select address",place)
         if (onPlaceSelect) {
           onPlaceSelect(place);
         }

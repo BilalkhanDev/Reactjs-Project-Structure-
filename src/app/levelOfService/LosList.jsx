@@ -3,7 +3,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   MagnifyingGlassIcon,
-  PencilSquareIcon
+  PencilSquareIcon,
 } from "@heroicons/react/24/outline";
 import {
   Table,
@@ -16,8 +16,13 @@ import {
 import { Button } from "components/button";
 import { NavLink, useNavigate } from "react-router-dom";
 import { StatusBadge } from "../../theme/components/badges/statusBadge";
-import { Dropdown, DropdownItem, DropdownMenu, DropdownButton } from 'components/dropdown';
-import { Input, InputGroup } from 'components/input';
+import {
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownButton,
+} from "components/dropdown";
+import { Input, InputGroup } from "components/input";
 import TableNoData from "components/no-data-palceholders/NoTableData";
 import losService from "./service/los.service";
 import TableSkeleton from "components/skeltons/tableSkelton";
@@ -26,23 +31,39 @@ import { Heading } from "components/heading";
 
 const LosList = () => {
   const [statusFilter, setStatusFilter] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [losDetails, setLosDetails] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const limit = 10;
   const navigate = useNavigate();
-  const isFirstRender = useRef(true);
+  const lastQueryRef = useRef({}); 
 
-  const header = ["Actions","Name", "Description", "Created At", "Status"];
+  const header = ["Actions", "Name", "Description", "Created At", "Status"];
 
-  const fetchData = async (currentPage = 1, status = "") => {
+  const fetchData = async (currentPage = 1, status = "", search = "") => {
+    const query = {
+      limit,
+      page: currentPage,
+    };
+    if (status) {
+      query.isActive = status === "Active";
+    }
+    if (search) {
+      query.search = search;
+    }
+
+    // Check for duplicate API call
+    if (
+      JSON.stringify(query) === JSON.stringify(lastQueryRef.current)
+    ) {
+      return; // Prevent duplicate call
+    }
+    lastQueryRef.current = query;
+
     setLoading(true);
     try {
-      const query = { limit, page: currentPage };
-      if (status) {
-        query.isActive = status === "Active" ? true : false;
-      }
       const resp = await losService.getLos(query);
       setLosDetails(resp?.results || []);
       setTotalResults(resp?.totalResults || 0);
@@ -54,14 +75,20 @@ const LosList = () => {
     }
   };
 
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      fetchData(page, statusFilter);
-    } else {
-      fetchData(page, statusFilter);
-    }
-  }, [page, statusFilter]);
+useEffect(() => {
+  fetchData(page, statusFilter, searchTerm);
+}, [page, statusFilter]);
+
+useEffect(() => {
+  const handler = setTimeout(() => {
+    fetchData(1, statusFilter, searchTerm);
+    setPage(1);
+  }, 600);
+  return () => {
+    clearTimeout(handler);
+  };
+}, [searchTerm]);
+
 
   const handleCreateLos = () => {
     navigate("/los/add");
@@ -70,6 +97,11 @@ const LosList = () => {
   const handleStatusFilterChange = (status) => {
     setPage(1);
     setStatusFilter(status);
+  };
+
+  const handleSearchChange = (e) => {
+    setPage(1);
+    setSearchTerm(e.target.value);
   };
 
   const handleNextPage = () => {
@@ -86,79 +118,83 @@ const LosList = () => {
 
   return (
     <>
-    {/* Filters */}
-    <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
-      <div className="max-sm:w-full sm:flex-1">
-        <Heading>Level Of Service</Heading>
+      {/* Filters */}
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+        <div className="max-sm:w-full sm:flex-1">
+          <Heading>Level Of Service</Heading>
+        </div>
+        <div className="relative">
+          <Button onClick={handleCreateLos}>Add</Button>
+        </div>
       </div>
-      <div className="relative">
-        <Button onClick={handleCreateLos}>
-          Add
-        </Button>
-      </div>
-    </div>
-    <div className="mb-4 rounded-md bg-white mt-4">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-      
-        {/* Left Section: Search + Status */}
-        <div className="flex items-center gap-4 flex-wrap">
-          {/* Wider Search */}
-          <InputGroup className="w-72"> 
-            <MagnifyingGlassIcon className="text-gray-400" />
-            <Input
-              name="search"
-              placeholder="Search"
-              aria-label="Search"
-              className="placeholder:text-gray-400"
-            />
-          </InputGroup>
 
-          {/* Status Filter */}
+      <div className="mb-4 rounded-md bg-white mt-4">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-4 flex-wrap">
+            {/* Search */}
+            <InputGroup className="w-72">
+              <MagnifyingGlassIcon className="text-gray-400" />
+              <Input
+                name="search"
+                placeholder="Search"
+                aria-label="Search"
+                value={searchTerm}
+                onChange={handleSearchChange}
+                className="placeholder:text-gray-400"
+              />
+            </InputGroup>
 
-          <div className="relative">
-            <Dropdown>
-              <DropdownButton
-                outline
-                className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-              >
-                {statusFilter || "Status"}
-                <ChevronDownIcon className="ml-1 w-4 h-4" />
-              </DropdownButton>
+            {/* Status Filter */}
+            <div className="relative">
+              <Dropdown>
+                <DropdownButton
+                  outline
+                  className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+                >
+                  {statusFilter || "Status"}
+                  <ChevronDownIcon className="ml-1 w-4 h-4" />
+                </DropdownButton>
 
-              <DropdownMenu>
-                <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
-                <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
-                <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
-              </DropdownMenu>
-            </Dropdown>
+                <DropdownMenu>
+                  <DropdownItem onClick={() => handleStatusFilterChange("Active")}>
+                    Active
+                  </DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>
+                    Inactive
+                  </DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("")}>
+                    All
+                  </DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
+            </div>
+          </div>
+
+          {/* Pagination */}
+          <div className="flex justify-end items-center text-sm gap-2">
+            <span className="text-gray-600">
+              {losDetails.length > 0
+                ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + losDetails.length}`
+                : 0}{" "}
+              of {totalResults}
+            </span>
+            <button
+              onClick={handlePrevPage}
+              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+              disabled={page === 1}
+            >
+              <ChevronLeftIcon className="size-4" />
+            </button>
+            <button
+              onClick={handleNextPage}
+              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+              disabled={page * limit >= totalResults}
+            >
+              <ChevronRightIcon className="size-4" />
+            </button>
           </div>
         </div>
-
-        {/* Right Section: Pagination */}
-
-        <div className="flex justify-end items-center text-sm gap-2">
-          <span className="text-gray-600">
-            {losDetails.length > 0
-              ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + losDetails.length}`
-              : 0} of {totalResults}
-          </span>
-          <button
-            onClick={handlePrevPage}
-            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-            disabled={page === 1}
-          >
-            <ChevronLeftIcon className="size-4" />
-          </button>
-          <button
-            onClick={handleNextPage}
-            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-            disabled={page * limit >= totalResults}
-          >
-            <ChevronRightIcon className="size-4" />
-          </button>
-        </div>
       </div>
-    </div>
 
       {loading ? (
         <TableSkeleton columns={5} rows={5} />
@@ -202,7 +238,9 @@ const LosList = () => {
                   <TableCell>{losDetail.description}</TableCell>
                   <TableCell>{losDetail.createdAt}</TableCell>
                   <TableCell>
-                    <StatusBadge action={losDetail.isActive ? "active" : "inactive"} />
+                    <StatusBadge
+                      action={losDetail.isActive ? "active" : "inactive"}
+                    />
                   </TableCell>
                 </TableRow>
               ))
