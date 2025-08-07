@@ -22,6 +22,7 @@ import TableSkeleton from "components/skeltons/tableSkelton";
 import { StatusBadge } from "../../theme/components/badges/statusBadge";
 import { useEffect, useState, useRef } from "react";
 import fundingSourceService from "./service/fs.service";
+import { Heading } from "components/heading";
 
 const FSList = () => {
   const navigate = useNavigate();
@@ -35,12 +36,12 @@ const FSList = () => {
   const isFirstRender = useRef(true);
 
   const header = [
+    "Actions",
     "Name",
     "Address",
     "Contact No.",
     "Phone No",
     "Status",
-    "Actions"
   ];
 
   const fetchData = async (currentPage = 1, status = "") => {
@@ -94,53 +95,58 @@ const FSList = () => {
 
   return (
     <>
-      <div>
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-6">
-          <h2 className="text-xl font-semibold text-gray-800">
-            Funding Source
-          </h2>
-          <Button onClick={handleCreateFundingSource}>Add</Button>
-        </div>
+    
+    {/* Filters */}
+    <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+      <div className="max-sm:w-full sm:flex-1">
+        <Heading>Funding Source</Heading>
       </div>
+      <div className="relative">
+        <Button onClick={handleCreateFundingSource}>
+          Add
+        </Button>
+      </div>
+    </div>
+    <div className="mb-4 rounded-md bg-white mt-4">
+      <div className="flex items-center justify-between flex-wrap gap-4">
+      
+        {/* Left Section: Search + Status */}
+        <div className="flex items-center gap-4 flex-wrap">
+          {/* Wider Search */}
+          <InputGroup className="w-72"> 
+            <MagnifyingGlassIcon className="text-gray-400" />
+            <Input
+              name="search"
+              placeholder="Search"
+              aria-label="Search"
+              className="placeholder:text-gray-400"
+            />
+          </InputGroup>
 
-      <div className="mb-4 mt-10 bg-gray-100 p-4 rounded-md">
-        <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
-          <div className="flex gap-2 flex-wrap items-center">
-            <InputGroup className="w-80">
-              <MagnifyingGlassIcon />
-              <Input
-                name="search"
-                placeholder="Search..."
-                aria-label="Search"
-              />
-            </InputGroup>
+          {/* Status Filter */}
 
-            <div className="relative">
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  {statusFilter || "Status"}
-                  <ChevronDownIcon className="ml-1 w-4 h-4" />
-                </DropdownButton>
+          <div className="relative">
+            <Dropdown>
+              <DropdownButton
+                outline
+                className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+              >
+                {statusFilter || "Status"}
+                <ChevronDownIcon className="ml-1 w-4 h-4" />
+              </DropdownButton>
 
-                <DropdownMenu>
-                  <DropdownItem onClick={() => handleStatusFilterChange("Active")}>
-                    Active
-                  </DropdownItem>
-                  <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>
-                    Inactive
-                  </DropdownItem>
-                  <DropdownItem onClick={() => handleStatusFilterChange("")}>
-                    All
-                  </DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-            </div>
+              <DropdownMenu>
+                <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
           </div>
+        </div>
 
-          <div className="flex justify-end items-center text-sm gap-2">
+        {/* Right Section: Pagination */}
+
+        <div className="flex justify-end items-center text-sm gap-2">
             <span className="text-gray-600">
               {fsDetails.length > 0
                 ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + fsDetails.length}`
@@ -160,9 +166,9 @@ const FSList = () => {
             >
               <ChevronRightIcon className="size-4" />
             </button>
+            </div>
           </div>
         </div>
-      </div>
 
       {loading ? (
         <TableSkeleton columns={5} rows={5} />
@@ -174,7 +180,16 @@ const FSList = () => {
           <TableHead>
             <TableRow>
               {header.map((item, index) => (
-                <TableHeader key={index} className="text-left">
+                <TableHeader
+                  key={index}
+                  className={
+                    item === "Actions"
+                      ? "text-center w-20"
+                      : item === "Status"
+                      ? "text-center w-24"
+                      : "text-left"
+                  }
+                >
                   {item}
                 </TableHeader>
               ))}
@@ -184,21 +199,21 @@ const FSList = () => {
             {fsDetails.length > 0 ? (
               fsDetails.map((fs) => (
                 <TableRow key={fs._id}>
+                  <TableCell>
+                    <NavLink to={`/fundingSource/${fs._id}/edit`}>
+                      <PencilSquareIcon
+                        height={20}
+                        width={20}
+                        className="w-5 h-5 mx-auto text-zinc-500 cursor-pointer"
+                      />
+                    </NavLink>
+                  </TableCell>
                   <TableCell>{fs.title}</TableCell>
                   <TableCell>{fs?.address?.name}</TableCell>
                   <TableCell>{fs.contactNumber}</TableCell>
                   <TableCell>{fs.phoneNumber}</TableCell>
                   <TableCell>
                     <StatusBadge action={fs.isActive ? "active" : "inactive"} />
-                  </TableCell>
-                  <TableCell>
-                    <NavLink to={`/fundingSource/${fs._id}/edit`}>
-                      <PencilSquareIcon
-                        height={20}
-                        width={20}
-                        className="w-5 h-5 text-zinc-500 cursor-pointer"
-                      />
-                    </NavLink>
                   </TableCell>
                 </TableRow>
               ))

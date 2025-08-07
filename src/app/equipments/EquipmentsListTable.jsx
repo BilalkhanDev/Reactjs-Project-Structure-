@@ -21,122 +21,142 @@ import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { Dropdown, DropdownItem, DropdownMenu,DropdownButton } from 'components/dropdown';
 import { FunnelIcon} from "@heroicons/react/24/outline";
 import equimentService from "../equipments/service/equipments.service"
-import { useState, useEffect } from "react";
+import TableSkeleton from "components/skeltons/tableSkelton";
+import { useState, useEffect, useRef } from "react";
 
 const EquipmentsListTable = () => {
     const [statusFilter, setStatusFilter] = useState();
-    const navigate = useNavigate();
     const [equipments, setEquipments] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(1);
+    const [totalResults, setTotalResults] = useState(0);
+    const limit = 10;
+    const isFirstRender = useRef(true);
+    
     const header = ["Actions", "Title", "Description", "Code", "Status"];
 
-    useEffect(() => {
-      fetchEquipments();
-    }, []);
+    const fetchData = async (currentPage = 1, status = "") => {
+    setLoading(true);
+    try {
+      const query = { limit, page: currentPage };
+      if (status) {
+        query.isActive = status === "Active" ? true : false;
+      }
+      const resp = await equimentService.getAllEquipments(query);
+      setEquipments(resp?.results || []);
+      setTotalResults(resp?.totalResults || 0);
+    } catch (error) {
+      console.error("Failed to fetch LOS data", error);
+      setEquipments([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const fetchEquipments = async () => {
-      try {
-        const resp = await equimentService.getAllEquipments();
-        setEquipments(resp?.results || []);
-        console.log("res",resp,resp)
-      } catch (error) {
-        console.error("Error fetching equiments:", error);
+    useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      fetchData(page, statusFilter);
+    } else {
+      fetchData(page, statusFilter);
+    }
+  }, [page, statusFilter]);
+
+  const fetchEquipments = async () => {
+    try {
+      const resp = await equimentService.getAllEquipments();
+      setEquipments(resp?.results || []);
+      console.log("res",resp)
+    } catch (error) {
+      console.error("Error fetching equiments:", error);
+    }
+  };
+
+    const handleStatusFilterChange = (status) => {
+      setPage(1);
+      setStatusFilter(status);
+    };
+    
+    const handleNextPage = () => {
+      if (page * limit < totalResults) {
+        setPage((prev) => prev + 1);
       }
     };
 
-    const onHandleEdit = (id) => {
-        navigate(`/equipments/edit/${id}`);
+    const handlePrevPage = () => {
+      if (page > 1) {
+        setPage((prev) => prev - 1);
+      }
     };
-    
-    const filteredEquipments = equipments.filter((item) => {
-      if (!statusFilter) return true;
-      const status = item.isActive ? "active" : "inactive";
-      return status === statusFilter.toLowerCase();
-    });
+
 
    return (
     <>
         
-      {/* Top Filters and Tabs */}
-      {/* Top Filters and Tabs */}
-      <div className="mb-4 bg-gray-100 p-4 rounded-md">
-        {/* Tabs */}
-        <div className="flex items-center justify-between pb-2">
-          <div className="flex gap-4 text-sm font-medium text-gray-600">
-            <button className="border-b-2 border-black pb-1 text-black">
-              All
-            </button>
-            <button className="hover:text-black">
-              Asset
-            </button>
-          </div>
-        </div>
+      {/* Filters */}
+      <div className="mb-4 rounded-md bg-white mt-4">
+        <div className="flex items-center justify-between flex-wrap gap-4">
 
-        <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
-          <div className="flex gap-2 flex-wrap items-center">
-            <InputGroup className="w-80">
-              <MagnifyingGlassIcon />
+          {/* Left Section: Search + Status */}
+          <div className="flex items-center gap-4 flex-wrap">
+            {/* Wider Search */}
+            <InputGroup className="w-72"> 
+              <MagnifyingGlassIcon className="text-gray-400" />
               <Input
                 name="search"
-                placeholder="Search "
+                placeholder="Search"
                 aria-label="Search"
+                className="placeholder:text-gray-400"
               />
             </InputGroup>
-            {/* Asset Status */}
-              <div className="relative">
-                <Dropdown>
-                  <DropdownButton
-                    outline
-                    className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                  >
-                    {statusFilter || "Status"}
-                    <ChevronDownIcon className="ml-1 w-4 h-4" />
-                  </DropdownButton>
 
-                  <DropdownMenu>
-                    <DropdownItem onClick={() => setStatusFilter("Active")}>
-                      Active
-                    </DropdownItem>
-                    <DropdownItem onClick={() => setStatusFilter("Inactive")}>
-                      Inactive
-                    </DropdownItem>
-                  </DropdownMenu>
-                </Dropdown>
-              </div>
-            <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
-              {/* Filters Button */}
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  <FunnelIcon className="w-4 h-4 mr-1" />
-                  Filters
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>Custom Filter A</DropdownItem>
-                  <DropdownItem>Custom Filter B</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-            </div>
+            {/* Status Filter */}
+            <div className="relative">
+            <Dropdown>
+              <DropdownButton
+                outline
+                className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+              >
+                {statusFilter || "Status"}
+                <ChevronDownIcon className="ml-1 w-4 h-4" />
+              </DropdownButton>
+
+              <DropdownMenu>
+                <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
+          </div>
           </div>
 
-          {/* Right controls */}
-            <div className="flex justify-end items-center text-sm gap-2">
-            <span className="text-gray-600">1 – 100 of 150</span>
-
-            <button
-                className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-                disabled
-            >
-                <ChevronLeftIcon className="size-4"/>
-            </button>
-            <button
-                className="w-8 h-8 flex items-center justify-center border rounded">
-                <ChevronRightIcon className="size-4" />
-            </button>
-            </div>
+          {/* Right Section: Pagination */}
+          <div className="flex items-center text-sm gap-2">
+            <span className="text-gray-600">
+            {equipments.length > 0
+              ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + equipments.length}`
+              : 0} of {totalResults}
+          </span>
+          <button
+            onClick={handlePrevPage}
+            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+            disabled={page === 1}
+          >
+            <ChevronLeftIcon className="size-4" />
+          </button>
+          <button
+            onClick={handleNextPage}
+            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+            disabled={page * limit >= totalResults}
+          >
+            <ChevronRightIcon className="size-4" />
+          </button>
+        </div>
         </div>
       </div>
+      {loading ? (
+        <TableSkeleton columns={5} rows={5} />
+      ) : (
         <Table className="border border-gray-200 w-full rounded-md">
           <TableHead className="bg-gray-50">
             <TableRow>
@@ -158,15 +178,18 @@ const EquipmentsListTable = () => {
           </TableHead>
 
            <TableBody>
-          {filteredEquipments.length > 0 ? (
-            filteredEquipments.map((item, idx) => (
+          {equipments.length > 0 ? (
+            equipments.map((item, idx) => (
               <TableRow key={idx}>
-                <TableCell className="text-center align-middle">
-                  <PencilSquareIcon
-                    onClick={() => onHandleEdit(item._id)}
-                    className="size-5 mx-auto cursor-pointer"
-                  />
-                </TableCell>
+                  <TableCell>
+                    <NavLink to={`/service-area/edit/${item._id}`}>
+                      <PencilSquareIcon
+                        height={20}
+                        width={20}
+                        className="w-5 h-5 mx-auto text-zinc-500 cursor-pointer"
+                      />
+                    </NavLink>
+                  </TableCell>
                 <TableCell className="font-medium">{item.title}</TableCell>
                 <TableCell className="font-medium">{item.description}</TableCell>
                 <TableCell className="font-medium">{item.code}</TableCell>
@@ -184,6 +207,7 @@ const EquipmentsListTable = () => {
           )}
         </TableBody>
       </Table>
+      )}
     </>
   );
 };

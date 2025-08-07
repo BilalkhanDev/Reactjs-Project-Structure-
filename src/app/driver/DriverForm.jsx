@@ -116,7 +116,9 @@ const DriverForm = () => {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-6">Add</h2>
+      <h2 className="text-2xl font-bold mb-6">
+        {id ? "Edit" : "Add"}
+      </h2>
       <Formik
         initialValues={formValues}
         validationSchema={validationSchema}
