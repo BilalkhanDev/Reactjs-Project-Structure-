@@ -22,8 +22,8 @@ const validationSchema = Yup.object({
     los: Yup.string().required('Level Of Service is required'),
     spaceType: Yup.string().required('Space Type is required'),
     bodyType: Yup.string().required('Body Type is required'),
-    type: Yup.string().required('Type is required'),
-    group: Yup.string().required('Group is required'),
+    type: Yup.string().required('Fleet Type is required'),
+    group: Yup.string().required('Company is required'),
     capacity: Yup.string().required('Capacities is required'),
     equipments: Yup.array().min(1, 'Equipments is required'),
     fundingSources: Yup.array().min(1, 'Funding Sources is required'),
@@ -37,15 +37,6 @@ const validationSchema = Yup.object({
     realOdometer: Yup.string().required('Real Odometer is required'),
     limitation: Yup.string().notRequired(),
     notes: Yup.string().notRequired(),
-    owner: Yup.object({
-        name: Yup.string().notRequired(),
-        address: Yup.string().notRequired(),
-        phone: Yup.string().notRequired(),
-        business: Yup.string().notRequired(),
-        licenseNo: Yup.string().notRequired(),
-        latitude: Yup.string().notRequired(),
-        longitude: Yup.string().notRequired(),
-    })
 });
 
 const OverviewForm = ({ initialData = {}, fleetId }) => {
@@ -73,15 +64,6 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
         spaceType: "",
         fundingSources: [],
         equipments: [],
-        owner: {
-            name: "",
-            address: "",
-            phone: "",
-            business: "",
-            licenseNo: "",
-            latitude: "",
-            longitude: ""
-        }
     });
 
     useEffect(() => {
@@ -147,6 +129,8 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
         fundingSourceOptions,
         spaceTypeOptions,
         equipmentOptions,
+        fleetTypOptions,
+        fleetCompanyOptions
     } = useFleetExtras();
 
     
@@ -166,6 +150,7 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                 initialValues={formValues}
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
+                enableReinitialize
             >
                 {({ values, handleChange, setFieldValue, isSubmitting }) => (
                     <Form>
@@ -370,13 +355,22 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                             </div>
                             <div>
                                 <Field>
-                                    <Label>Type</Label>
-                                    <Input
-                                        type="text"
-                                        name="type"
-                                        value={values.type}
-                                        onChange={handleChange}
-                                    />
+                                    <Label>Fleet Type</Label>
+                                    <Select
+                                    name="type"
+                                    value={values.type || ""} 
+                                    onChange={(e) => {
+                                        const selectedId = e.target.value;
+                                        setFieldValue("type", selectedId);
+                                    }}
+                                    >
+                                    <option value="">-- Select Space Type --</option>
+                                    {fleetTypOptions?.map((option) => (
+                                        <option key={option._id} value={option._id}>
+                                        {option.name}
+                                        </option>
+                                    ))}
+                                    </Select>
                                     <ErrorMessage
                                         name="type"
                                         component="div"
@@ -386,13 +380,22 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                             </div>
                             <div>
                                 <Field>
-                                    <Label>Group</Label>
-                                    <Input
-                                        type="text"
-                                        name="group"
-                                        value={values.group}
-                                        onChange={handleChange}
-                                    />
+                                    <Label>Company</Label>
+                                    <Select
+                                    name="group"
+                                    value={values.group || ""} 
+                                    onChange={(e) => {
+                                        const selectedId = e.target.value;
+                                        setFieldValue("group", selectedId);
+                                    }}
+                                    >
+                                    <option value="">-- Select Space Type --</option>
+                                    {fleetCompanyOptions?.map((option) => (
+                                        <option key={option._id} value={option._id}>
+                                        {option.name}
+                                        </option>
+                                    ))}
+                                    </Select>
                                     <ErrorMessage
                                         name="group"
                                         component="div"

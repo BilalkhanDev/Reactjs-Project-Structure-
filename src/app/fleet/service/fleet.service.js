@@ -254,6 +254,28 @@ async getInspectionByFleetId(fleetId) {
   }
 },
 
+// Fleet type
+  async getFleetType() {
+    try { 
+      const resp = await api.get(`/type`);
+      return resp.data;
+    } catch (error) {
+      console.error("Fleet Type Fetch Failed", error);
+      throw error;
+    }
+  },
+
+// Fleet 
+  async getAllFleetCompany() {
+    try { 
+      const resp = await api.get(`/company`);
+      return resp.data;
+    } catch (error) {
+      console.error("Group Fetch Failed", error);
+      throw error;
+    }
+  },
+
 
 
 

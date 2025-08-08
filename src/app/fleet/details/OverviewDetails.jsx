@@ -22,6 +22,8 @@ const OverviewDetails = () => {
   const [serviceAreaList, setserviceAreaList] = useState([]);
   const [spacetypeList, setspacetypeList] = useState([]);
   const [equipmentsList, setEquipmentsList] = useState([]);
+  const [fleetTypeList, setFleetTypeList] = useState([]);
+  const [fleetCompanyList, setFleetCompnayList] = useState([]);
 
   const [loading, setLoading] = useState(true);
 
@@ -33,6 +35,8 @@ const OverviewDetails = () => {
       const serviceAreas = await fleetService.getServiceArea();
       const spaceTypes = await spaceTypeService.getSpaceTypes();
       const equipments = await fleetService.getEquipments();
+      const fleetType = await fleetService.getFleetType();
+      const fleetCompany = await fleetService.getAllFleetCompany();
 
       return {
         overview,
@@ -41,6 +45,8 @@ const OverviewDetails = () => {
         serviceAreas,
         spaceTypes,
         equipments,
+        fleetType,
+        fleetCompany
       };
     } catch (error) {
       console.error("Error fetching fleet data sequentially:", error);
@@ -72,6 +78,8 @@ const OverviewDetails = () => {
       setserviceAreaList(data.serviceAreas?.results || []);
       setspacetypeList(data.spaceTypes?.results || []);
       setEquipmentsList(data.equipments?.results || []);
+      setFleetTypeList(data.type?.results || []);
+      setFleetCompnayList(data.group?.results || []);
       setLoading(false);
     }
 
@@ -173,6 +181,14 @@ const OverviewDetails = () => {
               <DescriptionTerm>VIN</DescriptionTerm>
               <DescriptionDetails>{basicDetails.vin || "-"}</DescriptionDetails>
 
+              <DescriptionTerm>Fleet Type</DescriptionTerm>
+              <DescriptionDetails>
+                {mapIdsToTitles(basicDetails?.type, fleetTypeList).join(
+                  ", "
+                )}
+              </DescriptionDetails>
+              
+
               <DescriptionTerm>License Plate</DescriptionTerm>
               <DescriptionDetails>
                 {basicDetails.driverCarNumber || "-"}
@@ -221,7 +237,9 @@ const OverviewDetails = () => {
 
               <DescriptionTerm>Company</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.company || "-"}
+                {mapIdsToTitles(basicDetails?.group, fleetCompanyList).join(
+                  ", "
+                )}
               </DescriptionDetails>
 
               <DescriptionTerm>Source</DescriptionTerm>
@@ -287,33 +305,6 @@ const OverviewDetails = () => {
                 sub="Avg. this month"
                 color="yellow"
               />
-            </div>
-
-            {/* Owner Info Box */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <Subheading level="h3" className="text-lg mb-4">
-                Owner Information
-              </Subheading>
-              <DescriptionList>
-                <DescriptionTerm>Name</DescriptionTerm>
-                <DescriptionDetails>{owner?.name || "-"}</DescriptionDetails>
-
-                <DescriptionTerm>Address</DescriptionTerm>
-                <DescriptionDetails>{owner?.address || "-"}</DescriptionDetails>
-
-                <DescriptionTerm>Business</DescriptionTerm>
-                <DescriptionDetails>
-                  {owner?.business || "-"}
-                </DescriptionDetails>
-
-                <DescriptionTerm>License No</DescriptionTerm>
-                <DescriptionDetails>
-                  {owner?.licenseNo || "-"}
-                </DescriptionDetails>
-
-                <DescriptionTerm>Phone No</DescriptionTerm>
-                <DescriptionDetails>{owner?.phone || "-"}</DescriptionDetails>
-              </DescriptionList>
             </div>
           </div>
         </div>
