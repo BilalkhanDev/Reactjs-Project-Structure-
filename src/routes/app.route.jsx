@@ -14,7 +14,6 @@ import InspectionForm from '../app/fleet/forms/InspectionForm'
 import DriverList from '../app/driver/DriverList'
 import DriverForm from '../app/driver/DriverForm'
 import Document from '../app/documents/Document'
-import Vendors from '../app/vendors/Vendors'
 import VendorForm from '../app/vendors/VenderForm'
 import ServiceAreaList from '../app/service-area/ServiceAreaList'
 import ServiceAreaForm from '../app/service-area/ServiceAreaForm'
@@ -27,6 +26,7 @@ import SpaceTypeForm from '../app/spaceType/SpaceTypeForm'
 import FSList from '../app/fundingSource/FSList'
 import FSForm from '../app/fundingSource/FSForm'
 import ServiceTaskList from '../app/serviceTask/ServiceTaskList'
+import VendorsList from '../app/vendors/VendorsList'
 
 
 const AppRoutes = (
@@ -53,7 +53,9 @@ const AppRoutes = (
      {/* ServiceTaskList routes */}
      <Route path="service" element={<ServiceTaskList/>} />
      {/* Vendor route */}
-      <Route path='vendors' element={<Vendors />} />
+      <Route path='vendors' element={< VendorsList/>} />
+      <Route path="vendors/add" element={<VendorForm/>} />
+      <Route path='vendors/edit/:id' element={< VendorForm/>} />
       {/* Level of Service routes */}
       <Route path="los" element={<LosList/>}/>
       <Route path="los/add" element={<LosForm/>}/>
@@ -62,7 +64,6 @@ const AppRoutes = (
       <Route path="spaceType" element={<SpaceTypeList/>}/>
       <Route path="spaceType/add" element={<SpaceTypeForm/>}/>
       <Route path="spaceType/:spaceTypeId/edit" element={< SpaceTypeForm/>}/>
-      <Route path="vendors/add" element={<VendorForm/>} />
       {/* Service Area */}
       <Route path='service-area' element={<ServiceAreaList />} />
       <Route path='service-area/add' element={< ServiceAreaForm/>} />

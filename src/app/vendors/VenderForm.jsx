@@ -6,6 +6,9 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Checkbox, CheckboxField } from 'components/checkbox';
 import Spinner from '../../theme/components/spinner';
+import { useNavigate, useParams } from 'react-router';
+import vendorService from './service/vendor.service';
+import { Select } from '../../theme/components/select';
 
 
 
@@ -14,34 +17,104 @@ const validationSchema = Yup.object({
     phone: Yup.string().required('Phone Number is required'),
     website: Yup.string().required('Website is required'),
     labels: Yup.string().required('Labels is required'),
-    address: Yup.string().required('Address is required'),
-    city: Yup.string().required('City is required'),
-    zipCode: Yup.string().required('Zipcode is required'),
+    address: Yup.string().notRequired(),
     contactName: Yup.string().required('Contact Name is required'),
-    phone: Yup.string().required('Phone Number is required'),
+    contactPhone: Yup.string().required('Contact Phone is required'),
     email: Yup.string().required('Email is required'),
+    classification: Yup.string().notRequired(),
+    archived: Yup.string().notRequired(),
+    isActive: Yup.string().notRequired(),
 });
 
 export default function VendorForm() {
+    const { id } = useParams;
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+
     const [formValues, setFormValues] = useState({
         name: '',
         phone: '',
         website: '',
         labels: '',
-        address: '',
-        addressLine2:'',
-        city: '',
-        zipCode: '',
-        notes: '',
-        contactName: '',
-        phone: '',
+        address: {
+            name: '',
+            coords: '',
+            city: '',
+            state: '',
+        },
+        contactName:'',
+        contactPhone: '',
         email: '',
+        classification: '',
+        archived: '',
+        isActive: '',
     });
 
-    const handleSubmit = (values, { resetForm }) => {
-        resetForm();
-        console.log(values)
+    useEffect(() => {
+      if (id) {
+        setLoading(true);
+        vendorService.getVendorById(id)
+          .then((res) => {
+            setFormValues({
+              name: res.name || "",
+              phone: res.phone || "",
+              website: res.website || "",
+              address: {
+                name: res.address?.name || "",
+                coords: res.address?.coords || "",
+                city: res.address?.city || "",
+                state: res.address?.state || "",
+            },
+              contactName: res.contactName || "",
+              contactPhone: res.contactPhone || "",
+              email: res.email || "",
+              license: res.license || "",
+              email: res.email || "",
+              classification: res.classification || "",
+              archived: res.archived || "",
+              isActive: res.isActive || "active",
+            });
+          })
+          .finally(() => setLoading(false));
+      }
+    }, [id]);
+
+    const handleSubmit = async (values, { resetForm }) => {
+      const payload = {
+        name: values.name || "",
+        phone: values.phone || "",
+        website: values.website || "",
+            address: {
+            name: values.address?.name || "",
+            coords: values.address?.coords || "",
+            city: values.address?.city || "",
+            state: values.address?.state || "",
+        },
+        contactName: values.contactName || "",
+        contactPhone: values.contactPhone || "",
+        email: values.email || "",
+        license: values.license || "",
+        email: values.email || "",
+        classification: values.classification || "",
+        archived: values.archived || "",
+        isActive: values.isActive || "active",
       };
+
+      console.log("Submitting Payload:", payload);
+
+      try {
+        if (id) {
+          await vendorService.updateVendorById(id, payload);
+        } else {
+          await vendorService.createVendor(payload);
+        }
+
+        resetForm();
+        navigate("/vendors");
+      } catch (error) {
+        console.error("Error submitting service data:", error.response?.data || error);
+      }
+    };
       
     
   return (
@@ -50,11 +123,14 @@ export default function VendorForm() {
           initialValues={formValues}
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
+          enableReinitialize
         >
-          {({ values, handleChange, isSubmitting }) => (
+          {({ values, handleChange, isSubmitting, setFieldValue }) => (
             <Form>
                 <div>
-                    <h2 className="text-2xl font-semibold py-6">Details</h2>
+                    <h2 className="text-2xl font-semibold py-6">
+                        {id ? "Edit" : "Add"}
+                    </h2>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     {/* name */}
@@ -133,29 +209,12 @@ export default function VendorForm() {
                         <Label>Address</Label>
                         <Input
                         type="text"
-                        name="address"
-                        value={values.address}
+                        name="address.name"
+                        value={values.address.name}
                         onChange={handleChange}
                         />
                         <ErrorMessage
-                        name="address"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
-                        />
-                    </Field>
-                    </div>
-                    {/* address line 2 */}
-                    <div>
-                    <Field>
-                        <Label>Address Line 2</Label>
-                        <Input
-                        type="text"
-                        name="addressLine2"
-                        value={values.addressLine2}
-                        onChange={handleChange}
-                        />
-                        <ErrorMessage
-                        name="addressLine2"
+                        name="address.name"
                         component="div"
                         className="text-red-500 text-xs mt-1"
                         />
@@ -167,12 +226,12 @@ export default function VendorForm() {
                         <Label>City</Label>
                         <Input
                         type="text"
-                        name="city"
-                        value={values.city}
+                        name="address.city"
+                        value={values.address.city}
                         onChange={handleChange}
                         />
                         <ErrorMessage
-                        name="city"
+                        name="address.city"
                         component="div"
                         className="text-red-500 text-xs mt-1"
                         />
@@ -181,71 +240,20 @@ export default function VendorForm() {
                     {/* state province */}
                     <div>
                     <Field>
-                        <Label>State/Province/Region</Label>
+                        <Label>State</Label>
                         <Input
                         type="text"
-                        name="zipCode"
-                        value={values.zipCode}
+                        name="address.state"
+                        value={values.address.state}
                         onChange={handleChange}
                         />
                         <ErrorMessage
-                        name="zipCode"
+                        name="address.state"
                         component="div"
                         className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                     </div>
-                    {/* zipcode postal  */}
-                    <div>
-                    <Field>
-                        <Label>Zip/Postal Code</Label>
-                        <Input
-                        type="text"
-                        name="zipCode"
-                        value={values.zipCode}
-                        onChange={handleChange}
-                        />
-                        <ErrorMessage
-                        name="zipCode"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
-                        />
-                    </Field>
-                    </div>
-                    {/* Country  */}
-                    <div>
-                    <Field>
-                        <Label>Country</Label>
-                        <Input
-                        type="text"
-                        name="country"
-                        value={values.country}
-                        onChange={handleChange}
-                        />
-                        <ErrorMessage
-                        name="country"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
-                        />
-                    </Field>
-                    </div>
-                </div>
-                {/* Notes */}
-                <div className='mt-6'>
-                  <Field>
-                    <Label>Notes</Label>
-                    <Input
-                      type="text"
-                      name="oilCapacity"
-                      value={values.oilCapacity}
-                      onChange={handleChange}
-                    />
-                    <ErrorMessage
-                      name="oilCapacity"
-                      component="div"
-                      className="text-red-500 text-xs mt-1"
-                    />
-                  </Field>
                 </div>
                 <div>
                     <h2 className="text-2xl font-semibold py-6">Contact Person</h2>
@@ -257,12 +265,12 @@ export default function VendorForm() {
                         <Label>Contact Name</Label>
                         <Input
                         type="text"
-                        name="name"
-                        value={values.name}
+                        name="contactName"
+                        value={values.contactName}
                         onChange={handleChange}
                         />
                         <ErrorMessage
-                        name="name"
+                        name="contactName"
                         component="div"
                         className="text-red-500 text-xs mt-1"
                         />
@@ -271,15 +279,15 @@ export default function VendorForm() {
                     {/* phone */}
                     <div>
                     <Field>
-                        <Label>Phone</Label>
+                        <Label>Contact Phone</Label>
                         <Input
                         type="text"
-                        name="phone"
-                        value={values.phone}
+                        name="contactPhone"
+                        value={values.contactPhone}
                         onChange={handleChange}
                         />
                         <ErrorMessage
-                        name="phone"
+                        name="contactPhone"
                         component="div"
                         className="text-red-500 text-xs mt-1"
                         />
@@ -302,12 +310,62 @@ export default function VendorForm() {
                         />
                     </Field>
                     </div>
+                    {/* email */}
+                    <div>
+                    <Field>
+                        <Label>Classification</Label>
+                        <Input
+                        type="text"
+                        name="classification"
+                        value={values.classification}
+                        onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="classification"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
+                        />
+                    </Field>
+                    </div>
+                    {/* email */}
+                    <div>
+                    <Field>
+                        <Label>Archived</Label>
+                        <Input
+                        type="text"
+                        name="archived"
+                        value={values.archived}
+                        onChange={handleChange}
+                        />
+                        <ErrorMessage
+                        name="archived"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
+                        />
+                    </Field>
+                    </div>
+                    <div>
+                        <Field>
+                            <Label>Status</Label>
+                            <Select
+                            name="status"
+                            value={values.status || ""} 
+                            onChange={(e) => {
+                                const selectedValue = e.target.value;
+                                setFieldValue("status", selectedValue); 
+                            }}
+                            >
+                            <option value="">-- Select Status --</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            </Select>
+                        </Field>
+                    </div>
                 </div>
-                <div>
+                {/* <div>
                     <h2 className="text-2xl font-semibold py-6">Classification</h2>
                 </div>
                 <div className="grid grid-cols-1 gap-4">
-                    {/* chrging */}
                     <div className='flex items-start gap-2'>
                         <CheckboxField>
                             <Checkbox name="discoverability" value="show_on_events_page" />
@@ -317,7 +375,6 @@ export default function VendorForm() {
                             <div className='text-xs leading-4'>Charging Classification allows vendors to be listed on charging entries.</div>
                         </div>
                     </div>
-                    {/* Fuel */}
                     <div className='flex items-start gap-2'>
                         <CheckboxField>
                             <Checkbox name="discoverability" value="show_on_events_page" />
@@ -327,7 +384,6 @@ export default function VendorForm() {
                             <div className='text-xs leading-4'>Fuel Classification allows vendors to be listed on Fuel entries.</div>
                         </div>
                     </div>
-                    {/* Service */}
                     <div className='flex items-start gap-2'>
                         <CheckboxField>
                             <Checkbox name="discoverability" value="show_on_events_page" />
@@ -337,7 +393,6 @@ export default function VendorForm() {
                             <div className='text-xs leading-4'>Service Classification allows vendors to be listed on Service entries.</div>
                         </div>
                     </div>
-                    {/* Fleet */}
                     <div className='flex items-start gap-2'>
                         <CheckboxField>
                             <Checkbox name="discoverability" value="show_on_events_page" />
@@ -347,7 +402,7 @@ export default function VendorForm() {
                             <div className='text-xs leading-4'>Fleet Classification allows vendors to be listed on FLeet entries.</div>
                         </div>
                     </div>
-                </div>
+                </div> */}
                 <div className="col-span-2 flex justify-end pt-6 space-x-3">
                     <Button type="submit" disabled={isSubmitting}>
                         {isSubmitting ? (
