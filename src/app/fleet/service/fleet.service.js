@@ -53,7 +53,7 @@ const fleetService = {
 
   async addServiceHistory(payload) {
     try {
-      const resp = await apiMultipart.post("/service", payload);
+      const resp = await api.post("/service", payload);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);
@@ -71,9 +71,9 @@ const fleetService = {
     }
   },
 
-  async updateServiceHistory(serviceId, formData) {
+  async updateServiceHistory(serviceId, payload) {
     try {
-      const resp = await apiMultipart.put(`service/${serviceId}`, formData); // or PATCH if that's what your API uses
+      const resp = await api.put(`service/${serviceId}`, payload); // or PATCH if that's what your API uses
       return resp.data;
     } catch (error) {
       console.error("Service update failed", error);
@@ -83,7 +83,7 @@ const fleetService = {
 
   async addIssues(payload) {
     try {
-      const resp = await apiMultipart.post("issue", payload);
+      const resp = await api.post("issue", payload);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);
@@ -110,9 +110,9 @@ const fleetService = {
     }
   },
 
-  async updateIssue(issueId,formData) {
+  async updateIssue(issueId,payload) {
     try {
-      const resp = await apiMultipart.patch(`issue/${issueId}`,formData);
+      const resp = await api.patch(`issue/${issueId}`,payload);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);

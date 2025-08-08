@@ -31,7 +31,7 @@ const ServiceTable= ({ fleetId }) => {
       try {
         const data = await fleetService.getAllServiceHistory(fleetId);
         console.log("Fetched service history:", data);
-        setServiceHistory(data || []);
+        setServiceHistory(data?.results || []);
       } catch (error) {
         console.error("Error fetching service history:", error);
       } finally {
