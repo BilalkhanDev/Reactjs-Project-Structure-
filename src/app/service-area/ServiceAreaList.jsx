@@ -28,7 +28,7 @@ const ServiceAreaList = () => {
   };
   return (
     <>
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
         <div className="max-sm:w-full sm:flex-1">
           <Heading>Service Area</Heading>
         </div>
@@ -39,7 +39,7 @@ const ServiceAreaList = () => {
         </div>
       </div>
 
-      <div className="mt-10">
+      <div>
         <ServiceAreaListTable />
       </div>
     </>

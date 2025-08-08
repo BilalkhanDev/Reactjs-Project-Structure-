@@ -86,7 +86,7 @@ const FleetList = () => {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
         <div className="max-sm:w-full sm:flex-1">
           <Heading>Fleets</Heading>
         </div>
@@ -99,7 +99,7 @@ const FleetList = () => {
           </Button>
         </div>
       </div>
-      <div className="mt-10">
+      <div>
         {loading ? (
           <TableSkeleton columns={5} rows={6} />
         ) : filteredAndSortedFleets?.length > 0 ? (

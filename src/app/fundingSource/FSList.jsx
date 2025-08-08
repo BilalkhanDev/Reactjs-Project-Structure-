@@ -22,35 +22,47 @@ import TableSkeleton from "components/skeltons/tableSkelton";
 import { StatusBadge } from "../../theme/components/badges/statusBadge";
 import { useEffect, useState, useRef } from "react";
 import fundingSourceService from "./service/fs.service";
+import { Heading } from "components/heading";
 
 const FSList = () => {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [fsDetails, setFsDetails] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const limit = 10;
-
-  const isFirstRender = useRef(true);
+  const lastQueryRef = useRef({});
 
   const header = [
+    "Actions",
     "Name",
     "Address",
     "Contact No.",
     "Phone No",
     "Status",
-    "Actions"
   ];
 
-  const fetchData = async (currentPage = 1, status = "") => {
+  const fetchData = async (currentPage = 1, status = "", search = "") => {
+    const query = {
+      limit,
+      page: currentPage,
+    };
+    if (status) {
+      query.isActive = status === "Active";
+    }
+    if (search) {
+      query.search = search;
+    }
+
+    if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
+      return;
+    }
+    lastQueryRef.current = query;
+
     setLoading(true);
     try {
-      const query = { limit, page: currentPage };
-      if (status) {
-        query.isActive = status === "Active" ? true : false;
-      }
-
       const resp = await fundingSourceService.getFundingSourec(query);
       setFsDetails(resp?.results || []);
       setTotalResults(resp?.totalResults || 0);
@@ -63,13 +75,18 @@ const FSList = () => {
   };
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      fetchData(page, statusFilter);
-      return;
-    }
-    fetchData(page, statusFilter);
+    fetchData(page, statusFilter, searchTerm);
   }, [page, statusFilter]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      fetchData(1, statusFilter, searchTerm);
+      setPage(1);
+    }, 600);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchTerm]);
 
   const handleCreateFundingSource = () => {
     navigate("/fundingSource/add");
@@ -78,6 +95,10 @@ const FSList = () => {
   const handleStatusFilterChange = (status) => {
     setPage(1);
     setStatusFilter(status);
+  };
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
   };
 
   const handleNextPage = () => {
@@ -94,52 +115,52 @@ const FSList = () => {
 
   return (
     <>
-      <div>
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-6">
-          <h2 className="text-xl font-semibold text-gray-800">
-            Funding Source
-          </h2>
+      {/* Filters */}
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+        <div className="max-sm:w-full sm:flex-1">
+          <Heading>Funding Source</Heading>
+        </div>
+        <div className="relative">
           <Button onClick={handleCreateFundingSource}>Add</Button>
         </div>
       </div>
 
-      <div className="mb-4 mt-10 bg-gray-100 p-4 rounded-md">
-        <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
-          <div className="flex gap-2 flex-wrap items-center">
-            <InputGroup className="w-80">
-              <MagnifyingGlassIcon />
+      <div className="mb-4 rounded-md bg-white mt-4">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-4 flex-wrap">
+            {/* Search */}
+            <InputGroup className="w-72">
+              <MagnifyingGlassIcon className="text-gray-400" />
               <Input
                 name="search"
-                placeholder="Search..."
+                placeholder="Search"
                 aria-label="Search"
+                className="placeholder:text-gray-400"
+                value={searchTerm}
+                onChange={handleSearchChange}
               />
             </InputGroup>
 
+            {/* Status Filter */}
             <div className="relative">
               <Dropdown>
                 <DropdownButton
                   outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+                  className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
                 >
                   {statusFilter || "Status"}
                   <ChevronDownIcon className="ml-1 w-4 h-4" />
                 </DropdownButton>
-
                 <DropdownMenu>
-                  <DropdownItem onClick={() => handleStatusFilterChange("Active")}>
-                    Active
-                  </DropdownItem>
-                  <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>
-                    Inactive
-                  </DropdownItem>
-                  <DropdownItem onClick={() => handleStatusFilterChange("")}>
-                    All
-                  </DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
+                  <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
                 </DropdownMenu>
               </Dropdown>
             </div>
           </div>
 
+          {/* Pagination */}
           <div className="flex justify-end items-center text-sm gap-2">
             <span className="text-gray-600">
               {fsDetails.length > 0
@@ -174,7 +195,16 @@ const FSList = () => {
           <TableHead>
             <TableRow>
               {header.map((item, index) => (
-                <TableHeader key={index} className="text-left">
+                <TableHeader
+                  key={index}
+                  className={
+                    item === "Actions"
+                      ? "text-center w-20"
+                      : item === "Status"
+                      ? "text-center w-24"
+                      : "text-left"
+                  }
+                >
                   {item}
                 </TableHeader>
               ))}
@@ -184,21 +214,21 @@ const FSList = () => {
             {fsDetails.length > 0 ? (
               fsDetails.map((fs) => (
                 <TableRow key={fs._id}>
+                  <TableCell>
+                    <NavLink to={`/fundingSource/${fs._id}/edit`}>
+                      <PencilSquareIcon
+                        height={20}
+                        width={20}
+                        className="w-5 h-5 mx-auto text-zinc-500 cursor-pointer"
+                      />
+                    </NavLink>
+                  </TableCell>
                   <TableCell>{fs.title}</TableCell>
                   <TableCell>{fs?.address?.name}</TableCell>
                   <TableCell>{fs.contactNumber}</TableCell>
                   <TableCell>{fs.phoneNumber}</TableCell>
                   <TableCell>
                     <StatusBadge action={fs.isActive ? "active" : "inactive"} />
-                  </TableCell>
-                  <TableCell>
-                    <NavLink to={`/fundingSource/${fs._id}/edit`}>
-                      <PencilSquareIcon
-                        height={20}
-                        width={20}
-                        className="w-5 h-5 text-zinc-500 cursor-pointer"
-                      />
-                    </NavLink>
                   </TableCell>
                 </TableRow>
               ))
