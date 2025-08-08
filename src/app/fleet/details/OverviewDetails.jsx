@@ -5,96 +5,28 @@ import { StatusBadge } from "components/badges/StatusBadge";
 import { Subheading } from "components/heading";
 import fleetService from "../service/fleet.service";
 import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
-import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant";
-import { useRef } from "react";
-import losService from "../../levelOfService/service/los.service";
-import spaceTypeService from "../../spaceType/service/spaceType.service";
-import fundingSourceService from "../../fundingSource/service/fs.service";
 
 const OverviewDetails = () => {
-  const fetchDetails = useRef(false);
   const { fleetId } = useParams();
   const [basicDetails, setBasicDetails] = useState({});
-  const [driver, setDriver] = useState({});
-  const [owner, setOwner] = useState({});
-  const [fundingSourcesList, setFundingSourcesList] = useState([]);
-  const [losList, setLosList] = useState([]);
-  const [serviceAreaList, setserviceAreaList] = useState([]);
-  const [spacetypeList, setspacetypeList] = useState([]);
-  const [equipmentsList, setEquipmentsList] = useState([]);
-  const [fleetTypeList, setFleetTypeList] = useState([]);
-  const [fleetCompanyList, setFleetCompnayList] = useState([]);
 
-  const [loading, setLoading] = useState(true);
-
- async function fetchAllFleetData(fleetId) {
+  const [loading, setLoading] = useState(false);
+ async function fetchFleetData() {
+  setLoading(true)
     try {
-      const overview = await fleetService.getFleetsOverview(fleetId);
-      const fundingSources = await fundingSourceService.getFundingSourec();
-      const los = await losService.getLos();
-      const serviceAreas = await fleetService.getServiceArea();
-      const spaceTypes = await spaceTypeService.getSpaceTypes();
-      const equipments = await fleetService.getEquipments();
-      const fleetType = await fleetService.getFleetType();
-      const fleetCompany = await fleetService.getAllFleetCompany();
-
-      return {
-        overview,
-        fundingSources,
-        los,
-        serviceAreas,
-        spaceTypes,
-        equipments,
-        fleetType,
-        fleetCompany
-      };
+      const response = await fleetService.getFleetById(fleetId);
+        setBasicDetails(response|| {});
+        setLoading(false)
     } catch (error) {
       console.error("Error fetching fleet data sequentially:", error);
       return null;
+       setLoading(false)
     }
   }
 
   useEffect(() => {
-    async function fetchData() {
-      if (fetchDetails.current) return;
-      fetchDetails.current = true;
-      if (!fleetId) {
-        console.error("Fleet ID not found in route params");
-        return;
-      }
-      setLoading(true); 
-
-      const data = await fetchAllFleetData(fleetId);
-      if (!data) {
-        setLoading(false); // Even if failed, stop loading
-        return;
-      }
-
-      setBasicDetails(data.overview?.results?.[0] || {});
-      setDriver(data.overview || {});
-      setOwner(data.overview?.owner || {});
-      setFundingSourcesList(data.fundingSources?.results || []);
-      setLosList(data.los?.results || []);
-      setserviceAreaList(data.serviceAreas?.results || []);
-      setspacetypeList(data.spaceTypes?.results || []);
-      setEquipmentsList(data.equipments?.results || []);
-      setFleetTypeList(data.type?.results || []);
-      setFleetCompnayList(data.group?.results || []);
-      setLoading(false);
-    }
-
-    fetchData();
+    fetchFleetData()
   }, [fleetId]);
-
-
- function mapIdsToTitles(ids, list) {
-  if (!ids) return [];
-  const idArray = Array.isArray(ids) ? ids : [ids]; // Ensure it's always an array
-  return idArray.map(id => {
-    const match = list.find(item => item._id === id);
-    return match?.title || "-";
-  });
-}
 
   return (
     <>
@@ -121,61 +53,37 @@ const OverviewDetails = () => {
 
               <DescriptionTerm>ServiceAreas</DescriptionTerm>
               <DescriptionDetails className="flex flex-wrap gap-2">
-                {mapIdsToTitles(
-                  basicDetails?.serviceAreas,
-                  serviceAreaList
-                ).map((name, index) => (
-                  <span
-                    key={index}
-                    className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full"
-                  >
-                    {name}
-                  </span>
-                ))}
+                {basicDetails?.serviceAreas?.title || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Level of Service</DescriptionTerm>
               <DescriptionDetails>
-                {mapIdsToTitles(basicDetails?.los, losList).join(", ")}
+                {basicDetails?.los?.title || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>SpaceType</DescriptionTerm>
               <DescriptionDetails>
-                {mapIdsToTitles(basicDetails?.spaceType, spacetypeList).join(
-                  ", "
-                )}
+                {basicDetails?.spaceType?.title || "-"}
               </DescriptionDetails>
+
               <DescriptionTerm>Body Type</DescriptionTerm>
               <DescriptionDetails>
-                {bodyTypes.find((ft) => ft.value == basicDetails?.bodyType)
-                  ?.label || "-"}
+                {basicDetails?.bodyType || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Equipments</DescriptionTerm>
               <DescriptionDetails>
-                {mapIdsToTitles(basicDetails?.equipments, equipmentsList).join(
-                  ", "
-                )}
+                {basicDetails?.equipments?.title || "-"}
               </DescriptionDetails>
+
               <DescriptionTerm>Capacity</DescriptionTerm>
               <DescriptionDetails>
-                {capacityOptions.find(
-                  (ft) => ft.value == basicDetails?.capacity
-                )?.label || "-"}
+                {basicDetails?.capacity || "-"}
               </DescriptionDetails>
+
               <DescriptionTerm>Funding Sources</DescriptionTerm>
               <DescriptionDetails className="flex flex-wrap gap-2">
-                {mapIdsToTitles(
-                  basicDetails?.fundingSources,
-                  fundingSourcesList
-                ).map((name, index) => (
-                  <span
-                    key={index}
-                    className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full"
-                  >
-                    {name}
-                  </span>
-                ))}
+                {basicDetails?.fundingSources?.title || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>VIN</DescriptionTerm>
@@ -183,78 +91,68 @@ const OverviewDetails = () => {
 
               <DescriptionTerm>Fleet Type</DescriptionTerm>
               <DescriptionDetails>
-                {mapIdsToTitles(basicDetails?.type, fleetTypeList).join(
-                  ", "
-                )}
+                {basicDetails?.type?.name || "-"}
               </DescriptionDetails>
               
 
               <DescriptionTerm>License Plate</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.driverCarNumber || "-"}
+                {basicDetails?.driverCarNumber || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Current Meter</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.realOdometer || "-"}
+                {basicDetails?.realOdometer || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Year</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.driverCarYear || "-"}
+                {basicDetails?.driverCarYear || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Make & Model</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.driverCarModel || "-"}
+                {basicDetails?.driverCarModel || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Color</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.driverCarColor || "-"}
+                {basicDetails?.driverCarColor || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Fuel Type</DescriptionTerm>
               <DescriptionDetails>
-                {fuelTypes.find((ft) => ft.value == basicDetails?.fuelType)
-                  ?.label || "-"}
+                {basicDetails?.fuelType?.name || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Gas Card Number</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.gasCardNumber || "-"}
+                {basicDetails?.gasCardNumber || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Limitation</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.limitation || "-"}
+                {basicDetails?.limitation || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Notes</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.notes || "-"}
+                {basicDetails?.notes || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>Company</DescriptionTerm>
               <DescriptionDetails>
-                {mapIdsToTitles(basicDetails?.group, fleetCompanyList).join(
-                  ", "
-                )}
-              </DescriptionDetails>
-
-              <DescriptionTerm>Source</DescriptionTerm>
-              <DescriptionDetails>
-                {basicDetails.source || "-"}
+                {basicDetails?.group?.name || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>CreatedAt</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.createdAt || "-"}
+                {basicDetails?.createdAt || "-"}
               </DescriptionDetails>
 
               <DescriptionTerm>UpdatedAt</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails.updatedAt || "-"}
+                {basicDetails?.updatedAt || "-"}
               </DescriptionDetails>
             </DescriptionList>
           </div>

@@ -159,37 +159,6 @@ const fleetService = {
     };
   },
 
- async createFleet(payload) {
-  try {
-    const requestBody = {
-      ...payload,
-    };
-
-    const resp = await api.post("fleet", requestBody)
-
-    return resp.data;
-  } catch (error) {
-    console.error("Failed to submit form", error.response?.data || error);
-    throw error;
-  }
-},
-
-//Fleet Information
-async addFleetInfo(fleetId, payload) {
-
-   try {
-    const requestBody = {
-      ...payload,
-    };
-
-    const resp = await api.put(`fleet/update/${fleetId}`, requestBody)
-
-    return resp.data;
-  } catch (error) {
-    console.error("Failed to submit form", error.response?.data || error);
-    throw error;
-  }
-},
 // Inspection Services
 
 
@@ -257,7 +226,7 @@ async getInspectionByFleetId(fleetId) {
 // Fleet type
   async getFleetType() {
     try { 
-      const resp = await api.get(`/type`);
+      const resp = await api.get('/common/type');
       return resp.data;
     } catch (error) {
       console.error("Fleet Type Fetch Failed", error);
@@ -268,7 +237,7 @@ async getInspectionByFleetId(fleetId) {
 // Fleet 
   async getAllFleetCompany() {
     try { 
-      const resp = await api.get(`/company`);
+      const resp = await api.get('/company');
       return resp.data;
     } catch (error) {
       console.error("Group Fetch Failed", error);
@@ -276,7 +245,62 @@ async getInspectionByFleetId(fleetId) {
     }
   },
 
+// Fuel Type
+  async getFuelType() {
+    try { 
+      const resp = await api.get('/common/fuel-type');
+      return resp.data;
+    } catch (error) {
+      console.error("Fuel Fetch Failed", error);
+      throw error;
+    }
+  },
 
+  //Add New Fleet
+
+  async getAllFleets(query = {}) {
+    try {
+      const params = new URLSearchParams(query).toString(); 
+      const resp = await api.get(`/fleet?${params}`);
+      return resp.data;
+    } catch (error) {
+      console.error("Get All Fleets Failed", error);
+      throw error;
+    }
+  },
+
+  // Create a new fleet
+  async createFleet(data) {
+    try {
+      const resp = await api.post("/fleet", data);
+      return resp.data;
+    } catch (error) {
+      console.error("Create Fleet Failed", error);
+      throw error;
+    }
+  },
+
+  // get fleet by id
+  async getFleetById(id) {
+    try {
+      const resp = await api.get(`/fleet/${id}`);
+      return resp.data;
+    } catch (error) {
+      console.error("Get Fleet By ID Failed", error);
+      throw error;
+    }
+  },
+
+  // Update fleet by Id
+  async updateFleetById(id, data) {
+    try {
+      const resp = await api.put(`/fleet/${id}`, data);
+      return resp.data;
+    } catch (error) {
+      console.error("Update Fleet Failed", error);
+      throw error;
+    }
+  }
 
 
 }

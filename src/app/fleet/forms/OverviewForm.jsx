@@ -8,7 +8,7 @@ import { Formik, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Textarea } from "components/textarea.jsx";
 // import { capacityOptions, capitalize, fuelTypes, bodyTypes } from "../../../common/extras.jsx";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { bodyTypes, capacityOptions, fuelTypes } from "../../../constant/index.js";
 import { capitalize } from "../../../utils";
 import fleetService from "../service/fleet.service.js";
@@ -35,12 +35,17 @@ const validationSchema = Yup.object({
     driverCarModel: Yup.string().required('Make & Model is required'),
     fuelType: Yup.string().required('Fuel Type is required'),
     realOdometer: Yup.string().required('Real Odometer is required'),
+    status: Yup.string().required('Status is required'),
     limitation: Yup.string().notRequired(),
     notes: Yup.string().notRequired(),
 });
 
-const OverviewForm = ({ initialData = {}, fleetId }) => {
+const OverviewForm = () => {
+    
+    const { id } = useParams();
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    
     
     const [formValues, setFormValues] = useState({
         setiDecall: "",
@@ -67,57 +72,84 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
     });
 
     useEffect(() => {
-        if (initialData) {
-            setFormValues(prev => {
-            const isSame = JSON.stringify(prev) === JSON.stringify(initialData);
-            return isSame ? prev : initialData;
-            });
-        }
-    }, [initialData]);
+      if (id) {
+        setLoading(true);
+        fleetService.getFleetById(id)
+          .then((res) => {
+            setFormValues({
+                setiDecall: res?.setiDecall || "",
+                serviceAreas: Array.isArray(res.serviceAreas) ? res.serviceAreas.map(item => item._id) : res.serviceAreas?._id
+                ? [res.serviceAreas._id]
+                : [],
+                los: res?.los?._id || res.los || "",
+                vin: res?.vin || "",
+                capacity: res?.capacity || "",
+                driverCarNumber: res?.driverCarNumber || "",
+                driverCarModel: res?.driverCarModel || "",
+                driverCarColor: res?.driverCarColor || "",
+                driverCarYear: res?.driverCarYear || "",
+                bodyType: res?.bodyType || "",
+                type: res?.type?._id || res.type || "",
+                group: res?.group?._id || res.group || "",
+                fuelType: res?.fuelType?._id || res.fuelType || "",
+                realOdometer: res?.realOdometer || "",
+                gasCardNumber: res?.gasCardNumber || "",
+                status: res?.status || "active",
+                limitation: res?.limitation || "",
+                notes: res?.notes || "",
+                spaceType: res?.spaceType?._id || res.spaceType || "",
+                fundingSources: Array.isArray(res.fundingSources) ? res.fundingSources.map(item => item._id) : res.fundingSources?._id
+                ? [res.fundingSources._id]
+                : [],
+                equipments: Array.isArray(res.equipments) ? res.equipments.map(item => item._id) : res.equipments?._id
+                ? [res.equipments._id]
+                : [],
+                });
+            })
+          .finally(() => setLoading(false));
+      }
+    }, [id]);
 
     const handleSubmit = async (values, { resetForm }) => {
-    const payload = {
-      setiDecall: values.setiDecall,
+      const payload = {
+        setiDecall: values.setiDecall,
         serviceAreas: values.serviceAreas,
         los: values.los,
         vin: values.vin,
         capacity: values.capacity,
         driverCarNumber: values.driverCarNumber,
         driverCarModel: values.driverCarModel,
-        driverCarYear: values.driverCarYear,
         driverCarColor: values.driverCarColor,
+        driverCarYear: values.driverCarYear,
+        gasCardNumber: values.gasCardNumber,
         bodyType: values.bodyType,
-        type:values.type,
-        group:values.group,
+        type: values.type,
+        group: values.group,
         fuelType: values.fuelType,
         realOdometer: values.realOdometer,
-        gasCardNumber: values.gasCardNumber,
-        status: values.status,
+        status: values.status || "active",
         limitation: values.limitation,
         notes: values.notes,
         spaceType: values.spaceType,
         fundingSources: values.fundingSources,
         equipments: values.equipments,
+      };
+
+      console.log("Submitting Payload:", payload);
+
+      try {
+        if (id) {
+          await fleetService.updateFleetById(id, payload);
+        } else {
+          await fleetService.createFleet(payload);
+        }
+
+        resetForm();
+        navigate("/fleets");
+      } catch (error) {
+        console.error("Error submitting create fleet:", error.response?.data || error);
+      }
     };
-
-
-     try {
-    if (fleetId) {
-      console.log("Updating Fleet with ID:", fleetId);
-
-      await fleetService.addFleetInfo(fleetId, payload);
-    } else {
-      console.log("Creating new fleet");
-      await fleetService.createFleet(payload);
-    }
-
-    setFormValues(values);
-    resetForm();
-    navigate("/fleets");
-  } catch (error) {
-    console.error("Error submitting fleet data:", error);
-  }
-};
 
     const {
         selectedServiceAreas,
@@ -130,20 +162,16 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
         spaceTypeOptions,
         equipmentOptions,
         fleetTypOptions,
-        fleetCompanyOptions
+        fleetCompanyOptions,
+        fuelTypeOptions
     } = useFleetExtras();
-
-    
-    const location = useLocation();
-
-    const isEditMode = location.pathname.includes("edit");
 
 
     return (
         <>
             <div>
                 <h2 className="text-2xl font-semibold pb-6 pt-6">
-                    {isEditMode ? "Edit" : "Add"}
+                    Fleet Information
                 </h2>
             </div>
             <Formik
@@ -177,15 +205,15 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                     <MultiSelect
                                         name="serviceAreas"
                                         options={serviceAreaOptions}
-                                        value={serviceAreaOptions.filter(
-                                            (opt) => (values?.serviceAreas || []).includes(opt.value) 
+                                        value={serviceAreaOptions.filter((opt) =>
+                                            values?.serviceAreas?.includes(opt.value)
                                         )}
                                         onChange={(selected) => {
                                             const selectedValues = selected?.map((opt) => opt.value) || [];
                                             setFieldValue("serviceAreas", selectedValues);
                                         }}
                                         placeholder="--Select Service Area(s)--"
-                                    />
+                                        />
                                     <ErrorMessage
                                         name="serviceAreas"
                                         component="div"
@@ -271,17 +299,17 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                     <Field>
                                         <Label>Equipments</Label>
                                         <MultiSelect
-                                            name="equipments"
-                                            options={equipmentOptions}
-                                            value={equipmentOptions.filter(
+                                        name="equipments"
+                                        options={equipmentOptions}
+                                        value={equipmentOptions.filter(
                                                 (opt) => (values?.equipments || []).includes(opt.value) 
-                                            )}
-                                            onChange={(selected) => {
+                                        )}
+                                        onChange={(selected) => {
                                                 const selectedValues = selected?.map((opt) => opt.value) || [];
-                                                setFieldValue("equipments", selectedValues);
-                                            }}
-                                            placeholder="--Select Equipments--"
-                                        />
+                                            setFieldValue("equipments", selectedValues);
+                                        }}
+                                        placeholder="--Select Equipments--"
+                                    />
                                         <ErrorMessage
                                             name="equipments"
                                             component="div"
@@ -303,7 +331,7 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                         >
                                         <option value="">-- Select Capacity --</option>
                                         {capacityOptions.map((option) => (
-                                            <option key={option.value} value={option.value}>
+                                            <option key={option.value} value={option.title}>
                                             {option.label}
                                             </option>
                                         ))}
@@ -389,7 +417,7 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                         setFieldValue("group", selectedId);
                                     }}
                                     >
-                                    <option value="">-- Select Space Type --</option>
+                                    <option value="">-- Select Company --</option>
                                     {fleetCompanyOptions?.map((option) => (
                                         <option key={option._id} value={option._id}>
                                         {option.name}
@@ -471,15 +499,17 @@ const OverviewForm = ({ initialData = {}, fleetId }) => {
                                 <Field>
                                     <Label>Fuel Type</Label>
                                     <Select
-                                    as="select" // important if using Formik Field or custom select
                                     name="fuelType"
-                                    value={values.fuelType}
-                                    onChange={handleChange}
+                                    value={values.fuelType || ""} 
+                                    onChange={(e) => {
+                                        const selectedId = e.target.value;
+                                        setFieldValue("fuelType", selectedId);
+                                    }}
                                     >
-                                    <option value="">-- Select Fuel Type --</option>
-                                    {fuelTypes.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                        {capitalize(option.label)}
+                                    <option value="">-- Select Space Type --</option>
+                                    {fuelTypeOptions?.map((option) => (
+                                        <option key={option._id} value={option._id}>
+                                        {option.name}
                                         </option>
                                     ))}
                                     </Select>
