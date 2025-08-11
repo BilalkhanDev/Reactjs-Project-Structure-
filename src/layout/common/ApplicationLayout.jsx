@@ -1,5 +1,5 @@
 import { useLocation, Link, NavLink, useNavigate } from "react-router-dom";
-
+import { useMemo } from "react";
 import { Avatar } from "components/avatar";
 import {
   Dropdown,
@@ -51,13 +51,30 @@ import { SidebarGroupItem } from "components/nestedSidebarItems";
 import logo from "/nemt-logo.png";
 import { BriefcaseIcon } from "@heroicons/react/24/outline";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { useAuth } from "../../context/authContext";
+
+
+const useCachedUser = () => useMemo(() => {
+  try {
+    const raw = localStorage.getItem("auth:user");
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}, []);
+
 function AccountDropdownMenu({ anchor }) {
 
   const navigate = useNavigate();
-  const [, setAuthToken] = useLocalStorage('auth-token', null)
-  const [, setRefreshToken] = useLocalStorage('refresh-token', null)
-  const [, setExternalApiToken] = useLocalStorage('external-api-token', null)
-  
+  const [, setAuthToken] = useLocalStorage("auth-token", null);
+  const [, setRefreshToken] = useLocalStorage("refresh-token", null);
+  const [, setExternalApiToken] = useLocalStorage("external-api-token", null);
+
+  const { user, loading, logout } = useAuth();
+  const cached = useCachedUser();
+  const u = user ?? cached;
+
+  const username = u?.username ?? (loading ? "Loading…" : "User");
+  const email    = u?.email ?? (loading ? "…" : "—");
+
   const handleSignOut = () => {
     setAuthToken(null)
     setRefreshToken(null)
@@ -70,6 +87,11 @@ function AccountDropdownMenu({ anchor }) {
   }
   return (
     <DropdownMenu className="min-w-64" anchor={anchor}>
+      <div className="px-3 py-2">
+        <div className="text-sm font-medium">{username}</div>
+        <div className="text-xs text-zinc-500">{email}</div>
+      </div>
+      <DropdownDivider />
       <DropdownItem to="/account">
         <UserCircleIcon />
         <DropdownLabel>My account</DropdownLabel>
@@ -86,7 +108,15 @@ function AccountDropdownMenu({ anchor }) {
 
 export function ApplicationLayout({ children }) {
   const { pathname } = useLocation();
-  const isFleetSubpath = pathname.includes("/fleets");
+  const { user, loading } = useAuth();
+  const cached = useCachedUser();
+  const u = user ?? cached;
+
+  const username = u?.username ?? (loading ? "Loading…" : "User");
+  const email    = u?.email ?? (loading ? "…" : "—");
+
+  const userKey = u?.id ?? `${username}|${email}`;
+
   return (
     <SidebarLayout
       navbar={
@@ -219,20 +249,14 @@ export function ApplicationLayout({ children }) {
 
           <SidebarFooter className="max-lg:hidden">
             <Dropdown>
-              <DropdownButton as={SidebarItem}>
+              <DropdownButton as={SidebarItem} key={`side-${userKey}`}>
                 <span className="flex min-w-0 items-center gap-3">
-                  <Avatar
-                    src="/user2.jpg"
-                    className="size-10"
-                    square
-                    alt="User Avatar"
-                  />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm/5 font-medium text-white dark:text-white">
-                      Erica
+                    <span className="block truncate text-sm/5 font-medium text-white">
+                      {username}
                     </span>
-                    <span className="block truncate text-xs/5 font-normal text-white dark:text-zinc-400">
-                      erica@example.com
+                    <span className="block truncate text-xs/5 font-normal text-white/80">
+                      {email}
                     </span>
                   </span>
                 </span>

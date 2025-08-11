@@ -19,6 +19,14 @@ const authService = {
       throw error;
     }
   },
+  async me() {
+    try {
+      const response = await api.get('/auth/me');
+      return response;
+    } catch (error) {
+      console.error("Failed to fetch current user:", error);
+    }
+  }
 };
 
 export default authService;
