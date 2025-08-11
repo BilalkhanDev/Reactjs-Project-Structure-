@@ -131,72 +131,79 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchService}) => {
   }, [issueId]);
 
 
-  const handleSubmit = async (values, { resetForm }) => {
-    try {
-      const formData = new FormData();
+const handleSubmit = async (values, { resetForm }) => {
+  try {
+    const formData = new FormData();
+    let existingDocs = [];
+    let documentUrls = [];
 
-      // Add file to FormData if documents are provided
-      let existingDocs=[]
-      if (values.documents && values.documents.length > 0) {
-        values?.documents?.forEach(doc => {
-          if (doc?.path) {
-            formData.append('documents', doc); // Append new file for upload
-          }
-          else{
-            existingDocs.push(doc)
-          }
-        });
-        formData.append("documentType", "Isuue"); // Document type for the backend
-      } else {
-        alert("No document selected or incorrect format.");
-        return;
-      }
-
-      const uploadResponse = await fileUploadService.upload(formData);
-      const documentUrls = uploadResponse.documents
-        ? uploadResponse.documents.map(item => item.documentUrl) // Extract URLs
-        : [];
-      // if (documentUrls.length === 0) {
-      //   alert("File upload failed. Please try again.");
-      //   return;
-      // }
-      const payload = {
-        ...values,
-        service:serviceId  || values?.service
-      };
-      if (issueId) {
-
-        const existingDocuments = existingDocs || []; 
-        console.log(existingDocs)
-
-        const updatedDocuments = [
-          ...existingDocuments, // Keep existing documents
-          ...documentUrls, 
-        ];
-
-        payload.documents = updatedDocuments; 
-      } else {
-        payload.documents = documentUrls; 
-      }
-
-      const fieldsToExclude = ["_id", "user", "isActive", "createdAt", "updatedAt", "__v", "issues", "id"];
-      fieldsToExclude.forEach(field => {
-        delete payload[field]; 
+    if (values.documents && values.documents.length > 0) {
+      values?.documents?.forEach(doc => {
+        if (doc?.path) {
+          console.log("Document path", doc);
+          formData.append('documents', doc); // Append new file for upload
+        } else {
+          existingDocs.push(doc);
+        }
       });
 
+      formData.append("documentType", "Issue");
 
-        const response = issueId
-      ? await fleetService.updateIssue(issueId, payload, true)
-      : await fleetService.addIssues(payload, true); 
-    await fetchService();
-    resetForm();
-    closeModal();
+      const uploadResponse = await fileUploadService.upload(formData);
 
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      alert("An error occurred while uploading the document. Please try again.");
+      if (uploadResponse?.length > 0) {
+      console.log(uploadResponse)
+
+        documentUrls = uploadResponse.map(item => item.documentUrl);
+      }
+
+      if (uploadResponse?.length == 0) {
+        alert("File upload failed. Please try again.");
+        return;
+      }
     }
-  };
+
+    // Create the payload
+    const payload = {
+      ...values,
+      service: serviceId || values?.service, // Add serviceId to payload if available
+    };
+
+    // If we are updating an existing issue, append the new and existing documents
+    if (issueId) {
+      const updatedDocuments = [
+        ...existingDocs, // Keep existing documents
+        ...documentUrls, // Add newly uploaded documents
+      ];
+      payload.documents = updatedDocuments;
+    } else {
+      // If no issueId, just assign the documentUrls to the payload
+      console.log("Document URLs", documentUrls);
+      payload.documents = documentUrls;
+    }
+
+    // Exclude unwanted fields from the payload
+    const fieldsToExclude = [
+      "_id", "user", "isActive", "createdAt", "updatedAt", "__v", "issues", "id"
+    ];
+    fieldsToExclude.forEach(field => delete payload[field]);
+
+    console.log("Payload", payload);
+
+    // Submit the form (add or update the issue)
+    const response = issueId
+      ? await fleetService.updateIssue(issueId, payload, true)
+      : await fleetService.addIssues(payload, true);
+
+    await fetchService(); // Refresh or fetch data after submission
+    resetForm(); // Reset the form after successful submission
+    closeModal(); // Close the modal after submission
+
+  } catch (error) {
+    console.error("Error submitting form:", error);
+    alert("An error occurred while uploading the document. Please try again.");
+  }
+};
 
 
 
@@ -204,7 +211,7 @@ const IssueForm = ({closeModal, issueId,fleetId,serviceId,fetchService}) => {
     <Formik
       enableReinitialize={true}
       initialValues={formInitials}
-      validationSchema={issueValidationSchema}
+      // validationSchema={issueValidationSchema}
       onSubmit={handleSubmit}
     >
       {({ values, handleChange, setFieldValue,validateField, isSubmitting }) => (

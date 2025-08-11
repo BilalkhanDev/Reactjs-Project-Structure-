@@ -141,33 +141,31 @@ const ServiceForm = () => {
   const handleSubmit = async (values, { resetForm }) => {
     try {
       const formData = new FormData();
-
+      let documentUrls;
       // Add file to FormData if documents are provided
       let existingDocs=[]
       if (values.documents && values.documents.length > 0) {
         values?.documents?.forEach(doc => {
           if (doc?.path) {
-            formData.append('documents', doc); // Append new file for upload
+            formData.append('documents', doc); 
           }
           else{
             existingDocs.push(doc)
           }
         });
-        formData.append("documentType", "ServiceEntry"); // Document type for the backend
-      } else {
-        alert("No document selected or incorrect format.");
-        return;
-      }
+        formData.append("documentType", "ServiceEntry"); 
+              const uploadResponse = await fileUploadService.upload(formData);
+        documentUrls = uploadResponse
+        ? uploadResponse?.map(item => item?.documentUrl) 
+        :[] ;
 
-      const uploadResponse = await fileUploadService.upload(formData);
-      const documentUrls = uploadResponse.documents
-        ? uploadResponse.documents.map(item => item.documentUrl) // Extract URLs
-        : [];
-
-      if (documentUrls.length === 0) {
+      if (uploadResponse.length === 0) {
         alert("File upload failed. Please try again.");
         return;
       }
+      } 
+
+
       const payload = {
         ...values, 
       };
@@ -177,10 +175,10 @@ const ServiceForm = () => {
         console.log(existingDocs)
 
         const updatedDocuments = [
-          ...existingDocuments, // Keep existing documents
+          ...existingDocuments, 
           ...documentUrls, 
         ];
-        console.log("Ua",updatedDocuments)
+      
         payload.documents = updatedDocuments; 
       } else {
         payload.documents = documentUrls; 
