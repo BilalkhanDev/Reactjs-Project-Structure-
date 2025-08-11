@@ -24,9 +24,9 @@ import LosList from '../app/levelOfService/LosList'
 import LosForm from '../app/levelOfService/LosForm'
 import SpaceTypeList from '../app/spaceType/SpaceTypeList'
 import SpaceTypeForm from '../app/spaceType/SpaceTypeForm'
-import FSList from '../app/fundingSource/FSList'
-import FSForm from '../app/fundingSource/FSForm'
 import ServiceTaskList from '../app/serviceTask/ServiceTaskList'
+import FundingSourceList from '../app/fundingSource/FundingSourceList'
+import FundingSourceForm from '../app/fundingSource/FundingSourceForm'
 
 
 const AppRoutes = (
@@ -72,9 +72,9 @@ const AppRoutes = (
       <Route path='equipments/add' element={< EquipmentsForm/>} />
       <Route path='equipments/edit/:id' element={< EquipmentsForm/>} />
       {/* Funding Source */}
-       <Route path="fundingSource" element={<FSList/>}/>
-      <Route path="fundingSource/add" element={<FSForm/>}/>
-      <Route path="fundingSource/:fsId/edit" element={< FSForm/>}/>
+       <Route path="fundingSource" element={<FundingSourceList/>}/>
+      <Route path="fundingSource/add" element={<FundingSourceForm/>}/>
+      <Route path="fundingSource/:fsId/edit" element={< FundingSourceForm/>}/>
 
     </Route>
   </Route>
