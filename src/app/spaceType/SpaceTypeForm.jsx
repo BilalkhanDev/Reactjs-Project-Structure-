@@ -34,7 +34,6 @@ const SpaceTypeForm = () => {
     los: "",
     loadTime:"",
     unloadTime: "",
-    wnr: ""
   });
 
   useEffect(() => {
@@ -62,7 +61,6 @@ const SpaceTypeForm = () => {
           los: resp?.los || "",
           loadTime: resp?.loadTime || "",
           unloadTime: resp?.unloadTime || "",
-          wnr:resp.wnr ? "true" : "false",
 
         });
       } catch (error) {
@@ -85,7 +83,6 @@ const SpaceTypeForm = () => {
       los: values.los,
       loadTime: values.loadTime,
       unloadTime: values.unloadTime,
-      wnr: values.wnr === "true",
     };
 
     try {

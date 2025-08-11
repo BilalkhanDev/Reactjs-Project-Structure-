@@ -19,16 +19,25 @@ import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from 'components
 import { Checkbox, CheckboxField } from 'components/checkbox';
 import { Input, InputGroup } from 'components/input';
 import { StatusBadge } from "components/badges/StatusBadge";
-
-import { useState } from "react";
+import TableSkeleton from "components/skeltons/tableSkelton";
+import { useState, useRef, useEffect } from "react";
 import GenericModal from "../../../theme/components/modals/genericModal.jsx";
 import Driver from "../forms/Driver.jsx";
+import fleetService from "../service/fleet.service.js";
 
 
-const FleetListTable = ({ fleets }) => {
+const FleetListTable = () => {
   const [statusFilter, setStatusFilter] = useState();
+  const [createFleet, setCreateFleet] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const limit = 10;
+  const isFirstRender = useRef(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedFleet, setSelectedFleet] = useState(null);
+  const lastQueryRef = useRef({});
+
   const header = [
     "Actions",
     "Name",
@@ -43,6 +52,66 @@ const FleetListTable = ({ fleets }) => {
     "License Plate",
   ];
 
+  const fetchData = async (currentPage = 1, status = "", search = "") => {
+    const query = {
+      limit,
+      page: currentPage,
+    };
+    if (status) {
+      query.isActive = status === "Active";
+    }
+    if (search) {
+      query.search = search;
+    }
+    if (
+      JSON.stringify(query) === JSON.stringify(lastQueryRef.current)
+    ) {
+      return; 
+    }
+    lastQueryRef.current = query;
+    setLoading(true);
+    try {
+      const query = { limit, page: currentPage };
+      if (status) {
+        query.isActive = status === "Active" ? true : false;
+      }
+      const resp = await fleetService.getAllFleets(query);
+      setCreateFleet(resp?.results || []);
+      setTotalResults(resp?.totalResults || 0);
+    } catch (error) {
+      console.error("Failed to fetch LOS data", error);
+      setCreateFleet([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+    useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      fetchData(page, statusFilter);
+    } else {
+      fetchData(page, statusFilter);
+    }
+  }, [page, statusFilter]);
+
+  const handleStatusFilterChange = (status) => {
+      setPage(1);
+      setStatusFilter(status);
+    };
+    
+    const handleNextPage = () => {
+      if (page * limit < totalResults) {
+        setPage((prev) => prev + 1);
+      }
+    };
+
+    const handlePrevPage = () => {
+      if (page > 1) {
+        setPage((prev) => prev - 1);
+      }
+    };
+
   const handleOpenModal = (fleet) => {
     setSelectedFleet(fleet);
     setIsModalOpen(true);
@@ -53,9 +122,6 @@ const handleCloseModal = () => {
   setSelectedFleet(null);
 };
 
- const filteredFleets = statusFilter
-  ? fleets.results.filter((fleet) => (fleet.status || "").toLowerCase() === statusFilter.toLowerCase())
-  : fleets.results;
   return (
     <>
       <div className="mb-4 bg-gray-100 p-3 rounded-md">
@@ -84,120 +150,53 @@ const handleCloseModal = () => {
                 aria-label="Search"
               />
             </InputGroup>
-            <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
-              {/* Asset Type */}
-              <div className="relative">
-                <Dropdown>
-                  <DropdownButton
-                    outline
-                    className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                  >
-                    Asset Type
-                    <ChevronDownIcon className="ml-1 w-4 h-4" />
-                  </DropdownButton>
-                  <DropdownMenu>
-                    <DropdownItem onClick={() => console.log("Van")}>
-                      Van
-                    </DropdownItem>
-                    <DropdownItem onClick={() => console.log("Sedan")}>
-                      Sedan
-                    </DropdownItem>
-                    <DropdownItem onClick={() => console.log("Bus")}>
-                      Bus
-                    </DropdownItem>
-                  </DropdownMenu>
-                </Dropdown>
-              </div>
-
-              {/* Asset Group */}
-              <div className="relative">
-                <Dropdown>
-                  <DropdownButton
-                    outline
-                    className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                  >
-                    Asset Group
-                    <ChevronDownIcon className="ml-1 w-4 h-4" />
-                  </DropdownButton>
-                  <DropdownMenu>
-                    <DropdownItem>Group A</DropdownItem>
-                    <DropdownItem>Group B</DropdownItem>
-                    <DropdownItem>Group C</DropdownItem>
-                  </DropdownMenu>
-                </Dropdown>
-              </div>
-
-              {/* Asset Status */}
-              <div className="relative">
-                <Dropdown>
-                  <DropdownButton
-                    outline
-                    className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                  >
-                    {statusFilter || "Status"}
-                    <ChevronDownIcon className="ml-1 w-4 h-4" />
-                  </DropdownButton>
-
-                  <DropdownMenu>
-                    <DropdownItem onClick={() => setStatusFilter("Active")}>
-                      Active
-                    </DropdownItem>
-                    <DropdownItem onClick={() => setStatusFilter("Inactive")}>
-                      Inactive
-                    </DropdownItem>
-                  </DropdownMenu>
-                </Dropdown>
-              </div>
-
-              {/* Filters Button */}
-              <div className="relative">
-                <Dropdown>
-                  <DropdownButton
-                    outline
-                    className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                  >
-                    <FunnelIcon className="w-4 h-4 mr-1" />
-                    Filters
-                  </DropdownButton>
-                  <DropdownMenu>
-                    <DropdownItem>Custom Filter A</DropdownItem>
-                    <DropdownItem>Custom Filter B</DropdownItem>
-                  </DropdownMenu>
-                </Dropdown>
-                {/* <button 
-                className="flex items-center gap-1 rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm transition"
+            {/* Status Filter */}
+            <div className="relative">
+            <Dropdown>
+              <DropdownButton
+                outline
+                className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
               >
-                <FunnelIcon className="w-4 h-4 text-gray-500" />
-                Filters
-              </button> */}
-              </div>
+                {statusFilter || "Status"}
+                <ChevronDownIcon className="ml-1 w-4 h-4" />
+              </DropdownButton>
+
+              <DropdownMenu>
+                <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
             </div>
           </div>
-          {/* Right controls */}
-          <div className="flex justify-end items-center text-sm gap-2">
+
+          {/* Right Section: Pagination */}
+          <div className="flex items-center text-sm gap-2">
             <span className="text-gray-600">
-              1 – {filteredFleets?.length || 0} of{" "}
-              {fleets?.total || fleets?.results?.length || 0}
-            </span>
-
-            <button
-              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-              disabled
-            >
-              <ChevronLeftIcon className="size-4" />
-            </button>
-
-            <button
-              className="w-8 h-8 flex items-center justify-center border rounded"
-              onClick={() => {
-                /* your next page logic */
-              }}
-            >
-              <ChevronRightIcon className="size-4" />
-            </button>
+            {createFleet.length > 0
+              ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + createFleet.length}`
+              : 0} of {totalResults}
+          </span>
+          <button
+            onClick={handlePrevPage}
+            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+            disabled={page === 1}
+          >
+            <ChevronLeftIcon className="size-4" />
+          </button>
+          <button
+            onClick={handleNextPage}
+            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+            disabled={page * limit >= totalResults}
+          >
+            <ChevronRightIcon className="size-4" />
+          </button>
           </div>
         </div>
       </div>
+        {loading ? (
+        <TableSkeleton columns={5} rows={5} />
+      ) : (
       <Table
         bleed
         className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full"
@@ -221,8 +220,8 @@ const handleCloseModal = () => {
             </TableRow>
         </TableHead>
         <TableBody>
-          {filteredFleets && filteredFleets.length > 0 ? (
-            filteredFleets?.map((fleet) => (
+          {createFleet.length > 0 ? (
+            createFleet.map((fleet) => (
               <TableRow key={fleet._id}>
                 <TableCell>
                   <NavLink to={`/fleets/${fleet._id}`}>
@@ -262,7 +261,7 @@ const handleCloseModal = () => {
                   <StatusBadge action={fleet?.status} />
                 </TableCell>
                 <TableCell>
-                  {fleet?.fuelType?.title}
+                  {fleet?.fuelType?.name}
                 </TableCell>
                 <TableCell>{fleet?.group?.name || "St pauls"}</TableCell>
                 <TableCell>{fleet?.realOdometer || "0 mi"}</TableCell>
@@ -278,6 +277,7 @@ const handleCloseModal = () => {
           )}
         </TableBody>
       </Table>
+      )}
       <GenericModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}

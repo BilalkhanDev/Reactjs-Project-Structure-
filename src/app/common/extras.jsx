@@ -103,6 +103,20 @@ export function useFleetExtras() {
     fetchSpaceTypes();
   }, []);
 
+   // Fuel Types
+  const [fuelTypeOptions, setFuelTypeOptions] = useState([]);
+  useEffect(() => {
+    async function fetchFuelTypes() {
+      try {
+        const response = await fleetService.getFuelType();
+        setFuelTypeOptions(response || []);
+      } catch (error) {
+        console.error("Fuel Type fetch failed:", error);
+      }
+    }
+    fetchFuelTypes();
+  }, []);
+
   // Equipments
 
 const [selectedEquipments, setSelectedEquipments] = useState([]);
@@ -139,7 +153,8 @@ useEffect(() => {
     spaceTypeOptions,
     equipmentOptions,
     fleetTypOptions,
-    fleetCompanyOptions
+    fleetCompanyOptions,
+    fuelTypeOptions
   };
 
 
