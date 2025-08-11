@@ -30,7 +30,7 @@ const ServiceAreaList = () => {
     <>
         <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
         <div className="max-sm:w-full sm:flex-1">
-          <Heading>Service Area</Heading>
+          <h1 className="text-xl font-semibold">Service Areas</h1>
         </div>
         <div className="relative">
           <Button onClick={handleCreateService}>
