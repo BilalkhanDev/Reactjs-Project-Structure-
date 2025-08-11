@@ -30,7 +30,7 @@ const EquipmentsListTable = () => {
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
     const [totalResults, setTotalResults] = useState(0);
-    const limit = 10;
+    const limit = 50;
     const isFirstRender = useRef(true);
     
     const header = ["Actions", "Title", "Description", "Code", "Status"];

@@ -16,19 +16,20 @@ import {
 import { Button } from "components/button";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Dropdown, DropdownItem, DropdownMenu, DropdownButton } from 'components/dropdown';
-import { Input, InputGroup } from 'components/input';
 import TableNoData from "components/no-data-palceholders/NoTableData";
 import TableSkeleton from "components/skeltons/tableSkelton";
 import { StatusBadge } from "../../theme/components/badges/statusBadge";
 import { useEffect, useState, useRef } from "react";
 import fundingSourceService from "./service/fs.service";
 import { Heading } from "components/heading";
+import { Input, InputGroup } from 'components/input';
+import Pagination from "../common/Pagination";
 
-const FSList = () => {
+const FundingSourceList = () => {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
   const [fsDetails, setFsDetails] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
@@ -44,7 +45,7 @@ const FSList = () => {
     "Status",
   ];
 
-  const fetchData = async (currentPage = 1, status = "", search = "") => {
+   const fetchData = async (currentPage = 1, status = "", search = "") => {
     const query = {
       limit,
       page: currentPage,
@@ -91,26 +92,13 @@ const FSList = () => {
   const handleCreateFundingSource = () => {
     navigate("/fundingSource/add");
   };
-
-  const handleStatusFilterChange = (status) => {
-    setPage(1);
-    setStatusFilter(status);
-  };
-
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
   };
 
-  const handleNextPage = () => {
-    if (page * limit < totalResults) {
-      setPage((prev) => prev + 1);
-    }
-  };
-
-  const handlePrevPage = () => {
-    if (page > 1) {
-      setPage((prev) => prev - 1);
-    }
+  const handleStatusFilterChange = (status) => {
+    setPage(1);
+    setStatusFilter(status);
   };
 
   return (
@@ -128,7 +116,7 @@ const FSList = () => {
       <div className="mb-4 rounded-md bg-white mt-4">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4 flex-wrap">
-            {/* Search */}
+             {/* Search */}
             <InputGroup className="w-72">
               <MagnifyingGlassIcon className="text-gray-400" />
               <Input
@@ -140,7 +128,6 @@ const FSList = () => {
                 onChange={handleSearchChange}
               />
             </InputGroup>
-
             {/* Status Filter */}
             <div className="relative">
               <Dropdown>
@@ -161,27 +148,12 @@ const FSList = () => {
           </div>
 
           {/* Pagination */}
-          <div className="flex justify-end items-center text-sm gap-2">
-            <span className="text-gray-600">
-              {fsDetails.length > 0
-                ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + fsDetails.length}`
-                : 0} of {totalResults}
-            </span>
-            <button
-              onClick={handlePrevPage}
-              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-              disabled={page === 1}
-            >
-              <ChevronLeftIcon className="size-4" />
-            </button>
-            <button
-              onClick={handleNextPage}
-              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-              disabled={page * limit >= totalResults}
-            >
-              <ChevronRightIcon className="size-4" />
-            </button>
-          </div>
+            <Pagination
+            page={page}
+            limit={limit}
+            totalResults={totalResults}
+            onPageChange={(newPage) => setPage(newPage)}
+          />
         </div>
       </div>
 
@@ -245,4 +217,4 @@ const FSList = () => {
     </>
   );
 };
-export default FSList;
+export default FundingSourceList;

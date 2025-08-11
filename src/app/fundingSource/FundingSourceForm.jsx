@@ -10,37 +10,41 @@ import { useNavigate, useParams } from "react-router-dom";
 import fundingSourceService from "./service/fs.service";
 import {allZones } from "../common/extras";
 import GooglePlaceAutocomplete from "../common/GooglePlaceAutocomplete";
-// import {getGoogleApiKey} from '../common/mapService/getGoogleApiKey'
-
 
 const validationSchema = Yup.object({
   title: Yup.string().required("Name is required"),
   contactNumber: Yup.string().required("Contact Number is required"),
   phoneNumber: Yup.string().required("Phone Number is required"),
-  address: Yup.object({
-    name: Yup.string().required("Address is required"),
-    city: Yup.string().required("City is required"),
-    state: Yup.string().required("State is required"),
-    zipCode: Yup.string().required("Zipcode is required"),
-  }),
+ address: Yup.object({
+  name: Yup.string().required("Address is required"),
+  coords: Yup.array()
+    .of(Yup.number())
+    .min(2, "Invalid address")
+    .when("name", {
+      is: (name) => name && name.trim() !== "",
+      then: (schema) => schema.required("Invalid address"),
+      otherwise: (schema) => schema.notRequired()
+    }),
+  city: Yup.string().required("City is required"),
+  state: Yup.string().required("State is required"),
+  zipCode: Yup.string().required("Zipcode is required"),
+}),
+
   timeZone: Yup.string().required("Time Zone is required"),
   email: Yup.string().required("Email Address is required"),
   isActive: Yup.string().required("Status is required"),
 });
 
-const FSForm = () => {
-  const [googleApiKey, setGoogleApiKey] = useState("");
-
+const FundingSourceForm = () => {
   const { fsId } = useParams();
   const navigate = useNavigate();
-
   const [formValues, setFormValues] = useState({
     title: "",
     contactNumber: "",
     phoneNumber: "",
     address: {
       name: "",
-      coords:[],
+      coords: [],
       city: "",
       state: "",
       zipCode: "",
@@ -50,20 +54,7 @@ const FSForm = () => {
     isActive: "",
   });
 
-  useEffect(() => {
-  const fetchApiKey = async () => {
-    try {
-      const apiKey = 'AIzaSyD2HySFosBG3gNFwJdV2_yftLA5fTrJm5c'
-      // const apiKey = await getGoogleApiKey();
-      setGoogleApiKey(apiKey);
-    } catch (err) {
-      console.error("Failed to load Google Maps API Key", err);
-    }
-  };
-
-  fetchApiKey();
-}, []);
-
+ 
 
   const [loading, setLoading] = useState(false);
 
@@ -74,7 +65,6 @@ const FSForm = () => {
         try {
           const resp = await fundingSourceService.getFundingSourceById(fsId);
           const data = resp;
-          console.log("data",data)
           if (data) {
             setFormValues({
               title: data.title || "",
@@ -82,6 +72,7 @@ const FSForm = () => {
               phoneNumber: data.phoneNumber || "",
               address: {
                 name: data.address?.name || "",
+                coords: data.address?.coords || [],
                 city: data.address?.city || "",
                 state: data.address?.state || "",
                 zipCode: data.address?.zipCode || "",
@@ -102,6 +93,70 @@ const FSForm = () => {
     fetchFundingSource();
   }, [fsId]);
 
+
+const handlePlaceSelect = (place, setFieldValue, setFieldError, setTouched) => {
+  const googlePlace = place.raw || place; // fall back to raw if available
+
+  if (!googlePlace || !googlePlace.formatted_address) {
+    console.warn("⚠ No place or formatted_address found");
+    return;
+  }
+
+  const components = googlePlace.address_components || [];
+
+  const city =
+    components.find((c) => c.types.includes("locality"))?.long_name ||
+    components.find((c) => c.types.includes("administrative_area_level_2"))
+      ?.long_name ||
+    components.find((c) => c.types.includes("sublocality"))?.long_name ||
+    "";
+
+  const state =
+    components.find((c) => c.types.includes("administrative_area_level_1"))
+      ?.short_name || "";
+
+  const zip =
+    components.find((c) => c.types.includes("postal_code"))?.long_name || "";
+
+  // Set values
+  setFieldValue("address.name", googlePlace.formatted_address);
+  setFieldValue("address.city", city);
+  setFieldValue("address.state", state);
+  setFieldValue("address.zipCode", zip);
+
+  if (googlePlace.geometry?.location) {
+    const coords = [
+      googlePlace.geometry.location.lat(),
+      googlePlace.geometry.location.lng(),
+    ];
+    setFieldValue("address.coords", coords);
+  } else {
+    setFieldValue("address.coords", []);
+  }
+
+  // Clear errors
+  if (setFieldError) {
+    setFieldError("address.coords", "");
+    setFieldError("address.name", "");
+    setFieldError("address.city", "");
+    setFieldError("address.state", "");
+    setFieldError("address.zipCode", "");
+  }
+
+  // Reset touched state
+  if (setTouched) {
+    setTouched({
+      address: {
+        name: false,
+        coords: false,
+        city: false,
+        state: false,
+        zipCode: false,
+      },
+    }, false);
+  }
+};
+
   const handleSubmit = async (values, { resetForm }) => {
     const payload = {
       title: values.title,
@@ -112,6 +167,7 @@ const FSForm = () => {
       isActive: values.isActive === "true",
       address: {
         name: values.address.name,
+        coords: values.address.coords,
         city: values.address.city,
         state: values.address.state,
         zipCode: values.address.zipCode,
@@ -145,7 +201,16 @@ const FSForm = () => {
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
         >
-          {({ values, handleChange, setFieldValue, isSubmitting }) => (
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            setFieldValue,
+            isSubmitting,
+            setFieldError,
+            setTouched, 
+          }) => (
             <Form className="grid grid-cols-2 gap-4">
               <Field>
                 <Label>Name</Label>
@@ -205,48 +270,61 @@ const FSForm = () => {
 
               <Field>
                 <Label>Address</Label>
-                {googleApiKey && (
-                  <div className="w-full">
-                    <div className="relative">
-                      <div className="shadow-sm border border-gray-300 rounded-md">
-                        <GooglePlaceAutocomplete
-                          apiKey={googleApiKey}
-                          onPlaceSelect={(place) => {
-                            if (place && place.formatted_address) {
-                              setFieldValue(
-                                "address.name",
-                                place.formatted_address
-                              );
-
-                              const components = place.address_components;
-                              const city = components.find((c) =>
-                                c.types.includes("locality")
-                              )?.long_name;
-                              const state = components.find((c) =>
-                                c.types.includes("administrative_area_level_1")
-                              )?.short_name;
-                              const zip = components.find((c) =>
-                                c.types.includes("postal_code")
-                              )?.long_name;
-
-                              if (city) setFieldValue("address.city", city);
-                              if (state) setFieldValue("address.state", state);
-                              if (zip) setFieldValue("address.zipCode", zip);
-                              
-                            }
-                          }}
-                          placeholder="Search Address"
-                          className="w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
+                <div className="w-full">
+                  <div className="relative">
+                    <div className="shadow-sm border border-gray-300 rounded-md">
+                      <GooglePlaceAutocomplete
+                        value={values.address.name}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setFieldValue("address.name", value);
+                          // Reset coords when typing so Yup can catch invalid input
+                          setFieldValue("address.coords", []);
+                          setFieldValue("address.city", "");
+                          setFieldValue("address.state", "");
+                          setFieldValue("address.zipCode", "");
+                        }}
+                        onPlaceSelect={(place) => {
+                          handlePlaceSelect(
+                            place,
+                            setFieldValue,
+                            setFieldError,
+                            setTouched
+                          );
+                        }}
+                        onInvalidAddress={(value) => {
+                          setFieldValue("address.name", value);
+                          setFieldValue("address.coords", []);
+                          setFieldValue("address.city", "");
+                          setFieldValue("address.state", "");
+                          setFieldValue("address.zipCode", "");
+                          // Show correct error based on empty or invalid
+                          setFieldError(
+                            "address.coords",
+                            value.trim()
+                              ? "Invalid address"
+                              : "Address is required"
+                          );
+                        }}
+                        placeholder="Search Address"
+                        className="w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
                     </div>
                   </div>
-                )}
-                <ErrorMessage
-                  name="address.name"
-                  component="div"
-                  className="text-red-500 text-xs mt-1"
-                />
+                </div>
+                {errors.address?.name && touched.address?.name ? (
+                  <ErrorMessage
+                    name="address.name"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
+                  />
+                ) : errors.address?.coords && touched.address?.coords ? (
+                  <ErrorMessage
+                    name="address.coords"
+                    component="div"
+                    className="text-red-500 text-xs mt-1"
+                  />
+                ) : null}
               </Field>
 
               <Field>
@@ -350,4 +428,4 @@ const FSForm = () => {
   );
 };
 
-export default FSForm;
+export default FundingSourceForm;
