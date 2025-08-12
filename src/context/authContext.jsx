@@ -1,34 +1,27 @@
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
-import authService from "../auth/service/auth.service";
+// context/authContext.js
+import React, { createContext, useContext, useState } from 'react';
 
-const AuthContext = createContext(null);
+// Create Context for the User Profile
+const UserContext = createContext();
+
+export function useUser() {
+  return useContext(UserContext);
+}
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);      
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const resp = await authService.me();    
-      setUser(resp?.data ?? null);
-    } catch (e) {
-      setUser(null);
-      setError(e);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const setProfile = (profile) => {
+    setUserProfile(profile);
+  };
 
-  //useEffect(() => { refresh(); }, [refresh]\);  
+  const clearProfile = () => {
+    setUserProfile(null);
+  };
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, refresh }}>
+    <UserContext.Provider value={{ userProfile, setProfile, clearProfile }}>
       {children}
-    </AuthContext.Provider>
+    </UserContext.Provider>
   );
 };
-
-export const useAuth = () => useContext(AuthContext);

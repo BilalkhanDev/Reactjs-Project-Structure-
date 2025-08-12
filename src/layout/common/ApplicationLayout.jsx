@@ -51,7 +51,7 @@ import { SidebarGroupItem } from "components/nestedSidebarItems";
 import logo from "/nemt-logo.png";
 import { BriefcaseIcon } from "@heroicons/react/24/outline";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
-import { useAuth } from "../../context/authContext";
+import { useUser } from "../../context/authContext";
 
 
 const useCachedUser = () => useMemo(() => {
@@ -62,18 +62,13 @@ const useCachedUser = () => useMemo(() => {
 }, []);
 
 function AccountDropdownMenu({ anchor }) {
-
+const { userProfile } = useUser();
   const navigate = useNavigate();
   const [, setAuthToken] = useLocalStorage("auth-token", null);
   const [, setRefreshToken] = useLocalStorage("refresh-token", null);
   const [, setExternalApiToken] = useLocalStorage("external-api-token", null);
 
-  const { user, loading, logout } = useAuth();
-  const cached = useCachedUser();
-  const u = user ?? cached;
 
-  const username = u?.username ?? (loading ? "Loading…" : "User");
-  const email    = u?.email ?? (loading ? "…" : "—");
 
   const handleSignOut = () => {
     setAuthToken(null)
@@ -88,8 +83,8 @@ function AccountDropdownMenu({ anchor }) {
   return (
     <DropdownMenu className="min-w-64" anchor={anchor}>
       <div className="px-3 py-2">
-        <div className="text-sm font-medium">{username}</div>
-        <div className="text-xs text-zinc-500">{email}</div>
+        <div className="text-sm font-medium">{userProfile?.username}</div>
+        <div className="text-xs text-zinc-500">{userProfile?.email}</div>
       </div>
       <DropdownDivider />
       <DropdownItem to="/account">
@@ -108,14 +103,7 @@ function AccountDropdownMenu({ anchor }) {
 
 export function ApplicationLayout({ children }) {
   const { pathname } = useLocation();
-  const { user, loading } = useAuth();
-  const cached = useCachedUser();
-  const u = user ?? cached;
-
-  const username = u?.username ?? (loading ? "Loading…" : "User");
-  const email    = u?.email ?? (loading ? "…" : "—");
-
-  const userKey = u?.id ?? `${username}|${email}`;
+  const { userProfile } = useUser();
 
   return (
     <SidebarLayout
@@ -249,14 +237,14 @@ export function ApplicationLayout({ children }) {
 
           <SidebarFooter className="max-lg:hidden">
             <Dropdown>
-              <DropdownButton as={SidebarItem} key={`side-${userKey}`}>
+              <DropdownButton as={SidebarItem}>
                 <span className="flex min-w-0 items-center gap-3">
                   <span className="min-w-0">
                     <span className="block truncate text-sm/5 font-medium text-white">
-                      {username}
+                      {userProfile?.username}
                     </span>
                     <span className="block truncate text-xs/5 font-normal text-white/80">
-                      {email}
+                      {userProfile?.email}
                     </span>
                   </span>
                 </span>
