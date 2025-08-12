@@ -108,7 +108,7 @@ useEffect(() => {
       {/* Filters */}
       <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
         <div className="max-sm:w-full sm:flex-1">
-          <Heading>Level Of Service</Heading>
+          <h1 className="text-xl font-semibold">Level Of Service</h1>
         </div>
         <div className="relative">
           <Button onClick={handleCreateLos}>Add</Button>

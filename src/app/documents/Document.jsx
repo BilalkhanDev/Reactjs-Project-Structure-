@@ -72,7 +72,7 @@ const Document = () => {
       {/* Top Filters and Tabs */}
       <div>
         <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
-          <h2 className="text-xl font-semibold text-gray-800">Documents</h2>
+          <h1 className="text-lg font-semibold">Documents</h1>
           <Button>
             Upload Document
           </Button>

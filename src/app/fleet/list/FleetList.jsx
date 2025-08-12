@@ -87,9 +87,9 @@ const FleetList = () => {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
         <div className="max-sm:w-full sm:flex-1">
-          <Heading>Fleets</Heading>
+          <h1 className="text-xl font-semibold">Fleets</h1>
         </div>
-
+ 
         <div className="relative">
           <Button
             onClick={handleCreateFleet}
