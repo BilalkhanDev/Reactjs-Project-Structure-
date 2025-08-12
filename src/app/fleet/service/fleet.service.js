@@ -304,7 +304,7 @@ async getInspectionByFleetId(fleetId) {
 
    async assignDriver(fleetId) {
     try {
-      const resp = await api.patch(`fleet/${fleetId}`);
+      const resp = await api.put(`fleet/${fleetId}`);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);

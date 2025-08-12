@@ -48,7 +48,7 @@ import {
   TicketIcon,
 } from "@heroicons/react/20/solid";
 import { SidebarGroupItem } from "components/nestedSidebarItems";
-import logo from "/nemt-logo.png";
+import logo from "/fleetio3.png";
 import { BriefcaseIcon } from "@heroicons/react/24/outline";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useUser } from "../../context/authContext";
@@ -123,16 +123,20 @@ export function ApplicationLayout({ children }) {
       sidebar={
         <Sidebar>
           <SidebarHeader>
-            <div className="flex justif-start items-center">
-              <NavLink to="/" aria-label="Home">
-                <img
-                  src={logo}
-                  alt="NEMT Fleets Logo"
-                  className="h-12 w-auto" // auto width to preserve aspect ratio
-                />
-              </NavLink>
-            </div>
-          </SidebarHeader>
+  <div className="flex items-center gap-2">
+    <NavLink to="/" aria-label="Home" className="flex items-center gap-2">
+      <img
+        src={logo}
+        alt="NEMT Fleets Logo"
+        className="h-14 w-auto rounded-2xl"
+      />
+      <span className="text-lg font-semibold text-white">
+        NEMT Fleets
+      </span>
+    </NavLink>
+  </div>
+</SidebarHeader>
+
 
           <SidebarBody>
             <SidebarSection>

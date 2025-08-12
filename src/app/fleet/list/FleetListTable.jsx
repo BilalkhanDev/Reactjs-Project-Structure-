@@ -36,6 +36,7 @@ const FleetListTable = () => {
   const isFirstRender = useRef(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedFleet, setSelectedFleet] = useState(null);
   const lastQueryRef = useRef({});
 
   const header = [

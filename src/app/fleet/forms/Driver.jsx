@@ -27,6 +27,7 @@ const Driver = ({ fleet,closeModal }) => {
 
   const handleAssign = async () => {
     const payload = { assigned_driver: formInitials.assigned_driver };
+    console.log("payload",payload)
     try {
       await fleetService.assignDriver(fleetId, payload);
       closeModal();
