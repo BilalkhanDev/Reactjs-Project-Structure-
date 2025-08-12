@@ -3,11 +3,12 @@ const { apiMultipart ,api} = request;
 
 
 const fleetService = {
-  async getFleets() {
+  async getFleets(query = {}) {
 
     try {
       // name sholud be "token"
-      const resp = await api.get("/fleet");
+      const params = new URLSearchParams(query).toString(); 
+      const resp = await api.get(`/fleet?${params}`);
       return resp.data;
     } catch (error) {
       console.error("Fleet Fetched Failed", error);

@@ -26,11 +26,12 @@ import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from 'components
 const DriverListTable = () => {
   const [statusFilter, setStatusFilter] = useState();
   const [drivers, setDrivers] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const limit = 10;
-  const isFirstRender = useRef(true);
+  const lastQueryRef = useRef({});
 
   const header = [
     "Action",
@@ -43,32 +44,49 @@ const DriverListTable = () => {
     "Created At",
   ];
 
-  const fetchData = async (currentPage = 1, status = "") => {
+  const fetchData = async (currentPage = 1, status = "", search = "") => {
+    const query = {
+      limit,
+      page: currentPage,
+    };
+    if (status) {
+      query.isActive = status === "Active";
+    }
+    if (search) {
+      query.search = search;
+    }
+
+    if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
+      return;
+    }
+    lastQueryRef.current = query;
+
     setLoading(true);
     try {
-      const query = { limit, page: currentPage };
-      if (status) {
-        query.isActive = status === "Active" ? true : false;
-      }
       const resp = await driverService.getAllDrivers(query);
       setDrivers(resp?.results || []);
       setTotalResults(resp?.totalResults || 0);
     } catch (error) {
-      console.error("Failed to fetch LOS data", error);
+      console.error("Failed to fetch drivers data", error);
       setDrivers([]);
     } finally {
       setLoading(false);
     }
   };
 
-    useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      fetchData(page, statusFilter);
-    } else {
-      fetchData(page, statusFilter);
-    }
+  useEffect(() => {
+    fetchData(page, statusFilter, searchTerm);
   }, [page, statusFilter]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      fetchData(1, statusFilter, searchTerm);
+      setPage(1);
+    }, 600);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchTerm]);
 
   const handleStatusFilterChange = (status) => {
       setPage(1);
@@ -86,6 +104,11 @@ const DriverListTable = () => {
         setPage((prev) => prev - 1);
       }
     };
+
+    const handleSearchChange = (e) => {
+    setPage(1);
+    setSearchTerm(e.target.value);
+  };
   
 
   return (
@@ -97,14 +120,16 @@ const DriverListTable = () => {
           {/* Left Section: Search + Status */}
           <div className="flex items-center gap-4 flex-wrap">
             {/* Wider Search */}
-            <InputGroup className="w-72"> 
+            <InputGroup className="w-72">
               <MagnifyingGlassIcon className="text-gray-400" />
               <Input
                 name="search"
-                placeholder="Search drivers…"
+                placeholder="Search"
                 aria-label="Search"
+                value={searchTerm}
+                onChange={handleSearchChange}
                 className="placeholder:text-gray-400"
-              />
+            />
             </InputGroup>
 
             {/* Status Filter */}

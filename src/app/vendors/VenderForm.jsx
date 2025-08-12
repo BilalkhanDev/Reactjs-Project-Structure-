@@ -69,7 +69,6 @@ export default function VendorForm() {
               contactPhone: res.contactPhone || "",
               email: res.email || "",
               license: res.license || "",
-              email: res.email || "",
               classification: res.classification || "",
               archived: res.archived || "",
               isActive: res.isActive || "active",
@@ -81,22 +80,21 @@ export default function VendorForm() {
 
     const handleSubmit = async (values, { resetForm }) => {
       const payload = {
-        name: values.name || "",
-        phone: values.phone || "",
-        website: values.website || "",
+        name: values.name,
+        phone: values.phone,
+        website: values.website,
             address: {
-            name: values.address?.name || "",
-            coords: values.address?.coords || "",
-            city: values.address?.city || "",
-            state: values.address?.state || "",
+            name: values.address?.name,
+            coords: values.address?.coords,
+            city: values.address?.city,
+            state: values.address?.state,
         },
-        contactName: values.contactName || "",
-        contactPhone: values.contactPhone || "",
-        email: values.email || "",
-        license: values.license || "",
-        email: values.email || "",
-        classification: values.classification || "",
-        archived: values.archived || "",
+        contactName: values.contactName,
+        contactPhone: values.contactPhone,
+        email: values.email,
+        license: values.license,
+        classification: values.classification,
+        archived: values.archived,
         isActive: values.isActive || "active",
       };
 
