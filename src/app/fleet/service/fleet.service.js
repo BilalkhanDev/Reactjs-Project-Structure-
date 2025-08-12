@@ -38,15 +38,7 @@ const fleetService = {
     }
   },
 
-  async getAllInspections() {
-    try {
-      const resp = await api.get("inspection-submission/all-aggregated", {});
-      return resp.data;
-    } catch (error) {
-      console.error("Fleet Fetch Failed", error);
-      throw error;
-    }
-  },
+  
 
   async getAllServiceHistory(fleetId) {
     console.log("fleetId", fleetId);
@@ -61,7 +53,7 @@ const fleetService = {
 
   async addServiceHistory(payload) {
     try {
-      const resp = await apiMultipart.post("/service", payload);
+      const resp = await api.post("/service", payload);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);
@@ -79,9 +71,9 @@ const fleetService = {
     }
   },
 
-  async updateServiceHistory(serviceId, formData) {
+  async updateServiceHistory(serviceId, payload) {
     try {
-      const resp = await apiMultipart.put(`service/${serviceId}`, formData); // or PATCH if that's what your API uses
+      const resp = await api.put(`service/${serviceId}`, payload); // or PATCH if that's what your API uses
       return resp.data;
     } catch (error) {
       console.error("Service update failed", error);
@@ -91,7 +83,7 @@ const fleetService = {
 
   async addIssues(payload) {
     try {
-      const resp = await apiMultipart.post("issue", payload);
+      const resp = await api.post("issue", payload);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);
@@ -118,9 +110,9 @@ const fleetService = {
     }
   },
 
-  async updateIssue(issueId,formData) {
+  async updateIssue(issueId,payload) {
     try {
-      const resp = await apiMultipart.patch(`issue/${issueId}`,formData);
+      const resp = await api.patch(`issue/${issueId}`,payload);
       return resp.data;
     } catch (error) {
       console.error("Service Creation Failed", error);
@@ -159,27 +151,34 @@ const fleetService = {
     };
   },
 
-// Inspection Services
-
-
-async getInspetionList() {
+ async createFleet(payload) {
   try {
-    const response = await api.get('/inspection')
-    return response.data;
+    const requestBody = {
+      ...payload,
+    };
+
+    const resp = await api.post("fleet", requestBody)
+
+    return resp.data;
   } catch (error) {
-    console.error("Failed to get inspection List ", error.response?.data || error);
+    console.error("Failed to submit form", error.response?.data || error);
     throw error;
   }
 },
 
-// get inspection specfic details to render in list modal
+//Fleet Information
+async addFleetInfo(fleetId, payload) {
 
-async getInspectionSpecficDetails() {
-  try {
-    const response = await api.get('/inspection/specific-detail')
-    return response.data;
+   try {
+    const requestBody = {
+      ...payload,
+    };
+
+    const resp = await api.put(`fleet/update/${fleetId}`, requestBody)
+
+    return resp.data;
   } catch (error) {
-    console.error("Failed to get inspection List ", error.response?.data || error);
+    console.error("Failed to submit form", error.response?.data || error);
     throw error;
   }
 },

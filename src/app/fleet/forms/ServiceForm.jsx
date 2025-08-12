@@ -28,9 +28,10 @@ import { labels, repairPriorityClass } from "../../../constant/options";
 import IssueForm from "./IssueForm";
 import GenericModal from "../../../theme/components/modals/genericModal";
 import {stripMetaFields } from "../../../utils/dataFilterationUtils";
+import fileUploadService from "../../../service/fileUpload.service";
 
 const validationSchema = Yup.object({
-  fleetId: Yup.string().required("FleetId is required"),
+  fleet: Yup.string().required("FleetId is required"),
   repairPriorityClass: Yup.string().required(
     "Repair Priority Class is required"
   ),
@@ -41,10 +42,11 @@ const validationSchema = Yup.object({
   labels: Yup.string().required("Label is required"),
   comments: Yup.string().required("Comment is required"),
   documents: Yup.array()
-  .of(Yup.mixed())
-  .min(1, " document is required")
-  .max(3, "Cannot upload more than 3 documents"),
-
+    .of(Yup.mixed()) 
+    .min(1, "At least 1 document is required") 
+    .max(3, "Cannot upload more than 3 documents") 
+    .nullable()  
+    .optional()
 });
 
 const ServiceForm = () => {
@@ -58,7 +60,7 @@ const ServiceForm = () => {
   const [issues, setIssues] = useState([]);
   const [issueId, setIssueId] = useState([]);
   const [formInitials, setFormInitials] = useState({
-    fleetId:"",
+    fleet:"",
     repairPriorityClass: "",
     odometer: "",
     completionDate: "",
@@ -74,14 +76,14 @@ const ServiceForm = () => {
        !isEditMode &&
        urlFleetId &&
        fleets.length > 0 &&
-       !formInitials.fleetId
+       !formInitials.fleet
      ) {
        setFormInitials((prev) => ({
          ...prev,
-         fleetId: urlFleetId,
+         fleet: urlFleetId,
        }));
      }
-   }, [urlFleetId, fleets, isEditMode, formInitials.fleetId]);
+   }, [urlFleetId, fleets, isEditMode, formInitials.fleet]);
 
 
   useEffect(() => {
@@ -102,7 +104,7 @@ const ServiceForm = () => {
       setFleets(fleetData?.results || []);
 
       const vendorResponse = await fleetService.getVendor();
-      setVendors(vendorResponse?.data || []);
+      setVendors(vendorResponse?.results || []);
 
       if (serviceId) {
         const data = await fleetService.getServiceHistory(serviceId);
@@ -136,55 +138,73 @@ const ServiceForm = () => {
      console.error("Failed to fetch service data or issues:", error);
    }
  };
-
   const handleSubmit = async (values, { resetForm }) => {
     try {
-      const cleanedValues = stripMetaFields(values);
       const formData = new FormData();
-
-      Object.entries(cleanedValues).forEach(([key, value]) => {
-        if (value === null || value === undefined || value === "") return;
-
-        if (value instanceof Date) {
-          formData.append(key, value.toISOString());
-        } else if (key === 'documents') {
-          const existingDocs = [];
-
-          value.forEach(doc => {
-            if (doc instanceof File) {
-              formData.append('documents', doc); // new upload
-            } else {
-              existingDocs.push(doc); // existing file path
-            }
-          });
-
-          if (isEditMode) {
-            formData.append('existingDocuments', JSON.stringify(existingDocs));
+      let documentUrls;
+      // Add file to FormData if documents are provided
+      let existingDocs=[]
+      if (values.documents && values.documents.length > 0) {
+        values?.documents?.forEach(doc => {
+          if (doc?.path) {
+            formData.append('documents', doc); 
           }
-        } else {
-          formData.append(key, value);
-        }
-      });
+          else{
+            existingDocs.push(doc)
+          }
+        });
+        formData.append("documentType", "ServiceEntry"); 
+              const uploadResponse = await fileUploadService.upload(formData);
+        documentUrls = uploadResponse
+        ? uploadResponse?.map(item => item?.documentUrl) 
+        :[] ;
 
-      // Debug log
-      console.log("FormData being sent:");
-      for (let [key, val] of formData.entries()) {
-        console.log(`${key}:`, val instanceof File ? `File(${val.name})` : val);
+      if (uploadResponse.length === 0) {
+        alert("File upload failed. Please try again.");
+        return;
+      }
+      } 
+
+
+      const payload = {
+        ...values, 
+      };
+      if (isEditMode) {
+
+        const existingDocuments = existingDocs || []; 
+        console.log(existingDocs)
+
+        const updatedDocuments = [
+          ...existingDocuments, 
+          ...documentUrls, 
+        ];
+      
+        payload.documents = updatedDocuments; 
+      } else {
+        payload.documents = documentUrls; 
       }
 
-      const response = isEditMode
-        ? await fleetService.updateServiceHistory(serviceId, formData)
-        : await fleetService.addServiceHistory(formData, true);
+      const fieldsToExclude = ["_id", "user", "isActive", "createdAt", "updatedAt", "__v", "issues", "id"];
+      fieldsToExclude.forEach(field => {
+        delete payload[field]; 
+      });
 
-      console.log("API Response:", response);
+
+      const response =isEditMode
+        ? await fleetService.updateServiceHistory(values.id, payload) 
+        : await fleetService.addServiceHistory(payload, true); 
+
+      console.log("Service Entry Response:", response);
+
+
       resetForm();
-      navigate(`/fleets/${values.fleetId}`, { state: { tabIndex: 3 } });
+      navigate(`/fleets/${values.fleet}`, { state: { tabIndex: 3 } });
 
     } catch (error) {
       console.error("Error submitting form:", error);
+      alert("An error occurred while uploading the document. Please try again.");
     }
   };
-
 
   const closeModal = () => {
 
@@ -217,7 +237,7 @@ const ServiceForm = () => {
                 <Label>Fleet</Label>
                 <Select
                   name="fleetId"
-                  value={values.fleetId}
+                  value={values.fleet}
                   onChange={handleChange}
                   disabled={isEditMode || !!urlFleetId}
                   className={`${
@@ -235,7 +255,7 @@ const ServiceForm = () => {
                 </Select>
 
                 <ErrorMessage
-                  name="fleetId"
+                  name="fleet"
                   component="div"
                   className="text-red-500 text-xs mt-1"
                 />
@@ -513,9 +533,9 @@ const ServiceForm = () => {
           <IssueForm
             closeModal={closeModal}
             issueId={issueId}
-            fleetId={formInitials.fleetId}
+            fleetId={formInitials.fleet}
             serviceId={serviceId}
-            fetchServiceData={fetchServiceData}
+            fetchService={fetchServiceData}
           />
         </GenericModal>
       )}

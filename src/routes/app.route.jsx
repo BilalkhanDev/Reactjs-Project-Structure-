@@ -24,6 +24,7 @@ import LosForm from '../app/levelOfService/LosForm'
 import SpaceTypeList from '../app/spaceType/SpaceTypeList'
 import SpaceTypeForm from '../app/spaceType/SpaceTypeForm'
 import ServiceTaskList from '../app/serviceTask/ServiceTaskList'
+import InspectionDetails from '../app/fleet/details/InspectionDetails'
 import VendorsList from '../app/vendors/VendorsList'
 import FundingSourceList from '../app/fundingSource/FundingSourceList'
 import FundingSourceForm from '../app/fundingSource/FundingSourceForm'
@@ -44,6 +45,7 @@ const AppRoutes = (
        <Route path="fleets/:fleetId/service/:serviceId/edit" element={<ServiceForm />} />
        {/* Inspection routes */}
       <Route path="fleets/:fleetId/inspection/:inspectionId"  element={<InspectionForm />} />
+      <Route path="fleets/inspection-details/:id"  element={<InspectionDetails />} />
       {/* Driver routes */}
       <Route path="drivers" element={<DriverList/>} />
       <Route path="drivers/add" element={< DriverForm/>}/>

@@ -31,6 +31,7 @@ const FleetList = () => {
       setLoading(true);
       try {
         const data = await fleetService.getFleets();
+        console.log(data)
         setFleets(data || []);
       } catch (err) {
         console.error("Failed to fetch fleets:", err);

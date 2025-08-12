@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../../../theme/components/button";
-import fleetService from "../service/fleet.service";
 import { SkeletonList } from "../../../theme/components/skeltons/listSkelton";
 import { useNavigate } from "react-router";
+import inspectionService from "../service/inspection.service";
 
 const InspectionList = ({fleetId}) => {
     const [inspectionData, setInspectionData] = useState([])
@@ -12,8 +11,9 @@ const InspectionList = ({fleetId}) => {
     const navigate =useNavigate()
 
     const fetchInspectionData = async () => {
+      console.log("Data")
         setInspectionLoading(true)
-        const response = await fleetService.getInspectionSpecficDetails();
+        const response = await inspectionService.getInspectionSpecficDetails();
         if (response?.data) {
             setInspectionData(response?.data)
         }

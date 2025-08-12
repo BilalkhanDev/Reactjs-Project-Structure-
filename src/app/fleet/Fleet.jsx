@@ -18,12 +18,12 @@ import {
   DropdownMenu,
 } from "components/dropdown";
 import SpecificationDetails from "./details/SpecificationDetails.jsx";
-import InspectionDetails from "./details/InspectionDetails.jsx";
 import ServiceDetails from "./details/ServiceDetails.jsx";
 import GenericModal from "../../theme/components/modals/genericModal.jsx";
 import IssueForm from "./forms/IssueForm.jsx";
 import { Badge } from "components/badges/badge.jsx";
 import InspectionList from "./list/InspectionList.jsx";
+import InspectionTable from "./list/InspectionTable.jsx";
 
 
 function classNames(...classes) {
@@ -51,7 +51,7 @@ export default function FleetDetails() {
 
     {
       name: "Inspection",
-      content: <InspectionDetails fleetId={fleetId} />,
+      content: <InspectionTable fleetId={fleetId} />,
     },
     {
       name: "Service History",
