@@ -94,7 +94,7 @@ const FundingSourceForm = () => {
   }, [fsId]);
 
 
-const handlePlaceSelect = (place, setFieldValue, setFieldError, setTouched) => {
+const handlePlaceSelect = (place, setFieldValue, setFieldError, setFieldTouched) => {
   const googlePlace = place.raw || place; // fall back to raw if available
 
   if (!googlePlace || !googlePlace.formatted_address) {
@@ -144,17 +144,14 @@ const handlePlaceSelect = (place, setFieldValue, setFieldError, setTouched) => {
   }
 
   // Reset touched state
-  if (setTouched) {
-    setTouched({
-      address: {
-        name: false,
-        coords: false,
-        city: false,
-        state: false,
-        zipCode: false,
-      },
-    }, false);
-  }
+  if (setFieldTouched) {
+  setFieldTouched("address.name", false);
+  setFieldTouched("address.coords", false);
+  setFieldTouched("address.city", false);
+  setFieldTouched("address.state", false);
+  setFieldTouched("address.zipCode", false);
+}
+
 };
 
   const handleSubmit = async (values, { resetForm }) => {
@@ -209,7 +206,7 @@ const handlePlaceSelect = (place, setFieldValue, setFieldError, setTouched) => {
             setFieldValue,
             isSubmitting,
             setFieldError,
-            setTouched, 
+            setFieldTouched, 
           }) => (
             <Form className="grid grid-cols-2 gap-4">
               <Field>
@@ -289,7 +286,7 @@ const handlePlaceSelect = (place, setFieldValue, setFieldError, setTouched) => {
                             place,
                             setFieldValue,
                             setFieldError,
-                            setTouched
+                            setFieldTouched
                           );
                         }}
                         onInvalidAddress={(value) => {
