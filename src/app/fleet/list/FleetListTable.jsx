@@ -35,7 +35,7 @@ const FleetListTable = () => {
   const limit = 10;
   const isFirstRender = useRef(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedFleet, setSelectedFleet] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const lastQueryRef = useRef({});
 
   const header = [
@@ -66,7 +66,7 @@ const FleetListTable = () => {
     if (
       JSON.stringify(query) === JSON.stringify(lastQueryRef.current)
     ) {
-      return; 
+      return;
     }
     lastQueryRef.current = query;
     setLoading(true);
@@ -79,14 +79,14 @@ const FleetListTable = () => {
       setCreateFleet(resp?.results || []);
       setTotalResults(resp?.totalResults || 0);
     } catch (error) {
-      console.error("Failed to fetch LOS data", error);
+      console.error("Failed to fetch create data", error);
       setCreateFleet([]);
     } finally {
       setLoading(false);
     }
   };
 
-    useEffect(() => {
+  useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       fetchData(page, statusFilter);
@@ -94,6 +94,16 @@ const FleetListTable = () => {
       fetchData(page, statusFilter);
     }
   }, [page, statusFilter]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      fetchData(1, statusFilter, searchTerm);
+      setPage(1);
+    }, 600);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchTerm]);
 
   const handleStatusFilterChange = (status) => {
       setPage(1);
@@ -122,6 +132,11 @@ const handleCloseModal = () => {
   setSelectedFleet(null);
 };
 
+const handleSearchChange = (e) => {
+    setPage(1);
+    setSearchTerm(e.target.value);
+  };
+
   return (
     <>
       <div className="mb-4 bg-gray-100 p-3 rounded-md">
@@ -142,13 +157,16 @@ const handleCloseModal = () => {
         <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
           {/* Left controls */}
           <div className="flex gap-2 flex-wrap items-center">
-            <InputGroup>
-              <MagnifyingGlassIcon />
+            <InputGroup className="w-72">
+              <MagnifyingGlassIcon className="text-gray-400" />
               <Input
                 name="search"
-                placeholder="Search&hellip;"
+                placeholder="Search"
                 aria-label="Search"
-              />
+                value={searchTerm}
+                onChange={handleSearchChange}
+                className="placeholder:text-gray-400"
+            />
             </InputGroup>
             {/* Status Filter */}
             <div className="relative">

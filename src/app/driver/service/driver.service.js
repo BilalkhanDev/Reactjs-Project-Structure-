@@ -3,9 +3,10 @@ const { api } = request;
 
 const driverService = {
 
-  async getAllDrivers() {
+  async getAllDrivers(query = {}) {
     try {
-      const resp = await api.get("/driver");
+      const params = new URLSearchParams(query).toString();
+      const resp = await api.get(`/driver?${params}`);
       return resp.data;
     } catch (error) {
       console.error("Get All Drivers Failed", error);

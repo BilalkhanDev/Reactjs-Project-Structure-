@@ -49,7 +49,7 @@ const DriverForm = () => {
       contactNumber: "",
       serviceArea: "",
       garageAddress: "",
-      status: "",
+      //isActive: "",
     });
     const [loading, setLoading] = useState(false);
 
@@ -71,7 +71,7 @@ const DriverForm = () => {
               serviceArea: res.serviceArea || "",
               zipcode: res.zipcode || "",
               garageAddress: res.garageAddress || "",
-              status: res.status || "active",
+              //isActive: res.isActive || "active",
             });
           })
           .finally(() => setLoading(false));
@@ -83,7 +83,6 @@ const DriverForm = () => {
         firstName: values.firstName,
         lastName: values.lastName,
         gender: values.gender,
-        addvaluess: values.addvaluess,
         address: values.address,
         contactNumber: values.contactNumber,
         startDate: values.startDate,
@@ -93,7 +92,7 @@ const DriverForm = () => {
         serviceArea: values.serviceArea,
         zipcode: values.zipcode,
         garageAddress: values.garageAddress,
-        status: values.status || "active",
+        //isActive: values.isActive || "active",
       };
 
       console.log("Submitting Payload:", payload);
