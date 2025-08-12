@@ -70,7 +70,7 @@ const VendorsListTable = () => {
       setVendors(resp?.results || []);
       setTotalResults(resp?.totalResults || 0);
     } catch (error) {
-      console.error("Failed to fetch service area data", error);
+      console.error("Failed to fetch vendor data", error);
       setVendors([]);
     } finally {
       setLoading(false);
@@ -207,7 +207,7 @@ const VendorsListTable = () => {
             vendors.map((item) => (
                 <TableRow key={item._id}>
                 <TableCell className="text-center">
-                    <NavLink to={`/vendor/edit/${item._id}`}>
+                    <NavLink to={`/vendors/edit/${item._id}`}>
                     <PencilSquareIcon
                         height={20}
                         width={20}

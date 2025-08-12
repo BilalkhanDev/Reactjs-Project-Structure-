@@ -9,6 +9,7 @@ import Spinner from '../../theme/components/spinner';
 import { useNavigate, useParams } from 'react-router';
 import vendorService from './service/vendor.service';
 import { Select } from '../../theme/components/select';
+import GooglePlaceAutocomplete from "../common/GooglePlaceAutocomplete";
 
 
 
@@ -16,13 +17,24 @@ const validationSchema = Yup.object({
     name: Yup.string().required('Name is required'),
     phone: Yup.string().required('Phone Number is required'),
     website: Yup.string().required('Website is required'),
-    labels: Yup.string().required('Labels is required'),
-    address: Yup.string().notRequired(),
+    labels: Yup.array().min(1, "Labels is required"),
+     address: Yup.object({
+      name: Yup.string().required("Address is required"),
+      coords: Yup.array()
+        .of(Yup.number())
+        .min(2, "Invalid address")
+        .when("name", {
+          is: (name) => name && name.trim() !== "",
+          then: (schema) => schema.required("Invalid address"),
+          otherwise: (schema) => schema.notRequired()
+        }),
+      city: Yup.string().required("City is required"),
+      state: Yup.string().required("State is required"),
+    }),
     contactName: Yup.string().required('Contact Name is required'),
     contactPhone: Yup.string().required('Contact Phone is required'),
     email: Yup.string().required('Email is required'),
-    classification: Yup.string().notRequired(),
-    archived: Yup.string().notRequired(),
+    classification: Yup.array().min(1, "Classification is required"),
     isActive: Yup.string().notRequired(),
 });
 
@@ -35,17 +47,17 @@ export default function VendorForm() {
         name: '',
         phone: '',
         website: '',
-        labels: '',
+        labels: [],
         address: {
             name: '',
-            coords: '',
+            coords: [],
             city: '',
             state: '',
         },
         contactName:'',
         contactPhone: '',
         email: '',
-        classification: '',
+        classification: [],
         archived: '',
         isActive: '',
     });
@@ -59,9 +71,10 @@ export default function VendorForm() {
               name: res.name || "",
               phone: res.phone || "",
               website: res.website || "",
+              labels: res.labels || [],
               address: {
                 name: res.address?.name || "",
-                coords: res.address?.coords || "",
+                coords: res.address?.coords || [],
                 city: res.address?.city || "",
                 state: res.address?.state || "",
             },
@@ -69,7 +82,7 @@ export default function VendorForm() {
               contactPhone: res.contactPhone || "",
               email: res.email || "",
               license: res.license || "",
-              classification: res.classification || "",
+              classification: Array.isArray(res.classification) ? res.classification.flat() : [],
               archived: res.archived || "",
               isActive: res.isActive || "active",
             });
@@ -83,7 +96,8 @@ export default function VendorForm() {
         name: values.name,
         phone: values.phone,
         website: values.website,
-            address: {
+        labels: values.labels,
+        address: {
             name: values.address?.name,
             coords: values.address?.coords,
             city: values.address?.city,
@@ -113,6 +127,66 @@ export default function VendorForm() {
         console.error("Error submitting service data:", error.response?.data || error);
       }
     };
+
+    const handlePlaceSelect = (place, setFieldValue, setFieldError, setFieldTouched) => {
+    const googlePlace = place.raw || place; // fall back to raw if available
+
+    if (!googlePlace || !googlePlace.formatted_address) {
+        console.warn("⚠ No place or formatted_address found");
+        return;
+    }
+
+    const components = googlePlace.address_components || [];
+
+    const city =
+        components.find((c) => c.types.includes("locality"))?.long_name ||
+        components.find((c) => c.types.includes("administrative_area_level_2"))
+        ?.long_name ||
+        components.find((c) => c.types.includes("sublocality"))?.long_name ||
+        "";
+
+    const state =
+        components.find((c) => c.types.includes("administrative_area_level_1"))
+        ?.short_name || "";
+
+    const zip =
+        components.find((c) => c.types.includes("postal_code"))?.long_name || "";
+
+    
+    setFieldValue("address.name", googlePlace.formatted_address);
+    setFieldValue("address.city", city);
+    setFieldValue("address.state", state);
+    setFieldValue("address.zipCode", zip);
+
+    if (googlePlace.geometry?.location) {
+        const coords = [
+        googlePlace.geometry.location.lat(),
+        googlePlace.geometry.location.lng(),
+        ];
+        setFieldValue("address.coords", coords);
+    } else {
+        setFieldValue("address.coords", []);
+    }
+
+  
+    if (setFieldError) {
+        setFieldError("address.coords", "");
+        setFieldError("address.name", "");
+        setFieldError("address.city", "");
+        setFieldError("address.state", "");
+        setFieldError("address.zipCode", "");
+    }
+
+    
+    if (setFieldTouched) {
+    setFieldTouched("address.name", false);
+    setFieldTouched("address.coords", false);
+    setFieldTouched("address.city", false);
+    setFieldTouched("address.state", false);
+    setFieldTouched("address.zipCode", false);
+    }
+
+};
       
     
   return (
@@ -123,7 +197,7 @@ export default function VendorForm() {
           onSubmit={handleSubmit}
           enableReinitialize
         >
-          {({ values, handleChange, isSubmitting, setFieldValue }) => (
+          {({ values, handleChange, isSubmitting, setFieldValue, setFieldTouched, setFieldError, errors, touched }) => (
             <Form>
                 <div>
                     <h2 className="text-2xl font-semibold py-6">
@@ -205,17 +279,61 @@ export default function VendorForm() {
                     <div>
                     <Field>
                         <Label>Address</Label>
-                        <Input
-                        type="text"
-                        name="address.name"
-                        value={values.address.name}
-                        onChange={handleChange}
-                        />
+                        <div className="w-full">
+                        <div className="relative">
+                            <div className="shadow-sm border border-gray-300 rounded-md">
+                            <GooglePlaceAutocomplete
+                                value={values.address.name}
+                                onChange={(e) => {
+                                const value = e.target.value;
+                                setFieldValue("address.name", value);
+                                // Reset coords when typing so Yup can catch invalid input
+                                setFieldValue("address.coords", []);
+                                setFieldValue("address.city", "");
+                                setFieldValue("address.state", "");
+                                setFieldValue("address.zipCode", "");
+                                }}
+                                onPlaceSelect={(place) => {
+                                handlePlaceSelect(
+                                    place,
+                                    setFieldValue,
+                                    setFieldError,
+                                    setFieldTouched
+                                );
+                                }}
+                                onInvalidAddress={(value) => {
+                                setFieldValue("address.name", value);
+                                setFieldValue("address.coords", []);
+                                setFieldValue("address.city", "");
+                                setFieldValue("address.state", "");
+                                setFieldValue("address.zipCode", "");
+                                // Show correct error based on empty or invalid
+                                setFieldError(
+                                    "address.coords",
+                                    value.trim()
+                                    ? "Invalid address"
+                                    : "Address is required"
+                                );
+                                }}
+                                placeholder="Search Address"
+                                className="w-full px-2 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                            </div>
+                        </div>
+                        </div>
+                        {errors.address?.name && touched.address?.name ? (
                         <ErrorMessage
-                        name="address.name"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
+                            name="address.name"
+                            component="div"
+                            className="text-red-500 text-xs mt-1"
                         />
+                        ) : errors.address?.coords && touched.address?.coords ? (
+                        <ErrorMessage
+                            name="address.coords"
+                            component="div"
+                            className="text-red-500 text-xs mt-1"
+                        />
+                        ) : null}
                     </Field>
                     </div>
                     {/* city */}
@@ -223,15 +341,14 @@ export default function VendorForm() {
                     <Field>
                         <Label>City</Label>
                         <Input
-                        type="text"
-                        name="address.city"
-                        value={values.address.city}
-                        onChange={handleChange}
+                            name="address.city"
+                            value={values.address.city}
+                            onChange={handleChange}
                         />
                         <ErrorMessage
-                        name="address.city"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
+                            name="address.city"
+                            component="div"
+                            className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                     </div>
@@ -240,15 +357,14 @@ export default function VendorForm() {
                     <Field>
                         <Label>State</Label>
                         <Input
-                        type="text"
-                        name="address.state"
-                        value={values.address.state}
-                        onChange={handleChange}
+                            name="address.state"
+                            value={values.address.state}
+                            onChange={handleChange}
                         />
                         <ErrorMessage
-                        name="address.state"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
+                            name="address.state"
+                            component="div"
+                            className="text-red-500 text-xs mt-1"
                         />
                     </Field>
                     </div>
@@ -325,32 +441,15 @@ export default function VendorForm() {
                         />
                     </Field>
                     </div>
-                    {/* email */}
-                    <div>
-                    <Field>
-                        <Label>Archived</Label>
-                        <Input
-                        type="text"
-                        name="archived"
-                        value={values.archived}
-                        onChange={handleChange}
-                        />
-                        <ErrorMessage
-                        name="archived"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
-                        />
-                    </Field>
-                    </div>
                     <div>
                         <Field>
                             <Label>Status</Label>
                             <Select
-                            name="status"
-                            value={values.status || ""} 
+                            name="isActive"
+                            value={values.isActive || ""} 
                             onChange={(e) => {
                                 const selectedValue = e.target.value;
-                                setFieldValue("status", selectedValue); 
+                                setFieldValue("isActive", selectedValue); 
                             }}
                             >
                             <option value="">-- Select Status --</option>
