@@ -48,7 +48,7 @@ import {
   TicketIcon,
 } from "@heroicons/react/20/solid";
 import { SidebarGroupItem } from "components/nestedSidebarItems";
-import logo from "/fleetio3.png";
+import logo from "/fleetio.png";
 import { BriefcaseIcon } from "@heroicons/react/24/outline";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useUser } from "../../context/authContext";
