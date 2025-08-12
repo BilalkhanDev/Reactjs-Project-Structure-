@@ -300,7 +300,17 @@ async getInspectionByFleetId(fleetId) {
       console.error("Update Fleet Failed", error);
       throw error;
     }
-  }
+  },
+
+   async assignDriver(fleetId) {
+    try {
+      const resp = await api.patch(`fleet/${fleetId}`);
+      return resp.data;
+    } catch (error) {
+      console.error("Service Creation Failed", error);
+      throw error;
+    }
+  },
 
 
 }

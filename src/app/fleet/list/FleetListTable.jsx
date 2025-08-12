@@ -250,7 +250,7 @@ const handleCloseModal = () => {
                     style={{ color: "oklch(0.54 0.09 155.41)" }}
                     className="underline hover:opacity-80"
                   >
-                    {fleet?.assigned_driver || "Unassigned"}
+                    {fleet?.assigned_driver?.firstName || "Unassigned"}
                   </button>
                 </TableCell>
 
