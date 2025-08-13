@@ -1,10 +1,5 @@
-import {
-  ChevronDownIcon,
-  FunnelIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MagnifyingGlassIcon
-} from "@heroicons/react/24/outline";
+import { useEffect, useRef, useState } from "react";
+import { MagnifyingGlassIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import {
   Table,
   TableBody,
@@ -13,237 +8,153 @@ import {
   TableHeader,
   TableRow,
 } from "components/table";
-import { Button } from "components/button";
-import { NavLink } from "react-router-dom";
-import { Dropdown, DropdownItem, DropdownMenu,DropdownButton } from 'components/dropdown';
-import { Checkbox, CheckboxField } from 'components/checkbox';
-import { Input, InputGroup } from 'components/input';
+import { Input, InputGroup } from "components/input";
 import TableNoData from "components/no-data-palceholders/NoTableData";
-import { useState } from "react";
+import TableSkeleton from "components/skeltons/tableSkelton";
+import Pagination from "../common/Pagination";
+import { Heading } from "components/heading";
+import documentsService from "./documents.service";
 
 const Document = () => {
-  const header = [
-    "",
-    "File Name",
-    "File Size",
-    "Location",
-    "Auto-Delete",
-    "Attached To",
-    "Labels",
-  ];
+  const header = ["Id", "Document", "Type", "Created At", "Updated At"];
 
-  const [statusFilter, setStatusFilter] = useState();
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const limit = 10;
 
-  const documents = [
-    {
-      _id: "1",
-      fileName: "V-380.pdf",
-      fileType: "pdf",
-      fileSize: "64.5 KB",
-      location: { name: "Work Order #29", link: "#" },
-      autoDelete: "—",
-      attachedTo: "—",
-      labels: []
-    },
-    {
-      _id: "2",
-      fileName: "5c66ad21-892a-4006-8492-c85296195b29.jpg",
-      fileType: "image",
-      fileSize: "46.1 KB",
-      location: { name: "Issue #42: [Inspection]: Tire - FVJ", link: "#" },
-      autoDelete: "—",
-      attachedTo: "—",
-      labels: []
-    },
-    {
-      _id: "3",
-      fileName: "unnamed document.pdf",
-      fileType: "pdf",
-      fileSize: "47.3 KB",
-      location: { name: "Work Order #9", link: "#" },
-      autoDelete: "—",
-      attachedTo: "—",
-      labels: []
-    },
-  ];
+  const lastQueryRef = useRef({});
+
+  const fetchDocuments = async (currentPage = 1, search = "") => {
+    const query = { limit, page: currentPage };
+    if (search) query.search = search;
+
+    if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
+      return;
+    }
+    lastQueryRef.current = query;
+
+    setLoading(true);
+    try {
+      const res = await documentsService.getAllDocuments(query);
+      setDocuments(res?.results || []);
+      setTotalResults(res?.totalResults || 0);
+    } catch (error) {
+      console.error("Error fetching documents", error);
+      setDocuments([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDocuments(page, searchTerm);
+  }, [page]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      fetchDocuments(1, searchTerm);
+      setPage(1);
+    }, 600);
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
+
+  const handleSearchChange = (e) => {
+    setPage(1);
+    setSearchTerm(e.target.value);
+  };
 
   return (
     <>
-      {/* Top Filters and Tabs */}
-      <div>
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
-          <h1 className="text-lg font-semibold">Documents</h1>
-          <Button>
-            Upload Document
-          </Button>
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+        <div className="max-sm:w-full sm:flex-1">
+          <Heading>Documents</Heading>
         </div>
       </div>
-      <div className="mb-4 bg-gray-100 p-4 rounded-md">
-        {/* Tabs */}
-        <div className="flex items-center justify-between pb-2">
-          <div className="flex gap-4 text-sm font-medium text-gray-600">
-            <button className="border-b-2 border-black pb-1 text-black">
-              All Documents
-            </button>
-            <button className="hover:text-black">
-              America West Transportation LLC
-            </button>
-          </div>
-        </div>
 
-        {/* Filters Row */}
-        <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
-          {/* Left controls */}
-          <div className="flex gap-2 flex-wrap items-center">
-            <InputGroup className="w-80">
-              <MagnifyingGlassIcon />
+     <div className="mb-4 rounded-md bg-white mt-4">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-4 flex-wrap">
+            {/* Search */}
+            <InputGroup className="w-72">
+              <MagnifyingGlassIcon className="text-gray-400" />
               <Input
                 name="search"
                 placeholder="Search documents…"
                 aria-label="Search"
+                value={searchTerm}
+                onChange={handleSearchChange}
+                className="placeholder:text-gray-400"
               />
             </InputGroup>
-
-            <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
-              {/* File Type Dropdown */}
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  Document File Type
-                  <ChevronDownIcon className="ml-1 w-4 h-4" />
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>PDF</DropdownItem>
-                  <DropdownItem>Image</DropdownItem>
-                  <DropdownItem>DOCX</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-
-              {/* Location Type Dropdown */}
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  Document Location Type
-                  <ChevronDownIcon className="ml-1 w-4 h-4" />
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>Work Order</DropdownItem>
-                  <DropdownItem>Inspection</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-              {/* Filters Button */}
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  <FunnelIcon className="w-4 h-4 mr-1" />
-                  Filters
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>Custom Filter A</DropdownItem>
-                  <DropdownItem>Custom Filter B</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-            </div>
           </div>
 
-          {/* Right controls */}
-          <div className="flex justify-end items-center text-sm gap-2">
-            <span className="text-gray-600">
-              1 – {documents.length} of {documents.length}
-            </span>
-            <button
-              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-              disabled
-            >
-              <ChevronLeftIcon className="size-4" />
-            </button>
-            <button className="w-8 h-8 flex items-center justify-center border rounded">
-              <ChevronRightIcon className="size-4" />
-            </button>
-          </div>
+          {/* Pagination */}
+          <Pagination
+            page={page}
+            limit={limit}
+            totalResults={totalResults}
+            onPageChange={(newPage) => setPage(newPage)}
+          />
         </div>
       </div>
 
-      {/* Documents Table */}
-      <Table
-        bleed
-        className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full"
-      >
-        <TableHead>
-          <TableRow>
-            <TableHeader className="first:pl-5">
-              <CheckboxField>
-                <Checkbox name="selectAll" />
-              </CheckboxField>
-            </TableHeader>
-            {header.slice(1).map((item, index) => (
-              <TableHeader key={index} className="text-left">
-                {item}
-              </TableHeader>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {documents.length > 0 ? (
-            documents.map((doc) => (
-              <TableRow key={doc._id}>
-                <TableCell className="first:pl-5">
-                  <CheckboxField>
-                    <Checkbox name="documentSelect" value={doc._id} />
-                  </CheckboxField>
-                </TableCell>
-                <TableCell className="flex items-center gap-2">
-                  {doc.fileType === "pdf" ? (
-                    <span className="text-red-500">📄</span>
-                  ) : (
-                    <span className="text-purple-500">🖼️</span>
-                  )}
-                  {doc.fileName}
-                </TableCell>
-                <TableCell>{doc.fileSize}</TableCell>
-                <TableCell>
-                  <NavLink
-                    to={doc.location.link}
-                    className="text-green-700 underline"
-                  >
-                    {doc.location.name}
-                  </NavLink>
-                </TableCell>
-                <TableCell>{doc.autoDelete}</TableCell>
-                <TableCell>{doc.attachedTo}</TableCell>
-                <TableCell>
-                  {doc.labels.length === 0 ? (
-                    "—"
-                  ) : (
-                    <div className="flex flex-wrap gap-1">
-                      {doc.labels.map((label, idx) => (
-                        <span
-                          key={idx}
-                          className="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded"
-                        >
-                          {label}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+      {loading ? (
+        <TableSkeleton columns={header.length} rows={5} />
+      ) : (
+        <Table
+          bleed
+          className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full"
+        >
+          <TableHead>
+            <TableRow>
+              {header.map((item, index) => (
+                <TableHeader key={index} className="text-left">
+                  {item}
+                </TableHeader>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {documents.length > 0 ? (
+              documents.map((doc) => (
+                <TableRow key={doc._id}>
+                  <TableCell>{doc._id}</TableCell>
+                  <TableCell>
+                    <a
+                      href={doc.documentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-500 underline"
+                    >
+                      View
+                    </a>
+                  </TableCell>
+                  <TableCell>{doc.documentType || "—"}</TableCell>
+                  <TableCell>
+                    {doc.createdAt
+                      ? new Date(doc.createdAt).toLocaleDateString()
+                      : "—"}
+                  </TableCell>
+                  <TableCell>
+                    {doc.updatedAt
+                      ? new Date(doc.updatedAt).toLocaleDateString()
+                      : "—"}
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={header.length} className="text-center py-4">
+                  <TableNoData />
                 </TableCell>
               </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={header.length} className="text-center py-4">
-                <TableNoData />
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+            )}
+          </TableBody>
+        </Table>
+      )}
     </>
   );
 };
