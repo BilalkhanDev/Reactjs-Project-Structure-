@@ -42,11 +42,11 @@ const FleetListTable = () => {
   const header = [
     "Actions",
     "Name",
+    "Status",
     "Operator",
     "Year",
     "Make & Model",
     "VIN",
-    "Status",
     "Fuel Type",
     "Group",
     "Current Meter",
@@ -268,6 +268,9 @@ await  fetchData(page, statusFilter, searchTerm);
                   </div>
                 </TableCell>
                 <TableCell>
+                  <StatusBadge action={fleet?.status} />
+                </TableCell>
+                <TableCell>
                   <button
                     onClick={() => handleOpenModal(fleet)}
                     style={{ color: "oklch(0.54 0.09 155.41)" }}
@@ -280,9 +283,6 @@ await  fetchData(page, statusFilter, searchTerm);
                 <TableCell>{fleet?.driverCarYear || ""}</TableCell>
                 <TableCell>{fleet?.driverCarModel || ""}</TableCell>
                 <TableCell>{fleet?.vin || ""}</TableCell>
-                <TableCell>
-                  <StatusBadge action={fleet?.status} />
-                </TableCell>
                 <TableCell>
                   {fleet?.fuelType?.name}
                 </TableCell>

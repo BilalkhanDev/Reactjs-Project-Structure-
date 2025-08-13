@@ -24,18 +24,18 @@ const Pagination = ({ page, limit, totalResults, onPageChange }) => {
 
       <button
         onClick={handlePrev}
-        className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+        className="left-preview left-preview:hover left-preview:active"
         disabled={page === 1}
       >
-        <ChevronLeftIcon className="size-4" />
+        <ChevronLeftIcon className="size-3 text-gray-600" />
       </button>
 
       <button
         onClick={handleNext}
-        className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
+        className="right-preview right-preview:hover right-preview:active"
         disabled={page * limit >= totalResults}
       >
-        <ChevronRightIcon className="size-4" />
+        <ChevronRightIcon className="size-3 text-gray-600" />
       </button>
     </div>
   );

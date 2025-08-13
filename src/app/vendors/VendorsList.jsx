@@ -33,7 +33,7 @@ const fetchVendors = async (setVendors, setLoading) => {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-sm:w-full sm:flex-1">
           <h1 className="text-lg font-semibold">Vendors</h1>
         </div>

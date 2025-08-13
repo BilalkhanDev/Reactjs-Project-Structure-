@@ -25,6 +25,7 @@ import TableNoData from "components/no-data-palceholders/NoTableData";
 import { useState, useRef, useEffect} from "react";
 import vendorService from "./service/vendor.service";
 import TableSkeleton from "components/skeltons/tableSkelton";
+import Pagination from "../common/Pagination";
 
 
 const VendorsListTable = () => {
@@ -157,28 +158,13 @@ const VendorsListTable = () => {
             </div>
           </div>
 
-          {/* Right Section: Pagination */}
-          <div className="flex items-center text-sm gap-2">
-            <span className="text-gray-600">
-            {vendors.length > 0
-              ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + vendors.length}`
-              : 0} of {totalResults}
-          </span>
-          <button
-            onClick={handlePrevPage}
-            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-            disabled={page === 1}
-          >
-            <ChevronLeftIcon className="size-4" />
-          </button>
-          <button
-            onClick={handleNextPage}
-            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-            disabled={page * limit >= totalResults}
-          >
-            <ChevronRightIcon className="size-4" />
-          </button>
-          </div>
+          {/* Pagination*/}
+          <Pagination
+            page={page}
+            limit={limit}
+            totalResults={totalResults}
+            onPageChange={(newPage) => setPage(newPage)}
+          />
         </div>
       </div>
         {loading ? (

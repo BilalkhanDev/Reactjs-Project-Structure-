@@ -41,7 +41,7 @@ const LosList = () => {
   const navigate = useNavigate();
   const lastQueryRef = useRef({});
 
-  const header = ["Actions", "Name", "Description", "Created At", "Status"];
+  const header = ["Actions", "Name",  "Status", "Description", "Created At"];
 
   const fetchData = async (currentPage = 1, status = "", search = "") => {
     const query = {
@@ -106,7 +106,7 @@ useEffect(() => {
   return (
     <>
       {/* Filters */}
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-sm:w-full sm:flex-1">
           <h1 className="text-xl font-semibold">Level Of Service</h1>
         </div>
@@ -206,13 +206,13 @@ useEffect(() => {
                     </NavLink>
                   </TableCell>
                   <TableCell>{losDetail.title}</TableCell>
-                  <TableCell>{losDetail.description}</TableCell>
-                  <TableCell>{losDetail.createdAt}</TableCell>
                   <TableCell>
                     <StatusBadge
                       action={losDetail.isActive ? "active" : "inactive"}
                     />
                   </TableCell>
+                  <TableCell>{losDetail.description}</TableCell>
+                  <TableCell>{losDetail.createdAt}</TableCell>
                 </TableRow>
               ))
             ) : (
