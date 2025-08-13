@@ -203,7 +203,7 @@ const EquipmentsListTable = () => {
           ) : (
             <TableRow>
               <TableCell colSpan={header.length} className="text-center py-4">
-                No service areas found.
+                No equipments found.
               </TableCell>
             </TableRow>
           )}
