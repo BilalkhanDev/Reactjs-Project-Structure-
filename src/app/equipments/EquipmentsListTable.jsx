@@ -184,7 +184,7 @@ const EquipmentsListTable = () => {
             equipments.map((item, idx) => (
               <TableRow key={idx}>
                   <TableCell>
-                    <NavLink to={`/service-area/edit/${item._id}`}>
+                    <NavLink to={`/equipments/edit/${item._id}`}>
                       <PencilSquareIcon
                         height={20}
                         width={20}
