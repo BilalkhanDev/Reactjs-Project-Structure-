@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Field, Label } from 'components/fieldset';
 import { Input } from 'components/input';
 import { Button } from 'components/button';
-import { Formik, Form, ErrorMessage } from 'formik';
+import { Formik, Form, ErrorMessage, FieldArray } from 'formik';
 import * as Yup from 'yup';
 import { Checkbox, CheckboxField } from 'components/checkbox';
 import Spinner from '../../theme/components/spinner';
@@ -10,7 +10,9 @@ import { useNavigate, useParams } from 'react-router';
 import vendorService from './service/vendor.service';
 import { Select } from '../../theme/components/select';
 import GooglePlaceAutocomplete from "../common/GooglePlaceAutocomplete";
-
+import { labelOptions } from '../../constant';
+import MultiSelect from "components/multi-select";
+import {CLASSIFICATION_OPTIONS}from "../../constant/options/index";
 
 
 const validationSchema = Yup.object({
@@ -34,12 +36,13 @@ const validationSchema = Yup.object({
     contactName: Yup.string().required('Contact Name is required'),
     contactPhone: Yup.string().required('Contact Phone is required'),
     email: Yup.string().required('Email is required'),
-    classification: Yup.array().min(1, "Classification is required"),
+    classification: Yup.array().min(1, "Select at least one classification"),
     isActive: Yup.string().notRequired(),
 });
 
 export default function VendorForm() {
-    const { id } = useParams;
+    const  {id} = useParams();
+    console.log("id",id)
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
 
@@ -58,7 +61,6 @@ export default function VendorForm() {
         contactPhone: '',
         email: '',
         classification: [],
-        archived: '',
         isActive: '',
     });
 
@@ -81,10 +83,8 @@ export default function VendorForm() {
               contactName: res.contactName || "",
               contactPhone: res.contactPhone || "",
               email: res.email || "",
-              license: res.license || "",
               classification: Array.isArray(res.classification) ? res.classification.flat() : [],
-              archived: res.archived || "",
-              isActive: res.isActive || "active",
+              isActive: res.isActive ? 'active' : 'inactive',
             });
           })
           .finally(() => setLoading(false));
@@ -106,10 +106,8 @@ export default function VendorForm() {
         contactName: values.contactName,
         contactPhone: values.contactPhone,
         email: values.email,
-        license: values.license,
         classification: values.classification,
-        archived: values.archived,
-        isActive: values.isActive || "active",
+        isActive: values.isActive === "active",
       };
 
       console.log("Submitting Payload:", payload);
@@ -262,11 +260,15 @@ export default function VendorForm() {
                     <div>
                     <Field>
                         <Label>Labels</Label>
-                        <Input
-                        type="text"
+                        <MultiSelect
                         name="labels"
-                        value={values.labels}
-                        onChange={handleChange}
+                        options={labelOptions}
+                        value={labelOptions.filter((opt) => values?.labels?.includes(opt.value))}
+                        onChange={(selected) => {
+                            const selectedValues = selected?.map((opt) => opt.value) || [];
+                            setFieldValue("labels", selectedValues);
+                        }}
+                        placeholder="--Select Label(s)--"
                         />
                         <ErrorMessage
                         name="labels"
@@ -424,82 +426,74 @@ export default function VendorForm() {
                         />
                     </Field>
                     </div>
-                    {/* email */}
-                    <div>
-                    <Field>
-                        <Label>Classification</Label>
-                        <Input
-                        type="text"
-                        name="classification"
-                        value={values.classification}
-                        onChange={handleChange}
-                        />
-                        <ErrorMessage
-                        name="classification"
-                        component="div"
-                        className="text-red-500 text-xs mt-1"
-                        />
-                    </Field>
-                    </div>
                     <div>
                         <Field>
-                            <Label>Status</Label>
+                            <Label className="font-medium mb-1 block">Status</Label>
                             <Select
                             name="isActive"
-                            value={values.isActive || ""} 
-                            onChange={(e) => {
-                                const selectedValue = e.target.value;
-                                setFieldValue("isActive", selectedValue); 
-                            }}
+                            value={values.isActive || ""}
+                            onChange={(e) => setFieldValue("isActive", e.target.value)}
                             >
                             <option value="">-- Select Status --</option>
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
                             </Select>
+                            <ErrorMessage
+                            name="isActive"
+                            component="div"
+                            className="text-red-500 text-xs mt-1"
+                            />
                         </Field>
                     </div>
                 </div>
-                {/* <div>
-                    <h2 className="text-2xl font-semibold py-6">Classification</h2>
+                <div>
+                    <div>
+                        <h2 className="text-2xl font-semibold py-6">Classification</h2>
+                    </div>
+                    <FieldArray
+                        name="classification"
+                        render={(arrayHelpers) => (
+                        <div className="grid grid-cols-1 gap-4">
+                            {CLASSIFICATION_OPTIONS.map(({ label, description }) => {
+                            const checked = Array.isArray(values.classification)
+                                ? values.classification.includes(label)
+                                : false;
+
+                            return (
+                                <label key={label} className="flex items-start gap-2">
+                                {/* Keep your visual wrapper, use native input for reliability */}
+                                <CheckboxField>
+                                    <input
+                                    type="checkbox"
+                                    name="classification"
+                                    value={label}
+                                    checked={checked}
+                                    onChange={(e) => {
+                                        if (e.target.checked) arrayHelpers.push(label);
+                                        else {
+                                        const idx = values.classification.indexOf(label);
+                                        if (idx > -1) arrayHelpers.remove(idx);
+                                        }
+                                    }}
+                                    />
+                                </CheckboxField>
+
+                                <div>
+                                    <div className="font-semibold">{label}</div>
+                                    <div className="text-xs leading-4">{description}</div>
+                                </div>
+                                </label>
+                            );
+                            })}
+                        </div>
+                        )}
+                    />
+                    <ErrorMessage
+                        name="classification"
+                        component="div"
+                        className="text-red-500 text-xs mt-1"
+                    />
                 </div>
-                <div className="grid grid-cols-1 gap-4">
-                    <div className='flex items-start gap-2'>
-                        <CheckboxField>
-                            <Checkbox name="discoverability" value="show_on_events_page" />
-                        </CheckboxField>
-                        <div>
-                            <div className='font-semibold'>Charging</div>
-                            <div className='text-xs leading-4'>Charging Classification allows vendors to be listed on charging entries.</div>
-                        </div>
-                    </div>
-                    <div className='flex items-start gap-2'>
-                        <CheckboxField>
-                            <Checkbox name="discoverability" value="show_on_events_page" />
-                        </CheckboxField>
-                        <div>
-                            <div className='font-semibold'>Fuel</div>
-                            <div className='text-xs leading-4'>Fuel Classification allows vendors to be listed on Fuel entries.</div>
-                        </div>
-                    </div>
-                    <div className='flex items-start gap-2'>
-                        <CheckboxField>
-                            <Checkbox name="discoverability" value="show_on_events_page" />
-                        </CheckboxField>
-                        <div>
-                            <div className='font-semibold'>Service</div>
-                            <div className='text-xs leading-4'>Service Classification allows vendors to be listed on Service entries.</div>
-                        </div>
-                    </div>
-                    <div className='flex items-start gap-2'>
-                        <CheckboxField>
-                            <Checkbox name="discoverability" value="show_on_events_page" />
-                        </CheckboxField>
-                        <div>
-                            <div className='font-semibold'>FLeet</div>
-                            <div className='text-xs leading-4'>Fleet Classification allows vendors to be listed on FLeet entries.</div>
-                        </div>
-                    </div>
-                </div> */}
                 <div className="col-span-2 flex justify-end pt-6 space-x-3">
                     <Button type="submit" disabled={isSubmitting}>
                         {isSubmitting ? (

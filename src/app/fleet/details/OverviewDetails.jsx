@@ -6,27 +6,8 @@ import { Subheading } from "components/heading";
 import fleetService from "../service/fleet.service";
 import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
 
-const OverviewDetails = () => {
+const OverviewDetails = ({basicDetails, loading}) => {
   const { fleetId } = useParams();
-  const [basicDetails, setBasicDetails] = useState({});
-
-  const [loading, setLoading] = useState(false);
- async function fetchFleetData() {
-  setLoading(true)
-    try {
-      const response = await fleetService.getFleetById(fleetId);
-        setBasicDetails(response|| {});
-        setLoading(false)
-    } catch (error) {
-      console.error("Error fetching fleet data sequentially:", error);
-      return null;
-       setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchFleetData()
-  }, [fleetId]);
 
   return (
     <>

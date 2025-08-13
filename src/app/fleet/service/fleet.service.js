@@ -152,20 +152,20 @@ const fleetService = {
     };
   },
 
- async createFleet(payload) {
-  try {
-    const requestBody = {
-      ...payload,
-    };
+//  async createFleet(payload) {
+//   try {
+//     const requestBody = {
+//       ...payload,
+//     };
 
-    const resp = await api.post("fleet", requestBody)
+//     const resp = await api.post("fleet", requestBody)
 
-    return resp.data;
-  } catch (error) {
-    console.error("Failed to submit form", error.response?.data || error);
-    throw error;
-  }
-},
+//     return resp.data;
+//   } catch (error) {
+//     console.error("Failed to submit form", error.response?.data || error);
+//     throw error;
+//   }
+// },
 
 //Fleet Information
 async addFleetInfo(fleetId, payload) {

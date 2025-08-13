@@ -41,10 +41,12 @@ const VendorsListTable = () => {
   const header = [
     "Action",
     "Name",
-    "Contact No.",
-    "Email",
     "Status",
+    // "Address",
+    "Phone",
     "Website",
+    "Contact Name",
+    "Contact Email",
   ];
 
   const fetchData = async (currentPage = 1, status = "", search = "") => {
@@ -216,12 +218,14 @@ const VendorsListTable = () => {
                     </NavLink>
                 </TableCell>
                 <TableCell className="px-4 py-2">{item?.name || "-"}</TableCell>
-                <TableCell className="px-4 py-2">{item?.phone || "-"}</TableCell>
-                <TableCell className="px-4 py-2">{item?.email || "-"}</TableCell>
                 <TableCell className="text-center">
                     <StatusBadge action={item.isActive ? "active" : "inactive"} />
                 </TableCell>
+                {/*<TableCell className="px-4 py-2">{item?.address?.name || "-"}</TableCell> */}
+                <TableCell className="px-4 py-2">{item?.phone || "-"}</TableCell>
                 <TableCell className="px-4 py-2">{item?.website || "-"}</TableCell>
+                <TableCell className="px-4 py-2">{item?.contactName || "-"}</TableCell>
+                <TableCell className="px-4 py-2">{item?.email || "-"}</TableCell>
                 </TableRow>
             ))
             ) : (
