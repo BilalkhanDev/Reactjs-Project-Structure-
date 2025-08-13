@@ -6,13 +6,13 @@ import { Button } from "components/button";
 import driverService from "../../driver/service/driver.service";
 import fleetService from "../../fleet/service/fleet.service"; 
 
-const Driver = ({ fleet,closeModal }) => {
+const Driver = ({closeModal,fleet,onAssignComplete }) => {
   const fleetId = fleet?._id || "";
   const [drivers, setDrivers] = useState([]);
   const [formInitials, setFormInitials] = useState({
     assigned_driver: "",
   });
-
+ 
   useEffect(() => {
     const fetchDrivers = async () => {
       try {
@@ -27,9 +27,10 @@ const Driver = ({ fleet,closeModal }) => {
 
   const handleAssign = async () => {
     const payload = { assigned_driver: formInitials.assigned_driver };
-    console.log("payload",payload)
     try {
-      await fleetService.assignDriver(fleetId, payload);
+    await fleetService.assignDriver(fleetId, payload);
+      
+       onAssignComplete();
       closeModal();
     } catch (error) {
       console.error("Error assigning driver", error);

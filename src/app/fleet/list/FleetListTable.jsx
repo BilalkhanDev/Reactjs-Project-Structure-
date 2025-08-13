@@ -137,6 +137,10 @@ const handleSearchChange = (e) => {
     setPage(1);
     setSearchTerm(e.target.value);
   };
+  const handleAssignComplete =async () => {
+    console.log("Callaed")
+await  fetchData(page, statusFilter, searchTerm);
+};
 
   return (
     <>
@@ -302,7 +306,7 @@ const handleSearchChange = (e) => {
         onClose={handleCloseModal}
         title="Assign Driver"
       >
-        <Driver closeModal={handleCloseModal} fleet={selectedFleet} />
+        <Driver closeModal={handleCloseModal} fleet={selectedFleet} onAssignComplete={handleAssignComplete} />
       </GenericModal>
     </>
   );
