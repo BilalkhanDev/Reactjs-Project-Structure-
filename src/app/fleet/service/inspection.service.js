@@ -1,4 +1,4 @@
-import request, { apiMultipart } from '../../../request/api';
+import request from '../../../request/api';
 const { api } = request;
 
 const inspectionService = {
@@ -52,8 +52,8 @@ const inspectionService = {
     async inspectionSubmission(data) {
 
         try {
-            const response = await apiMultipart.post('/inspection-submission', data)
-            return response.data;
+            // const response = await apiMultipart.post('/inspection-submission', data)
+            // return response.data;
         } catch (error) {
             console.error("Failed to get inspection List ", error.response?.data || error);
             throw error;
