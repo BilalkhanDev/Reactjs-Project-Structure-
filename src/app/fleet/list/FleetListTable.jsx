@@ -37,11 +37,11 @@ const FleetListTable = () => {
   const header = [
     "Actions",
     "Name",
+    "Status",
     "Operator",
     "Year",
     "Make & Model",
     "VIN",
-    "Status",
     "Fuel Type",
     "Group",
     "Current Meter",
@@ -195,6 +195,9 @@ const FleetListTable = () => {
                   </div>
                 </TableCell>
                 <TableCell>
+                  <StatusBadge action={fleet?.status} />
+                </TableCell>
+                <TableCell>
                   <button
                     onClick={() => handleDriverModal(fleet)}
                     style={{ color: "oklch(0.54 0.09 155.41)" }}
@@ -207,9 +210,6 @@ const FleetListTable = () => {
                 <TableCell>{fleet?.driverCarYear || ""}</TableCell>
                 <TableCell>{fleet?.driverCarModel || ""}</TableCell>
                 <TableCell>{fleet?.vin || ""}</TableCell>
-                <TableCell>
-                  <StatusBadge action={fleet?.status} />
-                </TableCell>
                 <TableCell>
                   {fleet?.fuelType?.name}
                 </TableCell>

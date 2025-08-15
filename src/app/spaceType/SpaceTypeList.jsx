@@ -39,12 +39,12 @@ const SpaceTypeList = () => {
   const header = [
     "Actions",
     "Name",
+    "Status",
     "Description",
     "Level Of Service",
     "Load Time",
     "Unload Time",
     "Created At",
-    "Status",
   ];
 
   const fetchData = async (currentPage = 1, status = "", search = "") => {
@@ -97,7 +97,7 @@ const SpaceTypeList = () => {
   return (
     <>
       {/* Filters */}
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-sm:w-full sm:flex-1">
           <h1 className="text-xl font-semibold">Space Types</h1>
         </div>
@@ -189,14 +189,14 @@ const SpaceTypeList = () => {
                     </NavLink>
                   </TableCell>
                   <TableCell>{space?.title}</TableCell>
+                  <TableCell>
+                    <StatusBadge action={space.isActive ? "active" : "inactive"} />
+                  </TableCell>
                   <TableCell>{space.description}</TableCell>
                   <TableCell>{space?.los?.title}</TableCell>
                   <TableCell>{space.loadTime}</TableCell>
                   <TableCell>{space.unloadTime}</TableCell>
                   <TableCell>{space.createdAt}</TableCell>
-                  <TableCell>
-                    <StatusBadge action={space.isActive ? "active" : "inactive"} />
-                  </TableCell>
                 </TableRow>
               ))
             ) : (

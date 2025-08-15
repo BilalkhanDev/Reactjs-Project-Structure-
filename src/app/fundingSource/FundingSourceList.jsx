@@ -39,10 +39,10 @@ const FundingSourceList = () => {
   const header = [
     "Actions",
     "Name",
+    "Status",
     "Address",
     "Contact No.",
     "Phone No",
-    "Status",
   ];
 
    const fetchData = async (currentPage = 1, status = "", search = "") => {
@@ -104,7 +104,7 @@ const FundingSourceList = () => {
   return (
     <>
       {/* Filters */}
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-sm:w-full sm:flex-1">
           <h1 className="text-xl font-semibold">Funding Sources</h1>
         </div>
@@ -196,12 +196,12 @@ const FundingSourceList = () => {
                     </NavLink>
                   </TableCell>
                   <TableCell>{fs.title}</TableCell>
-                  <TableCell>{fs?.address?.name}</TableCell>
-                  <TableCell>{fs.contactNumber}</TableCell>
-                  <TableCell>{fs.phoneNumber}</TableCell>
                   <TableCell>
                     <StatusBadge action={fs.isActive ? "active" : "inactive"} />
                   </TableCell>
+                  <TableCell>{fs?.address?.name}</TableCell>
+                  <TableCell>{fs.contactNumber}</TableCell>
+                  <TableCell>{fs.phoneNumber}</TableCell>
                 </TableRow>
               ))
             ) : (

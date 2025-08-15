@@ -22,6 +22,7 @@ import TableSkeleton from "components/skeltons/tableSkelton";
 import TableNoData from "components/no-data-palceholders/NoTableData";
 import driverService from "./service/driver.service";
 import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from 'components/dropdown';
+import Pagination from "../common/Pagination";
 
 const DriverListTable = () => {
   const [statusFilter, setStatusFilter] = useState();
@@ -153,26 +154,14 @@ const DriverListTable = () => {
           </div>
 
           {/* Right Section: Pagination */}
-          <div className="flex items-center text-sm gap-2">
-            <span className="text-gray-600">
-            {drivers.length > 0
-              ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + drivers.length}`
-              : 0} of {totalResults}
-          </span>
-          <button
-            onClick={handlePrevPage}
-            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-            disabled={page === 1}
-          >
-            <ChevronLeftIcon className="size-4" />
-          </button>
-          <button
-            onClick={handleNextPage}
-            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-            disabled={page * limit >= totalResults}
-          >
-            <ChevronRightIcon className="size-4" />
-          </button>
+          <div className="flex items-center text-sm gap-3">
+            {/* Pagination*/}
+            <Pagination
+              page={page}
+              limit={limit}
+              totalResults={totalResults}
+              onPageChange={(newPage) => setPage(newPage)}
+            />
           </div>
         </div>
       </div>

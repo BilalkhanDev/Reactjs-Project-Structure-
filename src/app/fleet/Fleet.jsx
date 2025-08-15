@@ -6,6 +6,7 @@ import { Heading } from "components/heading";
 import { Button } from "components/button";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState, Fragment } from "react";
+import { StatusBadge } from "components/badges/StatusBadge";
 import { useNavigate, useParams } from "react-router-dom";
 import { MagnifyingGlassIcon, PlusIcon,ChevronDownIcon,} from "@heroicons/react/16/solid";
 import OverviewDetails from './details/OverviewDetails.jsx'
@@ -24,6 +25,7 @@ import IssueForm from "./forms/IssueForm.jsx";
 import { Badge } from "components/badges/badge.jsx";
 import InspectionList from "./list/InspectionList.jsx";
 import InspectionTable from "./list/InspectionTable.jsx";
+import fleetService from "./service/fleet.service.js";
 
 
 function classNames(...classes) {
@@ -35,14 +37,35 @@ export default function FleetDetails() {
   const location = useLocation();
   const initialTabIndex = location.state?.tabIndex ?? 0;
   const [selectedTabIndex, setSelectedTabIndex] = useState(initialTabIndex);
+  const [basicDetails, setBasicDetails] = useState({});
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
   const [inspectionModal, setInspectionModal] = useState(false);
   let [hoveredIndex, setHoveredIndex] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+   async function fetchFleetData() {
+    setLoading(true)
+      try {
+        const response = await fleetService.getFleetById(fleetId);
+          setBasicDetails(response|| {});
+          setLoading(false)
+      } catch (error) {
+        console.error("Error fetching fleet data sequentially:", error);
+        return null;
+        setLoading(false)
+      }
+    }
+  
+    useEffect(() => {
+      if(initialTabIndex==0){
+      fetchFleetData()
+      }
+    }, [fleetId]);
   let timeoutRef = useRef(null);
   const tabs = [
     {
       name: "Overview",
-      content: <OverviewDetails />,
+      content: <OverviewDetails basicDetails={basicDetails} loading={loading} />,
     },
     {
       name: "Specifications",
@@ -107,12 +130,12 @@ export default function FleetDetails() {
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex flex-col">
               <div className="flex items-center gap-3">
-                <Heading className="text-xl font-semibold text-gray-800">Honda</Heading>
+                <Heading className="text-xl font-semibold text-gray-800">{basicDetails?.driverCarModel}</Heading>
               </div>
               <div className="mt-1 flex items-center gap-1 text-sm text-gray-500">
                 <HashtagIcon className="w-4 h-4" />
-                12345678987
-                <Badge color="lime" className="px-2 py-0.5 text-sm font-medium">Active</Badge>
+                {basicDetails?._id ? basicDetails._id.slice(0, 5) : ""}
+                <StatusBadge action={basicDetails.status || "-"} />
               </div>
             </div>
           </div>

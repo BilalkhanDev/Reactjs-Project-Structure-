@@ -89,3 +89,19 @@ export const driverTypes = [
 export const brakeSystems = [
   { label: "hydraulic", value: 0 },
 ]
+
+//labels
+export const labelOptions = [
+  {label: "CA01 - Santa Fe Spring - Office", value: "CA01 - Santa Fe Spring - Office"},
+  {label: "CA10 - San Diego County", value: "CA10 - San Diego County"},
+  {label: "CA20 - Orange County", value: "CA20 - Orange County"},
+  {label: "CA35 - Sacramento County", value: "CA35 - Sacramento County"},
+]
+
+//classifications
+export const CLASSIFICATION_OPTIONS = [
+  { label: "Charging", description: "Charging Classification allows vendors to be listed on charging entries." },
+  { label: "Fuel",     description: "Fuel Classification allows vendors to be listed on Fuel entries." },
+  { label: "Service",  description: "Service Classification allows vendors to be listed on Service entries." },
+  { label: "Fleet",    description: "Fleet Classification allows vendors to be listed on Fleet entries." },
+];
