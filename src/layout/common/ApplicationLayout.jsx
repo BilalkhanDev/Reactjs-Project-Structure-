@@ -123,20 +123,23 @@ export function ApplicationLayout({ children }) {
       sidebar={
         <Sidebar>
           <SidebarHeader>
-  <div className="flex items-center gap-2">
-    <NavLink to="/" aria-label="Home" className="flex items-center gap-2">
-      <img
-        src={logo}
-        alt="NEMT Fleets Logo"
-        className="h-14 w-auto rounded-2xl"
-      />
-      <span className="text-lg font-semibold text-white">
-        NEMT Fleets
-      </span>
-    </NavLink>
-  </div>
-</SidebarHeader>
-
+            <div className="flex items-center gap-2">
+              <NavLink
+                to="/"
+                aria-label="Home"
+                className="flex items-center gap-2"
+              >
+                <img
+                  src={logo}
+                  alt="NEMT Fleets Logo"
+                  className="h-14 w-auto rounded-2xl"
+                />
+                <span className="text-lg font-semibold text-white">
+                  NEMT Fleets
+                </span>
+              </NavLink>
+            </div>
+          </SidebarHeader>
 
           <SidebarBody>
             <SidebarSection>
@@ -147,7 +150,16 @@ export function ApplicationLayout({ children }) {
               <SidebarGroupItem
                 icon={Square2StackIcon}
                 label="Fleets"
-                isActive={pathname.startsWith("/fleets")}
+                isActive={
+                  pathname.startsWith("/fleets") ||
+                  pathname.startsWith("/drivers") ||
+                  pathname.startsWith("/los") ||
+                  pathname.startsWith("/spaceType") ||
+                  pathname.startsWith("/fundingSource") ||
+                  pathname.startsWith("/service") ||
+                  pathname.startsWith("/service-area") ||
+                  pathname.startsWith("/equipments")
+                }
               >
                 <SidebarItem
                   to="/fleets"
@@ -191,7 +203,6 @@ export function ApplicationLayout({ children }) {
                 >
                   Service Tasks
                 </SidebarItem>
-                
 
                 <SidebarItem
                   to="/service-area"
@@ -223,7 +234,7 @@ export function ApplicationLayout({ children }) {
                 current={pathname === "/vendors"}
                 href="/vendors"
               >
-                <BriefcaseIcon/>
+                <BriefcaseIcon />
                 <SidebarLabel>Vendors</SidebarLabel>
               </SidebarItem>
 

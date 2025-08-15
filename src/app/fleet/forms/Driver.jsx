@@ -12,6 +12,16 @@ const Driver = ({closeModal,fleet,onAssignComplete }) => {
   const [formInitials, setFormInitials] = useState({
     assigned_driver: "",
   });
+
+    useEffect(() => {
+    if (fleet?.assigned_driver?._id) {
+      
+      console.log("drivername",fleet?.assigned_driver?._id)
+      setFormInitials({
+        assigned_driver: fleet.assigned_driver._id,
+      });
+    }
+  }, [fleet]);
  
   useEffect(() => {
     const fetchDrivers = async () => {
