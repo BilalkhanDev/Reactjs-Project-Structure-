@@ -24,6 +24,8 @@ import { useState, useRef, useEffect } from "react";
 import GenericModal from "../../../theme/components/modals/genericModal.jsx";
 import Driver from "../forms/Driver.jsx";
 import fleetService from "../service/fleet.service.js";
+import Pagination from "../../common/Pagination.jsx";
+
 
 
 const FleetListTable = () => {
@@ -64,18 +66,14 @@ const FleetListTable = () => {
     if (search) {
       query.search = search;
     }
-    if (
-      JSON.stringify(query) === JSON.stringify(lastQueryRef.current)
-    ) {
+
+    if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
       return;
     }
     lastQueryRef.current = query;
+
     setLoading(true);
     try {
-      const query = { limit, page: currentPage };
-      if (status) {
-        query.isActive = status === "Active" ? true : false;
-      }
       const resp = await fleetService.getAllFleets(query);
       setCreateFleet(resp?.results || []);
       setTotalResults(resp?.totalResults || 0);
@@ -88,12 +86,7 @@ const FleetListTable = () => {
   };
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      fetchData(page, statusFilter);
-    } else {
-      fetchData(page, statusFilter);
-    }
+    fetchData(page, statusFilter, searchTerm);
   }, [page, statusFilter]);
 
   useEffect(() => {
@@ -109,18 +102,6 @@ const FleetListTable = () => {
   const handleStatusFilterChange = (status) => {
       setPage(1);
       setStatusFilter(status);
-    };
-    
-    const handleNextPage = () => {
-      if (page * limit < totalResults) {
-        setPage((prev) => prev + 1);
-      }
-    };
-
-    const handlePrevPage = () => {
-      if (page > 1) {
-        setPage((prev) => prev - 1);
-      }
     };
 
   const handleOpenModal = (fleet) => {
@@ -194,26 +175,14 @@ await  fetchData(page, statusFilter, searchTerm);
           </div>
 
           {/* Right Section: Pagination */}
-          <div className="flex items-center text-sm gap-2">
-            <span className="text-gray-600">
-            {createFleet.length > 0
-              ? `${(page - 1) * limit + 1} – ${(page - 1) * limit + createFleet.length}`
-              : 0} of {totalResults}
-          </span>
-          <button
-            onClick={handlePrevPage}
-            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-            disabled={page === 1}
-          >
-            <ChevronLeftIcon className="size-4" />
-          </button>
-          <button
-            onClick={handleNextPage}
-            className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-            disabled={page * limit >= totalResults}
-          >
-            <ChevronRightIcon className="size-4" />
-          </button>
+          <div className="flex items-center text-sm gap-3">
+            {/* Pagination*/}
+            <Pagination
+              page={page}
+              limit={limit}
+              totalResults={totalResults}
+              onPageChange={(newPage) => setPage(newPage)}
+            />
           </div>
         </div>
       </div>
@@ -264,7 +233,7 @@ await  fetchData(page, statusFilter, searchTerm);
                     </div>
                   )}
                   <div className="flex flex-col">
-                    <span>#{fleet?.number || fleet?.name || "000"}</span>
+                    <span>#{fleet?._id ? fleet._id.slice(0, 5) : ""}</span>
                   </div>
                 </TableCell>
                 <TableCell>
