@@ -7,7 +7,7 @@ export const loginEffect = createAsyncThunk(
     try {
       // Make the login API request
       const response = await api.post('/auth/login', credentials);
-      const { accessToken, refreshToken } = response.data.data;
+      const { accessToken, refreshToken } = response.data;
 
       localStorage.setItem("accessToken", accessToken);
       localStorage.setItem("refreshToken", refreshToken);
