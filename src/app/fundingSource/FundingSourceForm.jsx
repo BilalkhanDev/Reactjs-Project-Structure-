@@ -8,27 +8,39 @@ import { Formik, Form, ErrorMessage } from "formik";
 import Spinner from "components/spinner.jsx";
 import { useNavigate, useParams } from "react-router-dom";
 import fundingSourceService from "./service/fs.service";
-import {allZones } from "../common/extras";
+import { allZones } from "../common/extras";
 import GooglePlaceAutocomplete from "../common/GooglePlaceAutocomplete";
+import { validateUSPhoneNumber } from "../common/validateUSPhoneNumber";
 
 const validationSchema = Yup.object({
   title: Yup.string().required("Name is required"),
-  contactNumber: Yup.string().required("Contact Number is required"),
-  phoneNumber: Yup.string().required("Phone Number is required"),
- address: Yup.object({
-  name: Yup.string().required("Address is required"),
-  coords: Yup.array()
-    .of(Yup.number())
-    .min(2, "Invalid address")
-    .when("name", {
-      is: (name) => name && name.trim() !== "",
-      then: (schema) => schema.required("Invalid address"),
-      otherwise: (schema) => schema.notRequired()
+  contactNumber: Yup.string()
+    .required("Contact Number is required")
+    .test("is-valid-contact", function (value) {
+      const { isValid, error } = validateUSPhoneNumber(value);
+      return isValid || this.createError({ message: error });
     }),
-  city: Yup.string().required("City is required"),
-  state: Yup.string().required("State is required"),
-  zipCode: Yup.string().required("Zipcode is required"),
-}),
+
+  phoneNumber: Yup.string()
+    .required("Phone Number is required")
+    .test("is-valid-phone", function (value) {
+      const { isValid, error } = validateUSPhoneNumber(value);
+      return isValid || this.createError({ message: error });
+    }),
+  address: Yup.object({
+    name: Yup.string().required("Address is required"),
+    coords: Yup.array()
+      .of(Yup.number())
+      .min(2, "Invalid address")
+      .when("name", {
+        is: (name) => name && name.trim() !== "",
+        then: (schema) => schema.required("Invalid address"),
+        otherwise: (schema) => schema.notRequired(),
+      }),
+    city: Yup.string().required("City is required"),
+    state: Yup.string().required("State is required"),
+    zipCode: Yup.string().required("Zipcode is required"),
+  }),
 
   timeZone: Yup.string().required("Time Zone is required"),
   email: Yup.string().required("Email Address is required"),
@@ -53,8 +65,6 @@ const FundingSourceForm = () => {
     email: "",
     isActive: "",
   });
-
- 
 
   const [loading, setLoading] = useState(false);
 
@@ -93,66 +103,69 @@ const FundingSourceForm = () => {
     fetchFundingSource();
   }, [fsId]);
 
+  const handlePlaceSelect = (
+    place,
+    setFieldValue,
+    setFieldError,
+    setFieldTouched
+  ) => {
+    const googlePlace = place.raw || place; // fall back to raw if available
 
-const handlePlaceSelect = (place, setFieldValue, setFieldError, setFieldTouched) => {
-  const googlePlace = place.raw || place; // fall back to raw if available
+    if (!googlePlace || !googlePlace.formatted_address) {
+      console.warn("⚠ No place or formatted_address found");
+      return;
+    }
 
-  if (!googlePlace || !googlePlace.formatted_address) {
-    console.warn("⚠ No place or formatted_address found");
-    return;
-  }
+    const components = googlePlace.address_components || [];
 
-  const components = googlePlace.address_components || [];
+    const city =
+      components.find((c) => c.types.includes("locality"))?.long_name ||
+      components.find((c) => c.types.includes("administrative_area_level_2"))
+        ?.long_name ||
+      components.find((c) => c.types.includes("sublocality"))?.long_name ||
+      "";
 
-  const city =
-    components.find((c) => c.types.includes("locality"))?.long_name ||
-    components.find((c) => c.types.includes("administrative_area_level_2"))
-      ?.long_name ||
-    components.find((c) => c.types.includes("sublocality"))?.long_name ||
-    "";
+    const state =
+      components.find((c) => c.types.includes("administrative_area_level_1"))
+        ?.short_name || "";
 
-  const state =
-    components.find((c) => c.types.includes("administrative_area_level_1"))
-      ?.short_name || "";
+    const zip =
+      components.find((c) => c.types.includes("postal_code"))?.long_name || "";
 
-  const zip =
-    components.find((c) => c.types.includes("postal_code"))?.long_name || "";
+    // Set values
+    setFieldValue("address.name", googlePlace.formatted_address);
+    setFieldValue("address.city", city);
+    setFieldValue("address.state", state);
+    setFieldValue("address.zipCode", zip);
 
-  // Set values
-  setFieldValue("address.name", googlePlace.formatted_address);
-  setFieldValue("address.city", city);
-  setFieldValue("address.state", state);
-  setFieldValue("address.zipCode", zip);
+    if (googlePlace.geometry?.location) {
+      const coords = [
+        googlePlace.geometry.location.lat(),
+        googlePlace.geometry.location.lng(),
+      ];
+      setFieldValue("address.coords", coords);
+    } else {
+      setFieldValue("address.coords", []);
+    }
 
-  if (googlePlace.geometry?.location) {
-    const coords = [
-      googlePlace.geometry.location.lat(),
-      googlePlace.geometry.location.lng(),
-    ];
-    setFieldValue("address.coords", coords);
-  } else {
-    setFieldValue("address.coords", []);
-  }
+    // Clear errors
+    if (setFieldError) {
+      setFieldError("address.coords", "");
+      setFieldError("address.name", "");
+      setFieldError("address.city", "");
+      setFieldError("address.state", "");
+      setFieldError("address.zipCode", "");
+    }
 
-  // Clear errors
-  if (setFieldError) {
-    setFieldError("address.coords", "");
-    setFieldError("address.name", "");
-    setFieldError("address.city", "");
-    setFieldError("address.state", "");
-    setFieldError("address.zipCode", "");
-  }
-
-  // Reset touched state
-  if (setFieldTouched) {
-  setFieldTouched("address.name", false);
-  setFieldTouched("address.coords", false);
-  setFieldTouched("address.city", false);
-  setFieldTouched("address.state", false);
-  setFieldTouched("address.zipCode", false);
-}
-
-};
+    // Reset touched state
+    if (setFieldTouched) {
+      setFieldTouched("address.name", false);
+      setFieldTouched("address.coords", false);
+      setFieldTouched("address.city", false);
+      setFieldTouched("address.state", false);
+      setFieldTouched("address.zipCode", false);
+    }
+  };
 
   const handleSubmit = async (values, { resetForm }) => {
     const payload = {
@@ -206,7 +219,7 @@ const handlePlaceSelect = (place, setFieldValue, setFieldError, setFieldTouched)
             setFieldValue,
             isSubmitting,
             setFieldError,
-            setFieldTouched, 
+            setFieldTouched,
           }) => (
             <Form className="grid grid-cols-2 gap-4">
               <Field>
