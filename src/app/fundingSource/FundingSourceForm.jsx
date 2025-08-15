@@ -11,6 +11,7 @@ import fundingSourceService from "./service/fs.service";
 import { allZones } from "../common/extras";
 import GooglePlaceAutocomplete from "../common/GooglePlaceAutocomplete";
 import { validateUSPhoneNumber } from "../common/validateUSPhoneNumber";
+import { onlyNumbersAndSymbols } from "../common/validateUSPhoneNumber";
 
 const validationSchema = Yup.object({
   title: Yup.string().required("Name is required"),
@@ -241,7 +242,10 @@ const FundingSourceForm = () => {
                 <Input
                   name="contactNumber"
                   value={values.contactNumber}
-                  onChange={handleChange}
+                  onChange={(e) => {
+                    e.target.value = onlyNumbersAndSymbols(e.target.value);
+                    handleChange(e);
+                  }}
                 />
                 <ErrorMessage
                   name="contactNumber"
@@ -255,7 +259,10 @@ const FundingSourceForm = () => {
                 <Input
                   name="phoneNumber"
                   value={values.phoneNumber}
-                  onChange={handleChange}
+                  onChange={(e) => {
+                    e.target.value = onlyNumbersAndSymbols(e.target.value);
+                    handleChange(e);
+                  }}
                 />
                 <ErrorMessage
                   name="phoneNumber"
