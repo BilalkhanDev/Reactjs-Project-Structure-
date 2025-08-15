@@ -18,9 +18,7 @@ const LoginSchema = Yup.object().shape({
 });
 
 const Login = () => {
-  const navigate = useNavigate();
-  const [, setAuthToken] = useLocalStorage('auth-token', null);
-  const [, setRefreshToken] = useLocalStorage('refresh-token', null);  
+  const navigate = useNavigate(); 
   const dispatch=useDispatch()
 
   const { loading, error } = useSelector((state) => state.user); // Get loading and error from state
@@ -28,9 +26,9 @@ const Login = () => {
   const handleSubmit = async (values) => {
     try {
       const { email, password } = values;
-     const resp= await dispatch(loginEffect({ email, password })).unwrap()
-     console.log("resp",resp)
-      navigate('/')
+      await dispatch(loginEffect({ email, password })).unwrap();
+      navigate('/');
+
     } catch (err) {
       console.error('Login failed:', err);
     }

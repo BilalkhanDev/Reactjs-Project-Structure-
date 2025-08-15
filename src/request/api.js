@@ -1,32 +1,32 @@
 // src/request/api.js
-import axios from "axios";
-import { store } from "../store";
-import { setUserProfile } from "../store/slices/userSlice";
+import axios from 'axios';
 
-
-// API base URL setup
 const baseURL = import.meta.env.VITE_API_BASE_URL;
 
 export const api = axios.create({
   baseURL,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
 });
 
 export const apiMultipart = axios.create({
   baseURL,
   headers: {
-    "Content-Type": "multipart/form-data",
+    'Content-Type': 'multipart/form-data',
   },
 });
 
 // Token attachment to requests
 const attachToken = (config) => {
-  const token = store.getState().user.accessToken;  // Get access token from Redux state
+  // Get access token from localStorage first
+  let token = localStorage.getItem('accessToken');
+
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;  // Attach token to request headers
   }
+
   return config;
 };
 
@@ -40,9 +40,13 @@ const responseInterceptor = async (error) => {
 
   // Only attempt to refresh once per request
   if (error.response?.status === 401 && !originalRequest._retry) {
-    originalRequest._retry = true;  // Mark the request as retried
+    originalRequest._retry = true;
 
-    const refreshToken = store.getState().user.refreshToken;  // Get the refresh token from Redux state
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) {
+      window.location.href = '/login'; // Redirect to login if no refresh token
+      return Promise.reject(error);
+    }
 
     try {
       const response = await axios.post(`${baseURL}/auth/refresh-token`, {
@@ -50,25 +54,23 @@ const responseInterceptor = async (error) => {
       });
 
       const newAccessToken = response.data.accessToken;
-      const newRefreshToken = response.data.refreshToken; // Assuming the refresh token is also returned
+      const newRefreshToken = response.data.refreshToken;
 
-      // Update Redux state with new tokens
-      store.dispatch(setUserProfile({
-        accessToken: newAccessToken,
-        refreshToken: newRefreshToken,
-        profile: store.getState().user.profile,  // Keep the profile intact
-      }));
+      // Store new tokens in localStorage
+      localStorage.setItem('accessToken', newAccessToken);
+      localStorage.setItem('refreshToken', newRefreshToken);
 
-      // Update the Authorization header with the new access token
+      // Update the request with the new access token
       api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
       originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
       // Retry the original request with the new access token
       return api(originalRequest);
     } catch (err) {
-      // If refresh fails, clear tokens and redirect to login
-      store.dispatch(setUserProfile({ accessToken: null, refreshToken: null, profile: null }));
-      window.location.href = "/login";  // Redirect to login page
+      // Clear tokens and redirect to login if refresh fails
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      window.location.href = '/login';
       return Promise.reject(err);
     }
   }

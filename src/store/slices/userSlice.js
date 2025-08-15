@@ -1,14 +1,12 @@
 // src/redux/slices/userSlice.js
 import { createSlice } from '@reduxjs/toolkit';
-import { loginEffect } from '../effects/user.effects';  // Assuming your login effect is here
+import { loginEffect, fetchUserProfileEffect } from '../effects/user.effects';
 
 const initialState = {
   profile: null,
   isAuthenticated: false,
   loading: false,
   error: null,
-  authtoken: null,  // Access token
-  refreshToken: null, // Refresh token
 };
 
 const userSlice = createSlice({
@@ -16,10 +14,8 @@ const userSlice = createSlice({
   initialState,
   reducers: {
     setUserProfile: (state, action) => {
-      state.profile = action.payload.profile;
+      state.profile = action.payload; 
       state.isAuthenticated = true;
-      state.accessToken = action.payload.accessToken;  // Save access token
-      state.refreshToken = action.payload.refreshToken;  // Save refresh token
       state.loading = false;
       state.error = null;
     },
@@ -28,8 +24,6 @@ const userSlice = createSlice({
       state.isAuthenticated = false;
       state.loading = false;
       state.error = null;
-      state.accessToken = null;
-      state.refreshToken = null;
     },
     setLoading: (state) => {
       state.loading = true;
@@ -40,13 +34,13 @@ const userSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
+    // Handle loginEffect
     builder
       .addCase(loginEffect.pending, (state) => {
-        state.loading = true;  // Set loading when login starts
+        state.loading = true;
       })
       .addCase(loginEffect.fulfilled, (state, action) => {
-        // Store user profile and tokens
-        state.profile = action.payload.profile;
+        state.profile = action.payload.profile;  // Set the profile data from login
         state.isAuthenticated = true;
         state.accessToken = action.payload.accessToken;
         state.refreshToken = action.payload.refreshToken;
@@ -54,7 +48,22 @@ const userSlice = createSlice({
         state.error = null;
       })
       .addCase(loginEffect.rejected, (state, action) => {
-        state.error = action.payload;  // Set error on failure
+        state.error = action.payload;
+        state.loading = false;
+      })
+      
+      // Handle fetchUserProfileEffect
+      .addCase(fetchUserProfileEffect.pending, (state) => {
+        state.loading = true;  // Show loading when fetching profile
+      })
+      .addCase(fetchUserProfileEffect.fulfilled, (state, action) => {
+        state.profile = action.payload;  // Set the profile data from the API
+        state.isAuthenticated = true;
+        state.loading = false;
+        state.error = null;
+      })
+      .addCase(fetchUserProfileEffect.rejected, (state, action) => {
+        state.error = action.payload;
         state.loading = false;
       });
   },

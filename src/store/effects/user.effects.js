@@ -1,24 +1,34 @@
-// src/redux/thunks/authThunk.js
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { api } from '../../request/api'; // Axios instance
+import { api } from '../../request/api';
 
-
-// Define the async login action
 export const loginEffect = createAsyncThunk(
-  'user/login', // Action type
+  'user/login',
   async (credentials, { dispatch, rejectWithValue }) => {
     try {
-      // Step 1: Attempt to log in
+      // Make the login API request
       const response = await api.post('/auth/login', credentials);
-      const { accessToken, refreshToken } = response.data;
-       const profileResponse = await api.get('/auth/me');  // Profile API
-      const profile = profileResponse?.data;
+      const { accessToken, refreshToken } = response.data.data;
 
-      // Step 3: Return the tokens and profile data
-      return { accessToken, refreshToken, profile};
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
+      return response.data;
     } catch (error) {
       console.error('Login failed:', error);
-      return rejectWithValue('Login failed, please try again.'); // Return error message
+      return rejectWithValue('Login failed, please try again.');
     }
   }
 );
+export const fetchUserProfileEffect = createAsyncThunk(
+  'user/me',
+  async (_, { dispatch, rejectWithValue }) => {
+    try {
+      const response = await api.get('/auth/me');
+      return response.data;
+    } catch (error) {
+      console.error('Fetching user profile failed:', error);
+      return rejectWithValue('Failed to fetch user profile.');
+    }
+  }
+  
+);
+
