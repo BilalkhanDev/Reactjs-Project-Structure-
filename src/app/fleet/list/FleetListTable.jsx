@@ -58,6 +58,7 @@ const FleetListTable = () => {
       return;
     }
     lastQueryRef.current = query;
+
     setLoading(true);
     try {
       const response = await fleetService.getAllFleets(query);
@@ -191,7 +192,7 @@ const FleetListTable = () => {
                     </div>
                   )}
                   <div className="flex flex-col">
-                    <span>#{fleet?.number || fleet?.name || "000"}</span>
+                    <span>#{fleet?._id ? fleet._id.slice(0, 5) : ""}</span>
                   </div>
                 </TableCell>
                 <TableCell>
