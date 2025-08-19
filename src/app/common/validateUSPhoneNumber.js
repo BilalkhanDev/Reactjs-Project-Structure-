@@ -6,13 +6,18 @@ export function validateUSPhoneNumber(phone) {
   }
 
   if (!usPhoneRegex.test(cleaned)) {
-    return { isValid: false, error: "Invalid US phone number format" };
+    return { isValid: false, error: "Valid Format is required" };
   }
 
   return { isValid: true, error: null };
 }
 
 export function onlyNumbersAndSymbols(value) {
-  return value.replace(/[^0-9+\-\s().]/g, "");
+  if (!value) return "";
+  // Remove not allowed chars
+  let cleaned = value.replace(/[^0-9+\-\s().]/g, "");
+  // Remove leading/trailing spaces
+  return cleaned.trim();
 }
+
 
