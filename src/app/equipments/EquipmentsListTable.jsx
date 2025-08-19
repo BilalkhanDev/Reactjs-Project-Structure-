@@ -24,6 +24,7 @@ import equimentService from "../equipments/service/equipments.service"
 import TableSkeleton from "components/skeltons/tableSkelton";
 import { useState, useEffect, useRef } from "react";
 import Pagination from "../common/Pagination";
+import RowMenu from "../common/actions/RowMenu";
 
 const EquipmentsListTable = () => {
     const [statusFilter, setStatusFilter] = useState();
@@ -36,7 +37,7 @@ const EquipmentsListTable = () => {
     const navigate = useNavigate();
     const lastQueryRef = useRef({});
     
-    const header = ["Actions", "Title", "Status", "Description", "Code"];
+    const header = ["Actions", "Title", "", "Status", "Description", "Code"];
 
     const fetchData = async (currentPage = 1, status = "", search = "") => {
     const query = {
@@ -85,18 +86,6 @@ const EquipmentsListTable = () => {
     const handleStatusFilterChange = (status) => {
       setPage(1);
       setStatusFilter(status);
-    };
-    
-    const handleNextPage = () => {
-      if (page * limit < totalResults) {
-        setPage((prev) => prev + 1);
-      }
-    };
-
-    const handlePrevPage = () => {
-      if (page > 1) {
-        setPage((prev) => prev - 1);
-      }
     };
 
   const handleSearchChange = (e) => {
@@ -191,6 +180,9 @@ const EquipmentsListTable = () => {
                         className="w-5 h-5 mx-auto text-zinc-500 cursor-pointer"
                       />
                     </NavLink>
+                  </TableCell>
+                  <TableCell>
+                    <RowMenu item={item} />
                   </TableCell>
                 <TableCell className="font-medium">{item.title}</TableCell>
                 <TableCell className="text-center">
