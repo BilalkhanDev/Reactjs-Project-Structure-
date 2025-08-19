@@ -49,7 +49,7 @@ import {
 } from "@heroicons/react/20/solid";
 import { SidebarGroupItem } from "components/nestedSidebarItems";
 import logo from "/fleetio.png";
-import { BriefcaseIcon } from "@heroicons/react/24/outline";
+import { BriefcaseIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useUser } from "../../context/authContext";
 
@@ -239,11 +239,12 @@ export function ApplicationLayout({ children }) {
               </SidebarItem>
 
               <SidebarItem
-                to="/assignments"
-                current={pathname.startsWith("/assignments")}
+                to="/roles"
+                current={pathname.startsWith("/roles")}
+                href="/roles"
               >
-                <TicketIcon />
-                <SidebarLabel>Assignments</SidebarLabel>
+                <UserGroupIcon />
+                <SidebarLabel>Roles</SidebarLabel>
               </SidebarItem>
             </SidebarSection>
 
