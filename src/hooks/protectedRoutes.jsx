@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useLocalStorage } from './useLocalStorage';
 import FullScreenLoader from 'components/loaders/fullScreenLoader';
@@ -12,7 +12,7 @@ export default function ProtectedRoutes() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const location = useLocation();
   const dispatch = useDispatch();
-
+ const isUser=useRef(false)
   const validateToken = () => {
     if (!token) {
       setIsAuthenticated(false);
@@ -35,7 +35,11 @@ export default function ProtectedRoutes() {
   };
 
   useEffect(() => {
-    validateToken();
+    if(!isUser.current){
+      isUser.current=true
+      validateToken();
+    }
+    
   }, [token]);
 
   if (isLoading) {

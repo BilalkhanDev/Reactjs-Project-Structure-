@@ -199,7 +199,7 @@ const DriverListTable = () => {
               drivers?.map((driver) => (
                 <TableRow key={driver._id}>
                   <TableCell>
-                    <NavLink to={`/drivers/${driver._id}`}>
+                    <NavLink to={`/drivers/${driver?._id}`}>
                       <PencilSquareIcon
                         height={20}
                         width={20}
@@ -217,7 +217,7 @@ const DriverListTable = () => {
                       : driver.serviceArea || "-"}
                   </TableCell>
                   <TableCell>{driver.email || "-"}</TableCell>
-                  <TableCell>{driver.address || "-"}</TableCell>
+                  <TableCell>{driver.address?.name || "-"}</TableCell>
                   <TableCell>{driver.zipcode || "-"}</TableCell>
                   <TableCell>
                     {driver.startDate
