@@ -1,10 +1,6 @@
 import {
   EyeIcon,
-  ChevronDownIcon,
-  FunnelIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MagnifyingGlassIcon
+  ChevronDownIcon
 } from "@heroicons/react/24/outline";
 import {
   Table,
@@ -16,30 +12,27 @@ import {
 } from "components/table";
 import { NavLink } from "react-router-dom";
 import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from 'components/dropdown';
-import { Checkbox, CheckboxField } from 'components/checkbox';
-import { Input, InputGroup } from 'components/input';
 import { StatusBadge } from "components/badges/StatusBadge";
 import TableSkeleton from "components/skeltons/tableSkelton";
 import { useState, useRef, useEffect } from "react";
 import GenericModal from "../../../theme/components/modals/genericModal.jsx";
 import Driver from "../forms/Driver.jsx";
 import fleetService from "../service/fleet.service.js";
+import SearchInput from "../../common/searchbar.jsx";
 import Pagination from "../../common/Pagination.jsx";
-
 
 
 const FleetListTable = () => {
   const [statusFilter, setStatusFilter] = useState();
-  const [createFleet, setCreateFleet] = useState([]);
+  const [fleets, setfleets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [totalResults, setTotalResults] = useState(0);
-  const limit = 10;
-  const isFirstRender = useRef(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
   const [selectedFleet, setSelectedFleet] = useState(null);
+  const [totalResults, setTotalResults] = useState(0); 
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
   const lastQueryRef = useRef({});
+
 
   const header = [
     "Actions",
@@ -54,19 +47,13 @@ const FleetListTable = () => {
     "Current Meter",
     "License Plate",
   ];
-
-  const fetchData = async (currentPage = 1, status = "", search = "") => {
+  const fetchData = async (currentPage = 1, search = "", status = "") => {
     const query = {
       limit,
       page: currentPage,
+      isActive: status === "Active",
+      search,
     };
-    if (status) {
-      query.isActive = status === "Active";
-    }
-    if (search) {
-      query.search = search;
-    }
-
     if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
       return;
     }
@@ -74,53 +61,42 @@ const FleetListTable = () => {
 
     setLoading(true);
     try {
-      const resp = await fleetService.getAllFleets(query);
-      setCreateFleet(resp?.results || []);
-      setTotalResults(resp?.totalResults || 0);
+      const response = await fleetService.getAllFleets(query);
+      setfleets(response?.results || []);
+      setTotalResults(response?.totalResults || 0);
     } catch (error) {
-      console.error("Failed to fetch create data", error);
-      setCreateFleet([]);
+      console.error("Failed to fetch fleet data", error);
+      setfleets([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData(page, statusFilter, searchTerm);
+    fetchData(page, statusFilter); // Fetch data when page, search or status filter changes
   }, [page, statusFilter]);
 
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      fetchData(1, statusFilter, searchTerm);
-      setPage(1);
-    }, 600);
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [searchTerm]);
-
   const handleStatusFilterChange = (status) => {
-      setPage(1);
-      setStatusFilter(status);
-    };
-
-  const handleOpenModal = (fleet) => {
-    setSelectedFleet(fleet);
-    setIsModalOpen(true);
-  };
-
-const handleCloseModal = () => {
-  setIsModalOpen(false);
-  setSelectedFleet(null);
-};
-
-const handleSearchChange = (e) => {
     setPage(1);
-    setSearchTerm(e.target.value);
+    setStatusFilter(status);
   };
-  const handleAssignComplete =async () => {
-    console.log("Callaed")
-await  fetchData(page, statusFilter, searchTerm);
+
+  const handlePageChange = (newPage) => {
+    setPage(newPage);
+    fetchData(newPage);
+  };
+
+  const handleDriverModal = (fleet) => {
+    if (fleet) {
+      setSelectedFleet(fleet);
+    }
+    setIsModalOpen(!isModalOpen);
+  };
+
+
+  const handleAssignComplete = async () => {
+  //     console.log("Callaed")
+// await  fetchData(page, statusFilter, searchTerm);
 };
 
   return (
@@ -143,17 +119,8 @@ await  fetchData(page, statusFilter, searchTerm);
         <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
           {/* Left controls */}
           <div className="flex gap-2 flex-wrap items-center">
-            <InputGroup className="w-72">
-              <MagnifyingGlassIcon className="text-gray-400" />
-              <Input
-                name="search"
-                placeholder="Search"
-                aria-label="Search"
-                value={searchTerm}
-                onChange={handleSearchChange}
-                className="placeholder:text-gray-400"
-            />
-            </InputGroup>
+            <SearchInput placeholder="Search for items..." onSearchChange={fetchData} />
+    
             {/* Status Filter */}
             <div className="relative">
             <Dropdown>
@@ -174,16 +141,8 @@ await  fetchData(page, statusFilter, searchTerm);
             </div>
           </div>
 
-          {/* Right Section: Pagination */}
-          <div className="flex items-center text-sm gap-3">
-            {/* Pagination*/}
-            <Pagination
-              page={page}
-              limit={limit}
-              totalResults={totalResults}
-              onPageChange={(newPage) => setPage(newPage)}
-            />
-          </div>
+          {/* Right Sectio{n: Pagination */}
+         <Pagination page={page} limit={limit} totalResults={totalResults} onPageChange={handlePageChange} />
         </div>
       </div>
         {loading ? (
@@ -212,8 +171,8 @@ await  fetchData(page, statusFilter, searchTerm);
             </TableRow>
         </TableHead>
         <TableBody>
-          {createFleet.length > 0 ? (
-            createFleet.map((fleet) => (
+          {fleets.length > 0 ? (
+            fleets.map((fleet) => (
               <TableRow key={fleet._id}>
                 <TableCell>
                   <NavLink to={`/fleets/${fleet._id}`}>
@@ -241,7 +200,7 @@ await  fetchData(page, statusFilter, searchTerm);
                 </TableCell>
                 <TableCell>
                   <button
-                    onClick={() => handleOpenModal(fleet)}
+                    onClick={() => handleDriverModal(fleet)}
                     style={{ color: "oklch(0.54 0.09 155.41)" }}
                     className="underline hover:opacity-80"
                   >
@@ -272,10 +231,10 @@ await  fetchData(page, statusFilter, searchTerm);
       )}
       <GenericModal
         isOpen={isModalOpen}
-        onClose={handleCloseModal}
+        onClose={handleDriverModal}
         title="Assign Driver"
       >
-        <Driver closeModal={handleCloseModal} fleet={selectedFleet} onAssignComplete={handleAssignComplete} />
+        <Driver closeModal={handleDriverModal} fleet={selectedFleet} onAssignComplete={handleAssignComplete} />
       </GenericModal>
     </>
   );

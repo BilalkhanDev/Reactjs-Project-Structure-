@@ -1,5 +1,5 @@
 import { useLocation, Link, NavLink, useNavigate } from "react-router-dom";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Avatar } from "components/avatar";
 import {
   Dropdown,
@@ -51,33 +51,23 @@ import { SidebarGroupItem } from "components/nestedSidebarItems";
 import logo from "/fleetio.png";
 import { BriefcaseIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
-import { useUser } from "../../context/authContext";
-
-
-const useCachedUser = () => useMemo(() => {
-  try {
-    const raw = localStorage.getItem("auth:user");
-    return raw ? JSON.parse(raw) : null;
-  } catch { return null; }
-}, []);
+import { useDispatch, useSelector } from "react-redux";
+import { clearUserProfile } from "../../store/slices/userSlice";
 
 function AccountDropdownMenu({ anchor }) {
-const { userProfile } = useUser();
+ const userProfile = useSelector((state) => state.user.profile);
+ console.log("user",userProfile)
+ const dispatch=useDispatch()
   const navigate = useNavigate();
-  const [, setAuthToken] = useLocalStorage("auth-token", null);
-  const [, setRefreshToken] = useLocalStorage("refresh-token", null);
-  const [, setExternalApiToken] = useLocalStorage("external-api-token", null);
-
-
+  const [, setAuthToken] = useLocalStorage("accessToken", null);
+  const [, setRefreshToken] = useLocalStorage("refreshToken", null);
 
   const handleSignOut = () => {
+    dispatch(clearUserProfile())
     setAuthToken(null)
-    setRefreshToken(null)
-    setExternalApiToken(null)
-
-    localStorage.removeItem('auth-token')
-    localStorage.removeItem('refresh-token')
-    localStorage.removeItem('external-api-token')
+    setRefreshToken(null)  
+    localStorage.removeItem('accessToken')
+    localStorage.removeItem('refreshToken')
     navigate("/login")
   }
   return (
@@ -102,8 +92,11 @@ const { userProfile } = useUser();
 }
 
 export function ApplicationLayout({ children }) {
+  const dispatch=useDispatch()
+  
+ 
   const { pathname } = useLocation();
-  const { userProfile } = useUser();
+ const userProfile = useSelector((state) => state.user.profile); 
 
   return (
     <SidebarLayout
