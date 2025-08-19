@@ -12,6 +12,8 @@ import TableNoData from "components/no-data-palceholders/NoTableData";
 import { NavLink } from "react-router-dom";
 import { EyeIcon } from "@heroicons/react/24/outline";
 import inspectionService from "../service/inspection.service";
+import ConvertToUserTimezone from "../../../hooks/convertTimezone";
+
 
 const InspectionTable = ({ fleetId }) => {
 
@@ -84,9 +86,7 @@ const InspectionTable = ({ fleetId }) => {
                     {item?.inspectedBy?.email || "-"}
                   </TableCell>
                   <TableCell className="text-zinc-500">
-                    {item?.createdAt
-                      ? new Date(item?.createdAt).toLocaleDateString()
-                      : "-"}
+                    <ConvertToUserTimezone date={item?.createdAt}/>
                   </TableCell>
                   <TableCell className="text-zinc-500">
                     {item?.inspectionId?.name || "-"}

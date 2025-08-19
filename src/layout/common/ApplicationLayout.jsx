@@ -56,7 +56,6 @@ import { clearUserProfile } from "../../store/slices/userSlice";
 
 function AccountDropdownMenu({ anchor }) {
  const userProfile = useSelector((state) => state.user.profile);
- console.log("user",userProfile)
  const dispatch=useDispatch()
   const navigate = useNavigate();
   const [, setAuthToken] = useLocalStorage("accessToken", null);

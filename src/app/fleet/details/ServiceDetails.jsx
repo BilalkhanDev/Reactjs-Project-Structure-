@@ -17,6 +17,7 @@ import { Badge } from "components/badges/badge";
 import fleetService from "../service/fleet.service";
 import { useRef } from "react";
 
+
 const ServiceTable= ({ fleetId }) => {
   const fetchDetails = useRef(false);
   const [serviceHistory, setServiceHistory] = useState([]);
@@ -74,14 +75,12 @@ const ServiceTable= ({ fleetId }) => {
                   {item.repairPriorityClass || "-"}
                 </TableCell>
                 <TableCell className="text-zinc-500">
-                  {item.startDate
-                    ? new Date(item.startDate).toLocaleDateString()
-                    : "-"}
+                  <ConvertToUserTimezone date={item?.startDate} />
+
                 </TableCell>
                 <TableCell className="text-zinc-500">
-                  {item.completionDate
-                    ? new Date(item.completionDate).toLocaleDateString()
-                    : "-"}
+                  <ConvertToUserTimezone date={item?.completionDate} />
+
                 </TableCell>
                 <TableCell className="text-zinc-500">
                   {item.reference || "-"}

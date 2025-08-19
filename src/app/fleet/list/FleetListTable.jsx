@@ -47,11 +47,11 @@ const FleetListTable = () => {
     "Current Meter",
     "License Plate",
   ];
-  const fetchData = async (currentPage = 1, search = "", status = "") => {
+  const fetchData = async (currentPage = 1, search = "", status = true) => {
     const query = {
       limit,
       page: currentPage,
-      isActive: status === "Active",
+      isActive: status ,
       search,
     };
     if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
@@ -73,7 +73,7 @@ const FleetListTable = () => {
   };
 
   useEffect(() => {
-    fetchData(page, statusFilter); // Fetch data when page, search or status filter changes
+    fetchData(page,"", statusFilter); 
   }, [page, statusFilter]);
 
   const handleStatusFilterChange = (status) => {
@@ -128,14 +128,14 @@ const FleetListTable = () => {
                 outline
                 className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
               >
-                {statusFilter || "Status"}
+                {statusFilter ? "Active" :"InActive" || "Status"}
                 <ChevronDownIcon className="ml-1 w-4 h-4" />
               </DropdownButton>
 
               <DropdownMenu>
-                <DropdownItem onClick={() => handleStatusFilterChange("Active")}>Active</DropdownItem>
-                <DropdownItem onClick={() => handleStatusFilterChange("InActive")}>Inactive</DropdownItem>
-                <DropdownItem onClick={() => handleStatusFilterChange("")}>All</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange(true)}>Active</DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange(false)}>Inactive</DropdownItem>
+               
               </DropdownMenu>
             </Dropdown>
             </div>

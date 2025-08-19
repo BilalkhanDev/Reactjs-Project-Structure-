@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
 import { useParams} from "react-router-dom";
 import { DescriptionList, DescriptionTerm, DescriptionDetails } from "components/description-list";
 import { StatusBadge } from "components/badges/StatusBadge";
 import { Subheading } from "components/heading";
-import fleetService from "../service/fleet.service";
 import { SkeletonGrid } from "../../../theme/components/skeltons/cardSkelton";
+import ConvertToUserTimezone from "../../../hooks/convertTimezone";
+
 
 const OverviewDetails = ({basicDetails, loading}) => {
   const { fleetId } = useParams();
@@ -128,12 +128,12 @@ const OverviewDetails = ({basicDetails, loading}) => {
 
               <DescriptionTerm>CreatedAt</DescriptionTerm>
               <DescriptionDetails>
-                {basicDetails?.createdAt || "-"}
+                 <ConvertToUserTimezone date={basicDetails?.createdAt}/>
               </DescriptionDetails>
 
               <DescriptionTerm>UpdatedAt</DescriptionTerm>
-              <DescriptionDetails>
-                {basicDetails?.updatedAt || "-"}
+              <DescriptionDetails>               
+                   <ConvertToUserTimezone date={basicDetails?.updatedAt }/>
               </DescriptionDetails>
             </DescriptionList>
           </div>

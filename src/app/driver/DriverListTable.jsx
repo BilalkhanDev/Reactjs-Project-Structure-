@@ -16,13 +16,14 @@ import {
 } from "components/table";
 import { NavLink } from "react-router-dom";
 import { Input, InputGroup } from "components/input";
-import { Select } from "components/select";
-import { StatusBadge } from "components/badges/StatusBadge";
 import TableSkeleton from "components/skeltons/tableSkelton";
 import TableNoData from "components/no-data-palceholders/NoTableData";
 import driverService from "./service/driver.service";
 import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from 'components/dropdown';
 import Pagination from "../common/Pagination";
+import ConvertToUserTimezone from "../../hooks/convertTimezone";
+
+
 
 const DriverListTable = () => {
   const [statusFilter, setStatusFilter] = useState();
@@ -220,9 +221,7 @@ const DriverListTable = () => {
                   <TableCell>{driver.address?.name || "-"}</TableCell>
                   <TableCell>{driver.zipcode || "-"}</TableCell>
                   <TableCell>
-                    {driver.startDate
-                      ? new Date(driver.startDate).toLocaleDateString()
-                      : "-"}
+                   <ConvertToUserTimezone date={driver?.startDate}/>
                   </TableCell>
                   {/* <TableCell>
                     <StatusBadge action={driver.status || "active"} />

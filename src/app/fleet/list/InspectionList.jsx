@@ -11,7 +11,6 @@ const InspectionList = ({fleetId}) => {
     const navigate =useNavigate()
 
     const fetchInspectionData = async () => {
-      console.log("Data")
         setInspectionLoading(true)
         const response = await inspectionService.getInspectionSpecficDetails();
         if (response?.data) {
