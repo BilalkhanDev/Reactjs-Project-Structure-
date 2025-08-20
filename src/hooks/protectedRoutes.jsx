@@ -17,7 +17,7 @@ export default function ProtectedRoutes() {
  const validateToken = async () => {
     try {
       setIsAuthenticated(true);
-      const resp =dispatch(fetchUserProfileEffect());
+      const resp =await dispatch(fetchUserProfileEffect());
       if (resp?.type === 'user/me/rejected') {
         setIsAuthenticated(false);
         setIsLoading(false);
