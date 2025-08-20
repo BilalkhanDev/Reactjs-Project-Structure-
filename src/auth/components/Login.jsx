@@ -10,6 +10,7 @@ import * as Yup from 'yup';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginEffect } from '../../store/effects/user.effects';
+import { toast } from 'react-toastify';
 
 
 const LoginSchema = Yup.object().shape({
@@ -27,10 +28,11 @@ const Login = () => {
     try {
       const { email, password } = values;
       await dispatch(loginEffect({ email, password })).unwrap();
+      toast.success("Login Success")
       navigate('/');
 
     } catch (err) {
-      console.error('Login failed:', err);
+      toast.error(err?.response?.data?.message || "Internal Server Error")
     }
   };
 
@@ -76,13 +78,10 @@ const Login = () => {
             </Text>
           </div>
 
-          {/* Display the loading state while the login is being processed */}
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? 'Logging in...' : 'Login'}
           </Button>
-          
-          {/* Display the error message if the login fails */}
-          {error && <div className="text-sm text-red-500 mt-2">{error.message}</div>}
+
         </Form>
       )}
     </Formik>

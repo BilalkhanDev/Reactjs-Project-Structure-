@@ -19,8 +19,7 @@ export const loginEffect = createAsyncThunk(
 
       return response.data;
     } catch (error) {
-      console.error('Login failed:', error);
-      return rejectWithValue('Login failed, please try again.');
+      return rejectWithValue(error);
     }
   }
 );
