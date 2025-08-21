@@ -36,7 +36,7 @@ const EquipmentsListTable = () => {
     const navigate = useNavigate();
     const lastQueryRef = useRef({});
     
-    const header = ["Actions", "Title", "Status", "Description", "Code"];
+    const header = ["Actions", "Title", "", "Status", "Description", "Code"];
 
     const fetchData = async (currentPage = 1, status = "", search = "") => {
     const query = {
@@ -86,23 +86,12 @@ const EquipmentsListTable = () => {
       setPage(1);
       setStatusFilter(status);
     };
-    
-    const handleNextPage = () => {
-      if (page * limit < totalResults) {
-        setPage((prev) => prev + 1);
-      }
-    };
-
-    const handlePrevPage = () => {
-      if (page > 1) {
-        setPage((prev) => prev - 1);
-      }
-    };
 
   const handleSearchChange = (e) => {
     setPage(1);
     setSearchTerm(e.target.value);
   };
+
 
 
    return (

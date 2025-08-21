@@ -29,6 +29,9 @@ import VendorsList from '../app/vendors/VendorsList'
 import FundingSourceList from '../app/fundingSource/FundingSourceList'
 import FundingSourceForm from '../app/fundingSource/FundingSourceForm'
 import GoogleMapAddressSelector from '../../public/testing'
+import RolesForm from '../app/roles/rolesForm'
+import RolesList from '../app/roles/rolesList'
+import RolesListTable from '../app/roles/rolesListTable'
 
 
 const AppRoutes = (
@@ -80,6 +83,10 @@ const AppRoutes = (
       <Route path="fundingSource/add" element={<FundingSourceForm/>}/>
       <Route path="fundingSource/:fsId/edit" element={< FundingSourceForm/>}/>
         <Route path="testing" element={< GoogleMapAddressSelector/>}/>
+      {/* Roles */}
+      <Route path='roles' element={<RolesList />} />
+      <Route path='roles/add' element={< RolesForm/>} />
+      <Route path='roles/edit/:id' element={< RolesListTable/>} />
 
     </Route>
   </Route>
