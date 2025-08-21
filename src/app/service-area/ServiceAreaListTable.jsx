@@ -87,22 +87,11 @@ const ServiceAreaListTable = () => {
     setStatusFilter(status);
   };
   
-  const handleNextPage = () => {
-    if (page * limit < totalResults) {
-      setPage((prev) => prev + 1);
-    }
-  };
-
-  const handlePrevPage = () => {
-    if (page > 1) {
-      setPage((prev) => prev - 1);
-    }
-  };
-
   const handleSearchChange = (e) => {
     setPage(1);
     setSearchTerm(e.target.value);
   };
+
 
   
   return (

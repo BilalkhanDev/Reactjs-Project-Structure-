@@ -24,7 +24,6 @@ import equimentService from "../equipments/service/equipments.service"
 import TableSkeleton from "components/skeltons/tableSkelton";
 import { useState, useEffect, useRef } from "react";
 import Pagination from "../common/Pagination";
-import RowMenu from "../common/actions/RowMenu";
 
 const EquipmentsListTable = () => {
     const [statusFilter, setStatusFilter] = useState();
@@ -92,6 +91,7 @@ const EquipmentsListTable = () => {
     setPage(1);
     setSearchTerm(e.target.value);
   };
+
 
 
    return (
@@ -180,9 +180,6 @@ const EquipmentsListTable = () => {
                         className="w-5 h-5 mx-auto text-zinc-500 cursor-pointer"
                       />
                     </NavLink>
-                  </TableCell>
-                  <TableCell>
-                    <RowMenu item={item} />
                   </TableCell>
                 <TableCell className="font-medium">{item.title}</TableCell>
                 <TableCell className="text-center">

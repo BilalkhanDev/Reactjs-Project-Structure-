@@ -15,7 +15,7 @@ export function Table({ bleed = false, dense = false, grid = false, striped = fa
   return (
     <TableContext.Provider value={{ bleed, dense, grid, striped }}>
       <div className="flow-root">
-        <div {...props} className={clsx(className, '-mx-(--gutter) overflow-x-auto whitespace-nowrap')}>
+        <div {...props} className={clsx(className, '-mx-(--gutter) whitespace-nowrap')}>
           <div className={clsx('inline-block min-w-full align-middle', !bleed && 'sm:px-(--gutter)')}>
             <table className="min-w-full text-left text-sm/6 text-zinc-950 dark:text-white">{children}</table>
           </div>
