@@ -12,6 +12,9 @@ import { allZones } from "../common/extras";
 import GooglePlaceAutocomplete from "../common/GooglePlaceAutocomplete";
 import { validateUSPhoneNumber } from "../common/validateUSPhoneNumber";
 import { onlyNumbersAndSymbols } from "../common/validateUSPhoneNumber";
+import GenericModal from "../../theme/components/modals/genericModal";
+import GoogleMapAddressSelector from "../common/GoogleMapAddressSelector";
+import { APIProvider } from "@vis.gl/react-google-maps";
 
 const validationSchema = Yup.object({
   title: Yup.string().required("Name is required"),
@@ -49,6 +52,7 @@ const validationSchema = Yup.object({
 });
 
 const FundingSourceForm = () => {
+  const [mapOpen, setMapOpen] = useState(false);
   const { fsId } = useParams();
   const navigate = useNavigate();
   const [formValues, setFormValues] = useState({
@@ -110,7 +114,7 @@ const FundingSourceForm = () => {
     setFieldError,
     setFieldTouched
   ) => {
-    const googlePlace = place.raw || place; // fall back to raw if available
+    const googlePlace = place.raw || place;
 
     if (!googlePlace || !googlePlace.formatted_address) {
       console.warn("⚠ No place or formatted_address found");
@@ -289,33 +293,31 @@ const FundingSourceForm = () => {
                 <Label>Address</Label>
                 <div className="w-full">
                   <div className="relative">
-                    <div className="shadow-sm border border-gray-300 rounded-md">
+                    <div className="shadow-sm border border-gray-300 rounded-md flex">
                       <GooglePlaceAutocomplete
                         value={values.address.name}
                         onChange={(e) => {
                           const value = e.target.value;
                           setFieldValue("address.name", value);
-                          // Reset coords when typing so Yup can catch invalid input
                           setFieldValue("address.coords", []);
                           setFieldValue("address.city", "");
                           setFieldValue("address.state", "");
                           setFieldValue("address.zipCode", "");
                         }}
-                        onPlaceSelect={(place) => {
+                        onPlaceSelect={(place) =>
                           handlePlaceSelect(
                             place,
                             setFieldValue,
                             setFieldError,
                             setFieldTouched
-                          );
-                        }}
+                          )
+                        }
                         onInvalidAddress={(value) => {
                           setFieldValue("address.name", value);
                           setFieldValue("address.coords", []);
                           setFieldValue("address.city", "");
                           setFieldValue("address.state", "");
                           setFieldValue("address.zipCode", "");
-                          // Show correct error based on empty or invalid
                           setFieldError(
                             "address.coords",
                             value.trim()
@@ -326,6 +328,31 @@ const FundingSourceForm = () => {
                         placeholder="Search Address"
                         className="w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
+                      <button
+                        type="button"
+                        className="px-3 bg-gray-100 border-l border-gray-300 hover:bg-gray-200"
+                        onClick={() => setMapOpen(true)}
+                      >
+                        <svg
+                          className="w-6 h-6"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.5}
+                          viewBox="0 0 24 24"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          ></path>
+                          <path
+                            d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          ></path>
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -437,6 +464,35 @@ const FundingSourceForm = () => {
                   )}
                 </Button>
               </div>
+              <GenericModal
+                isOpen={mapOpen}
+                title="Select Address on Map"
+                onClose={() => setMapOpen(false)}
+              >
+                <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
+                  <GoogleMapAddressSelector
+                    initialPosition={
+                      values.address.coords.length === 2
+                        ? {
+                            lat: values.address.coords[0],
+                            lng: values.address.coords[1],
+                          }
+                        : undefined
+                    }
+                    initialCity={values.address.city} 
+                    initialState={values.address.state} 
+                    initialZip={values.address.zipCode}
+                    onDone={(result) => {
+                      setFieldValue("address.name", result.address);
+                      setFieldValue("address.city", result.city);
+                      setFieldValue("address.state", result.state);
+                      setFieldValue("address.zipCode", result.zip);
+                      setFieldValue("address.coords", [result.lat, result.lng]);
+                      setMapOpen(false);
+                    }}
+                  />
+                </APIProvider>
+              </GenericModal>
             </Form>
           )}
         </Formik>
