@@ -1,8 +1,6 @@
 // routes/appRoutes.js
 import { Route } from 'react-router-dom'
-
 import ProtectedRoutes from 'hooks/ProtectedRoutes'
-
 import Dashboard from '../app/dashboard/Dashboard'
 import RootLayout from '../layout/common/RootLayout'
 import FleetList from '../app/fleet/list/FleetList'
@@ -28,10 +26,12 @@ import InspectionDetails from '../app/fleet/details/InspectionDetails'
 import VendorsList from '../app/vendors/VendorsList'
 import FundingSourceList from '../app/fundingSource/FundingSourceList'
 import FundingSourceForm from '../app/fundingSource/FundingSourceForm'
-import GoogleMapAddressSelector from '../../public/testing'
+import GoogleMapAddressSelector from '../app/mapTesting/testing'
 import RolesForm from '../app/roles/rolesForm'
 import RolesList from '../app/roles/rolesList'
 import RolesListTable from '../app/roles/rolesListTable'
+import GoogleDirectionService from '../app/mapTesting/GoogleDirectionService'
+import Testing from '../app/mapTesting/testing'
 
 
 const AppRoutes = (
@@ -82,7 +82,9 @@ const AppRoutes = (
        <Route path="fundingSource" element={<FundingSourceList/>}/>
       <Route path="fundingSource/add" element={<FundingSourceForm/>}/>
       <Route path="fundingSource/:fsId/edit" element={< FundingSourceForm/>}/>
-        <Route path="testing" element={< GoogleMapAddressSelector/>}/>
+      {/* Testing */}
+        <Route path="testing" element={< Testing/>}/>
+        <Route path="googleDirection" element={<GoogleDirectionService/>}/>
       {/* Roles */}
       <Route path='roles' element={<RolesList />} />
       <Route path='roles/add' element={< RolesForm/>} />

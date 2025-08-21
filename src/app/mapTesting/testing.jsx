@@ -2,7 +2,7 @@ import React from "react";
 import { APIProvider } from "@vis.gl/react-google-maps";
 import GoogleMapAddressTesting from "./GoogleMapAddressTesting";
 
-function Testing() {
+const Testing = () => {
   const drivers = [
     { id: 1, name: "Alice", lat: 40.7138, lng: -74.006 },
     { id: 2, name: "Bob", lat: 40.7125, lng: -74.005 },

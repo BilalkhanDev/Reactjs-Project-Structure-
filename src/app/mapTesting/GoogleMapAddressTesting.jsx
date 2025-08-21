@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Map, Marker, AdvancedMarker } from "@vis.gl/react-google-maps"; 
 import { Button } from "components/button";
 import { Input } from "components/input";
-import CustomMarker from "../src/app/common/customMarker";
+import CustomMarker from "../common/customMarker";
 
 const defaultCenter = { lat: 40.7128, lng: -74.006 };
 
