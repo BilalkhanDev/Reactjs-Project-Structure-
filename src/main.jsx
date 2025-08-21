@@ -12,7 +12,14 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <Provider store={store}>
-        <ToastContainer/>
+        <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme="light"
+        />
           <App />
       </Provider>
     </BrowserRouter>

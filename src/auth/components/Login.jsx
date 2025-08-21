@@ -10,7 +10,9 @@ import * as Yup from 'yup';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginEffect } from '../../store/effects/user.effects';
-import { toast } from 'react-toastify';
+import { customToast } from '../../theme/components/custom-toast';
+
+
 
 
 const LoginSchema = Yup.object().shape({
@@ -28,11 +30,12 @@ const Login = () => {
     try {
       const { email, password } = values;
       await dispatch(loginEffect({ email, password })).unwrap();
-      toast.success("Login Success")
+      customToast.success("Login successful");
       navigate('/');
 
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Internal Server Error")
+      customToast.error(err?.response?.data?.message || "Internal Server Error");
+      // toast.error(err?.response?.data?.message || "Internal Server Error")
     }
   };
 

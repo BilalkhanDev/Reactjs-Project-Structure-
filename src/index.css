@@ -47,3 +47,35 @@
 .left-preview:active {
   background-color: #e5e7eb; /* active:bg-gray-200 */
 }
+
+/* === Custom Toastify Progress Bars === */
+
+/* Success */
+/* Success */
+.Toastify__progress-bar--success {
+  background-color: #407d58 !important;
+  height: 4px;
+  border-radius: 9999px;
+}
+
+
+/* Error */
+.Toastify__progress-bar--error {
+  background-color: #ef4444 !important; /* Tailwind red-500 */
+  height: 4px;
+  border-radius: 9999px;
+}
+
+/* Info */
+.Toastify__progress-bar--info {
+  background-color: #3b82f6 !important; /* Tailwind blue-500 */
+  height: 4px;
+  border-radius: 9999px;
+}
+
+/* Warning */
+.Toastify__progress-bar--warning {
+  background-color: #f59e0b !important; /* Tailwind amber-500 */
+  height: 4px;
+  border-radius: 9999px;
+}
