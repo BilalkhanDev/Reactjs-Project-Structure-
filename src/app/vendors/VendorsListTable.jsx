@@ -95,21 +95,9 @@ const VendorsListTable = () => {
   }, [searchTerm]);
 
   const handleStatusFilterChange = (status) => {
-      setPage(1);
-      setStatusFilter(status);
-    };
-    
-    const handleNextPage = () => {
-      if (page * limit < totalResults) {
-        setPage((prev) => prev + 1);
-      }
-    };
-
-    const handlePrevPage = () => {
-      if (page > 1) {
-        setPage((prev) => prev - 1);
-      }
-    };
+    setPage(1);
+    setStatusFilter(status);
+  };
 
   const handleSearchChange = (e) => {
     setPage(1);
