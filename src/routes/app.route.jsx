@@ -32,6 +32,7 @@ import RolesList from '../app/roles/rolesList'
 import RolesListTable from '../app/roles/rolesListTable'
 import GoogleDirectionService from '../app/mapTesting/GoogleDirectionService'
 import Testing from '../app/mapTesting/testing'
+import ServiceTaskForm from '../app/serviceTask/ServiceTaskForm'
 
 
 const AppRoutes = (
@@ -58,6 +59,8 @@ const AppRoutes = (
      <Route path="documents" element={<Document/>} />
      {/* ServiceTaskList routes */}
      <Route path="service" element={<ServiceTaskList/>} />
+     <Route path="service/add" element={<ServiceTaskForm/>} />
+     <Route path='service/edit/:id' element={< ServiceTaskForm/>} />
      {/* Vendor route */}
       <Route path='vendors' element={< VendorsList/>} />
       <Route path="vendors/add" element={<VendorForm/>} />
