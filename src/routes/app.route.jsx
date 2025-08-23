@@ -32,6 +32,7 @@ import GoogleMapAddressSelector from '../../public/testing'
 import RolesForm from '../app/roles/rolesForm'
 import RolesList from '../app/roles/rolesList'
 import RolesListTable from '../app/roles/rolesListTable'
+import GetGooglePolyline from '../app/common/polyline/getUseGooglePolyline'
 
 
 const AppRoutes = (
@@ -87,7 +88,8 @@ const AppRoutes = (
       <Route path='roles' element={<RolesList />} />
       <Route path='roles/add' element={< RolesForm/>} />
       <Route path='roles/edit/:id' element={< RolesListTable/>} />
-
+      
+      <Route path='poly-line' element={<GetGooglePolyline/>} />
     </Route>
   </Route>
 )
