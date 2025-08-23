@@ -9,16 +9,17 @@ export const capacityOptions = [
 ]
 
 export const repairPriorityClass = [
-  { label: "Scheduled", value: 0 },
-  { label: "Non-Scheduled", value: 1 },
-  { label: "Emergency", value: 2 },
+  { label: "Scheduled", value: 'scheduled' },
+  { label: "Non-Scheduled", value: 'non-scheduled' },
+  { label: "Emergency", value: 'emergency'},
 ]
 
 export const labels = [
-  { label: "CA01-Santa Fe Springs-Office", value: 0 },
-  { label: "CA10-San Diego County", value: 1 },
-  { label: "CA20-Orange County", value: 2 },
+  { label: "CA01-Santa Fe Springs", value: 'CA01-Santa Fe Springs' },
+  { label: "CA10-San Diego County", value: 'CA10-San Diego County' },
+  { label: "CA20-Orange County", value: 'CA20-Orange County' },
 ]
+
 
 export const reference = [
   { label: "1", value: 0 },

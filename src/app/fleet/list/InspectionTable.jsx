@@ -24,7 +24,7 @@ const InspectionTable = ({ fleetId }) => {
     setLoading(true);
     try {
       const response = await inspectionService.getInspectionByFleetId(fleetId);
-      setInspections(response?.data|| []);
+      setInspections(response|| []);
     } catch (error) {
       console.error("Error fetching inspections:", error);
     } finally {

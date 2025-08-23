@@ -13,8 +13,9 @@ const InspectionDetails = () => {
 
   const fetchInspectionDetails = async () => {
     const response = await inspectionService.getInspectionSubmissionById(id);
-    if (response?.data) {
-      setInspectionDetails(response.data);
+    console.log("Console",response)
+    if (response) {
+      setInspectionDetails(response);
     } else {
       console.error("Error fetching inspection details.");
     }

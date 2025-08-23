@@ -9,6 +9,7 @@ import { Select } from "components/select";
 import { Button } from "../../../theme/components/button";
 import FileUpload from "../../common/FileUpload";
 import inspectionService from "../service/inspection.service";
+import fileUploadService from "../../../service/fileUpload.service";
 
 const InspectionForm = () => {
     const { inspectionId, fleetId } = useParams();
@@ -28,14 +29,11 @@ const InspectionForm = () => {
     }, []);
     const fetchInspectionById = async () => {
         const response = await inspectionService.getInspectionById(inspectionId);
-        if (!response.data) return console.error("Error fetching form");
-         console.log("ress",response.data)
-        setSelectedInspection(response.data);
-
+        setSelectedInspection(response);
         const values = {};
         const shape = {};
 
-        response.data.items.forEach((item) => {
+        response?.items?.forEach((item) => {
             const { itemId, type, required } = item;
 
             // Default values for each type
@@ -169,53 +167,129 @@ const InspectionForm = () => {
         }
     };
 
-    const handleSubmit = async (values) => {
+    // const handleSubmit = async (values) => {
+    //     const formData = new FormData();
+
+    //     // Add simple fields
+    //     formData.append("inspectionId", inspectionId);
+    //     formData.append("fleet", values.fleetId);
+    //     formData.append(
+    //         "inspectedBy",
+    //         JSON.stringify({
+    //             userId: "665278ce8923ea4a1e90ccf1", // Replace with real user
+    //             name: "John Inspector",
+    //             email: "john.inspector@example.com",
+    //         })
+    //     );
+
+    //     // Prepare itemValues (non-file fields)
+    //     const itemValues = [];
+
+    //     for (const [itemId, value] of Object.entries(values)) {
+    //         if (itemId === "fleet") continue;
+
+    //         if (Array.isArray(value) && value[0] instanceof File) {
+    //             formData.append(itemId, value[0]); // upload to backend
+    //             itemValues.push({ itemId }); // no value yet, file will be injected in backend
+    //         }
+    //         else if (value instanceof File) {
+    //             formData.append(itemId, value);
+    //             itemValues.push({ itemId });
+    //         }
+    //         else {
+    //             itemValues.push({ itemId, value });
+    //         }
+    //     }
+    //     // Add itemValues JSON
+    //     formData.append("itemValues", JSON.stringify(itemValues));
+    //     formData.append("status", "active");
+
+    //     for (const pair of formData.entries()) {
+    //         console.log(pair[0], pair[1]);
+    //     }
+    //     try {
+    //         await inspectionService.inspectionSubmission(formData)
+    //         navigate(`/fleets/${fleetId}`)
+    //     } catch (err) {
+    //         console.error("❌ Submission failed:", err);
+    //     }
+    // };
+
+  const handleSubmit = async (values) => {
+    try {
+        let documentUrls = [];
+        const existingDocs = [];
         const formData = new FormData();
-
-        // Add simple fields
-        formData.append("inspectionId", inspectionId);
-        formData.append("fleet", values.fleetId);
-        formData.append(
-            "inspectedBy",
-            JSON.stringify({
-                userId: "665278ce8923ea4a1e90ccf1", // Replace with real user
-                name: "John Inspector",
-                email: "john.inspector@example.com",
-            })
-        );
-
-        // Prepare itemValues (non-file fields)
+        
+        // Step 1: Separate files from other form values and prepare the formData for file upload
         const itemValues = [];
+        const fileKeys = [];
 
         for (const [itemId, value] of Object.entries(values)) {
-            if (itemId === "fleet") continue;
-
+            if (itemId === "fleetId") continue; // Skip fleetId (it's already in the payload)
+            
             if (Array.isArray(value) && value[0] instanceof File) {
-                formData.append(itemId, value[0]); // upload to backend
-                itemValues.push({ itemId }); // no value yet, file will be injected in backend
-            }
-            else if (value instanceof File) {
-                formData.append(itemId, value);
-                itemValues.push({ itemId });
-            }
-            else {
-                itemValues.push({ itemId, value });
+                value.forEach(file => {
+                    fileKeys.push(itemId);  // Track the file keys
+                    formData.append(itemId, file); // Append file(s) to FormData
+                });
+                itemValues.push({ itemId });  // Only add the key (itemId) initially
+            } else if (value instanceof File) {
+                fileKeys.push(itemId);  // Track the file keys
+                formData.append(itemId, value); // Append file to FormData
+                itemValues.push({ itemId });  // Only add the key (itemId) initially
+            } else {
+                itemValues.push({ itemId, value });  // Add non-file values directly
             }
         }
-        // Add itemValues JSON
-        formData.append("itemValues", JSON.stringify(itemValues));
-        formData.append("status", "active");
 
-        for (const pair of formData.entries()) {
-            console.log(pair[0], pair[1]);
+        // Step 2: Upload files using the file upload service (if any files exist)
+        if (fileKeys.length > 0) {
+            formData.append("documentType", "Inspection"); // You can set a specific document type
+            const uploadResponse = await fileUploadService.upload(formData);
+            
+            // Check if file upload was successful
+            if (uploadResponse?.length === 0) {
+                alert("File upload failed. Please try again.");
+                return;
+            }
+
+            // Step 3: Replace file paths in the itemValues with the corresponding document URLs
+            uploadResponse.forEach((item, index) => {
+                const key = fileKeys[index];  // Get the corresponding key for the uploaded file
+                const documentUrl = item?.documentUrl; // Get the uploaded file URL
+                
+                // Update the itemValues with the URL
+                itemValues.forEach(item => {
+                    if (item.itemId === key) {
+                        item.value = documentUrl;  // Replace file path with URL
+                    }
+                });
+            });
         }
-        try {
-            await inspectionService.inspectionSubmission(formData)
-            navigate(`/fleets/${fleetId}`)
-        } catch (err) {
-            console.error("❌ Submission failed:", err);
-        }
-    };
+
+        // Step 4: Construct the payload
+        const payload = {
+            inspectionId: inspectionId,  // Use the actual inspectionId here
+            fleet: values.fleetId,       // Use the fleetId from the form
+            inspectedBy: {
+                userId: "665278ce8923ea4a1e90ccf1",  // Replace with real user details
+                name: "John Inspector",
+                email: "john.inspector@example.com"
+            },
+            itemValues: itemValues, // The final array of item values (file paths replaced with URLs)
+            status: "active", 
+        };
+
+        console.log("Submitting payload:", payload);
+        await inspectionService.inspectionSubmission(payload); 
+
+        navigate(`/fleets/${values.fleetId}`);
+    } catch (err) {
+        console.error("❌ Submission failed:", err);
+        customToast.error("Failed to submit inspection. Please try again.");
+    }
+};
 
 
     const grouped = groupedItems();

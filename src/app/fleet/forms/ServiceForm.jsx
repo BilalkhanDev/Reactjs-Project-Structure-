@@ -29,6 +29,7 @@ import IssueForm from "./IssueForm";
 import GenericModal from "../../../theme/components/modals/genericModal";
 import {stripMetaFields } from "../../../utils/dataFilterationUtils";
 import fileUploadService from "../../../service/fileUpload.service";
+import { customToast } from "../../../theme/components/custom-toast";
 
 const validationSchema = Yup.object({
   fleet: Yup.string().required("FleetId is required"),
@@ -144,7 +145,9 @@ const ServiceForm = () => {
       let documentUrls;
       // Add file to FormData if documents are provided
       let existingDocs=[]
+     
       if (values.documents && values.documents.length > 0) {
+  
         values?.documents?.forEach(doc => {
           if (doc?.path) {
             formData.append('documents', doc); 
@@ -154,12 +157,12 @@ const ServiceForm = () => {
           }
         });
         formData.append("documentType", "ServiceEntry"); 
-              const uploadResponse = await fileUploadService.upload(formData);
+        const uploadResponse = await fileUploadService.upload(formData);
         documentUrls = uploadResponse
         ? uploadResponse?.map(item => item?.documentUrl) 
         :[] ;
 
-      if (uploadResponse.length === 0) {
+      if (uploadResponse?.length === 0) {
         alert("File upload failed. Please try again.");
         return;
       }
@@ -201,8 +204,7 @@ const ServiceForm = () => {
       navigate(`/fleets/${values.fleet}`, { state: { tabIndex: 3 } });
 
     } catch (error) {
-      console.error("Error submitting form:", error);
-      alert("An error occurred while uploading the document. Please try again.");
+      customToast.error(error?.response?.data?.message || error?.message ||  "Internal Server Error")
     }
   };
 

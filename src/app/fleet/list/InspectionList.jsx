@@ -13,8 +13,8 @@ const InspectionList = ({fleetId}) => {
     const fetchInspectionData = async () => {
         setInspectionLoading(true)
         const response = await inspectionService.getInspectionSpecficDetails();
-        if (response?.data) {
-            setInspectionData(response?.data)
+        if (response) {
+            setInspectionData(response)
         }
         setTimeout(()=>{
             setInspectionLoading(false)
@@ -28,11 +28,9 @@ const InspectionList = ({fleetId}) => {
             fetchInspectionData()
         }
     }, [])
-    const handleSelect=(id)=>{
+  const handleSelect = (id) => {
     setSelectedId(id)
-   navigate(`/fleets/${fleetId}/inspection/${id}`);
-
-
+    navigate(`/fleets/${fleetId}/inspection/${id}`);
     }
 
     return (

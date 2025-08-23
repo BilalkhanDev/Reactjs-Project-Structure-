@@ -52,18 +52,18 @@ const inspectionService = {
     async inspectionSubmission(data) {
 
         try {
-            // const response = await apiMultipart.post('/inspection-submission', data)
-            // return response.data;
+            const response = await api.post('/inspection-submission', data)
+            return response.data;
         } catch (error) {
             console.error("Failed to get inspection List ", error.response?.data || error);
             throw error;
         }
     },
 
-    async getInspectionSubmissionById(id) {
+    async getInspectionSubmissionById(fleetId,inspectionId) {
 
         try {
-            const response = await api.get(`/inspection-submission/${id}`)
+            const response = await api.get(`/aggregated/:${fleetId}/:${inspectionId}`)
             return response.data;
         } catch (error) {
             console.error("Failed to get inspection List ", error.response?.data || error);
