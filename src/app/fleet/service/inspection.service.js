@@ -1,10 +1,11 @@
 import request from '../../../request/api';
 const { api } = request;
-
+const Inspection_URL="inspection-submission/"
 const inspectionService = {
+  
     async getAllInspections() {
         try {
-            const resp = await api.get("inspection-submission/all-aggregated", {});
+            const resp = await api.get(`${Inspection_URL}all-aggregated`);
             return resp.data;
         } catch (error) {
             console.error("Fleet Fetch Failed", error);
@@ -52,7 +53,7 @@ const inspectionService = {
     async inspectionSubmission(data) {
 
         try {
-            const response = await api.post('/inspection-submission', data)
+            const response = await api.post(Inspection_URL, data)
             return response.data;
         } catch (error) {
             console.error("Failed to get inspection List ", error.response?.data || error);
@@ -60,10 +61,9 @@ const inspectionService = {
         }
     },
 
-    async getInspectionSubmissionById(fleetId,inspectionId) {
-
+    async getInspectionSubmissionById(id) {
         try {
-            const response = await api.get(`/aggregated/:${fleetId}/:${inspectionId}`)
+            const response = await api.get(`${Inspection_URL}aggregated/${id}`)
             return response.data;
         } catch (error) {
             console.error("Failed to get inspection List ", error.response?.data || error);
