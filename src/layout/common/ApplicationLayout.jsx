@@ -134,6 +134,7 @@ export function ApplicationLayout({ children }) {
           </SidebarHeader>
 
           <SidebarBody>
+            
             <SidebarSection>
               <SidebarItem to="/" current={pathname === "/"} href="/">
                 <HomeIcon />
