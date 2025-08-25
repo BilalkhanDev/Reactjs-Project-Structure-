@@ -1,9 +1,7 @@
 import {
   ChevronDownIcon,
-  FunnelIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MagnifyingGlassIcon
+  MagnifyingGlassIcon,
+  PencilSquareIcon,
 } from "@heroicons/react/24/outline";
 import {
   Table,
@@ -14,230 +12,236 @@ import {
   TableRow,
 } from "components/table";
 import { Button } from "components/button";
-import { NavLink } from "react-router-dom";
-import { Dropdown, DropdownItem, DropdownMenu,DropdownButton } from 'components/dropdown';
-import { Checkbox, CheckboxField } from 'components/checkbox';
-import { Input, InputGroup } from 'components/input';
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownButton,
+} from "components/dropdown";
+import { Input, InputGroup } from "components/input";
 import TableNoData from "components/no-data-palceholders/NoTableData";
+import Pagination from "../common/Pagination";
+import TableSkeleton from "../../theme/components/skeltons/tableSkelton";
+import { StatusBadge } from "../../theme/components/badges/statusBadge";
+import { useState, useEffect, useRef } from "react";
+import ServiceTaskService from "./service/serviceTask.service";
 
 const ServiceTaskList = () => {
+  const [statusFilter, setStatusFilter] = useState("");
+  const [serviceTasks, setServiceTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const limit = 10;
+  const navigate = useNavigate();
+  const lastQueryRef = useRef({});
+
   const header = [
-    "",
-    " Name",
+    "Actions",
+    "Title",
+    "Id",
+    "Categories",
+    "Reason",
     "Description",
-    "Service Entries",
-    "Service Reminders",
-    "Service Programs",
-    "Work Orders",
-    "Default Reason for Repair code",
-    "Default Category Code",
-    "Default System Code",
-    "Default Assembly Code"
+    "Status",
+    "Created At",
+    "Updated At",
   ];
 
+  // ✅ Fetch Data
+  const fetchData = async (currentPage = 1, status = "", search = "") => {
+    const query = { limit, page: currentPage };
+    if (status) query.isActive = status === "Active";
+    if (search) query.search = search;
 
-  const documents = [
-  {
-    _id: "1",
-    name: "Oil Change",
-    description: "Routine engine oil change",
-    serviceEntries: 5,
-    serviceReminders: 2,
-    servicePrograms: 1,
-    workOrders: 3,
-    defaultReason: "R001",
-    defaultCategory: "C001",
-    defaultSystem: "S001",
-    defaultAssembly: "A001",
-  },
-  {
-    _id: "2",
-    name: "Tire Rotation",
-    description: "Rotate tires for even wear",
-    serviceEntries: 10,
-    serviceReminders: 4,
-    servicePrograms: 2,
-    workOrders: 7,
-    defaultReason: "R002",
-    defaultCategory: "C002",
-    defaultSystem: "S002",
-    defaultAssembly: "A002",
-  },
-];
+    if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
+      return;
+    }
+    lastQueryRef.current = query;
 
+    setLoading(true);
+    try {
+      const resp = await ServiceTaskService.getServiceTask(query);
+
+      // ✅ ServiceTask API returns array directly, not in results
+      setServiceTasks(Array.isArray(resp) ? resp : resp?.results || []);
+      setTotalResults(resp?.totalResults || 0);
+    } catch (error) {
+      console.error("Failed to fetch service tasks", error);
+      setServiceTasks([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 📡 fetch on page / status change
+  useEffect(() => {
+    fetchData(page, statusFilter, searchTerm);
+  }, [page, statusFilter]);
+
+  // 🔎 debounce search
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      fetchData(1, statusFilter, searchTerm);
+      setPage(1);
+    }, 600);
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
+
+  const handleCreateTask = () => {
+    navigate("/service/add");
+  };
+
+  const handleStatusFilterChange = (status) => {
+    setPage(1);
+    setStatusFilter(status);
+  };
 
   return (
     <>
-      {/* Top Filters and Tabs */}
-      <div>
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-6">
-          <h1 className="text-xl font-semibold">Service Task</h1>
-          <Button>
-            Add Service Task
-          </Button>
+      {/* Filters */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-sm:w-full sm:flex-1">
+          <h1 className="text-xl font-semibold">Service Tasks</h1>
+        </div>
+        <div className="relative">
+          <Button onClick={handleCreateTask}>Add</Button>
         </div>
       </div>
-      <div className="mb-4 mt-10 bg-gray-100 p-4 rounded-md">
-        {/* Tabs */}
-        <div className="flex items-center justify-between pb-2">
-          <div className="flex gap-4 text-sm font-medium text-gray-600">
-            <button className="border-b-2 border-black pb-1 text-black">
-              Active
-            </button>
-            <button className="hover:text-black">
-              Archived
-            </button>
-          </div>
-        </div>
 
-        {/* Filters Row */}
-        <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
-          {/* Left controls */}
-          <div className="flex gap-2 flex-wrap items-center">
-            <InputGroup className="w-80">
-              <MagnifyingGlassIcon />
+      <div className="mb-4 rounded-md bg-white mt-4">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          {/* Search + Filter */}
+          <div className="flex items-center gap-4 flex-wrap">
+            <InputGroup className="w-72">
+              <MagnifyingGlassIcon className="text-gray-400" />
               <Input
                 name="search"
-                placeholder="Search..."
-                aria-label="Search"
+                placeholder="Search"
+                value={searchTerm}
+                onChange={(e) => {
+                  setPage(1);
+                  setSearchTerm(e.target.value);
+                }}
+                className="placeholder:text-gray-400"
               />
             </InputGroup>
 
-            <div className="flex gap-2 flex-wrap bg-[#f3f4f6] p-2 rounded-md">
-              {/* File Type Dropdown */}
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  Service Task  Type
-                  <ChevronDownIcon className="ml-1 w-4 h-4" />
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>PDF</DropdownItem>
-                  <DropdownItem>Image</DropdownItem>
-                  <DropdownItem>DOCX</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
+            <Dropdown>
+              <DropdownButton
+                outline
+                className="rounded-full bg-white text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+              >
+                {statusFilter || "Status"}
+                <ChevronDownIcon className="ml-1 w-4 h-4" />
+              </DropdownButton>
 
-              {/* Location Type Dropdown */}
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+              <DropdownMenu>
+                <DropdownItem
+                  onClick={() => handleStatusFilterChange("Active")}
                 >
-                  Default Category Code
-                  <ChevronDownIcon className="ml-1 w-4 h-4" />
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>Work Order</DropdownItem>
-                  <DropdownItem>Inspection</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
+                  Active
+                </DropdownItem>
+                <DropdownItem
+                  onClick={() => handleStatusFilterChange("InActive")}
                 >
-                  Default System Code
-                  <ChevronDownIcon className="ml-1 w-4 h-4" />
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>Work Order</DropdownItem>
-                  <DropdownItem>Inspection</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  Has Service Reminder
-                  <ChevronDownIcon className="ml-1 w-4 h-4" />
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>Work Order</DropdownItem>
-                  <DropdownItem>Inspection</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-              {/* Filters Button */}
-              <Dropdown>
-                <DropdownButton
-                  outline
-                  className="rounded-full bg-gray-100 text-gray-700 px-4 py-1 text-sm hover:bg-gray-200"
-                >
-                  <FunnelIcon className="w-4 h-4 mr-1" />
-                  Filters
-                </DropdownButton>
-                <DropdownMenu>
-                  <DropdownItem>Custom Filter A</DropdownItem>
-                  <DropdownItem>Custom Filter B</DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
-            </div>
+                  Inactive
+                </DropdownItem>
+                <DropdownItem onClick={() => handleStatusFilterChange("")}>
+                  All
+                </DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
           </div>
-          <div className="flex justify-end items-center text-sm gap-2">
-            <span className="text-gray-600">
-              1 – {documents.length} of {documents.length}
-            </span>
-            <button
-              className="w-8 h-8 flex items-center justify-center border rounded disabled:opacity-50"
-              disabled
-            >
-              <ChevronLeftIcon className="size-4" />
-            </button>
-            <button className="w-8 h-8 flex items-center justify-center border rounded">
-              <ChevronRightIcon className="size-4" />
-            </button>
-          </div>
+
+          {/* Pagination */}
+          <Pagination
+            page={page}
+            limit={limit}
+            totalResults={totalResults}
+            onPageChange={(newPage) => setPage(newPage)}
+          />
         </div>
       </div>
-     <Table bleed className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full">
-        <TableHead>
-          <TableRow>
-            {header.map((item, index) => (
-              <TableHeader key={index} className="text-left first:pl-5">
-                {index === 0 ? (
-                  <CheckboxField>
-                    <Checkbox name="selectAll" />
-                  </CheckboxField>
-                ) : (
-                  item
-                )}
-              </TableHeader>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {documents.length > 0 ? (
-            documents.map((doc) => (
-              <TableRow key={doc._id}>
-                <TableCell className="first:pl-5">
-                  <CheckboxField>
-                    <Checkbox name="documentSelect" value={doc._id} />
-                  </CheckboxField>
-                </TableCell>
-                <TableCell>{doc.name}</TableCell>
-                <TableCell>{doc.description}</TableCell>
-                <TableCell>{doc.serviceEntries}</TableCell>
-                <TableCell>{doc.serviceReminders}</TableCell>
-                <TableCell>{doc.servicePrograms}</TableCell>
-                <TableCell>{doc.workOrders}</TableCell>
-                <TableCell>{doc.defaultReason}</TableCell>
-                <TableCell>{doc.defaultCategory}</TableCell>
-                <TableCell>{doc.defaultSystem}</TableCell>
-                <TableCell>{doc.defaultAssembly}</TableCell>
-              </TableRow>
-            ))
-          ) : (
+
+      {/* Table */}
+      {loading ? (
+        <TableSkeleton columns={header.length} rows={5} />
+      ) : (
+        <Table className="overflow-x-auto border border-gray-200 m-2 rounded-md w-full">
+          <TableHead>
             <TableRow>
-              <TableCell colSpan={header.length} className="text-center py-4">
-                <TableNoData />
-              </TableCell>
+              {header.map((item, index) => (
+                <TableHeader
+                  key={index}
+                  className={
+                    item === "Actions"
+                      ? "text-center w-20"
+                      : item === "Status"
+                      ? "text-center w-24"
+                      : "text-left"
+                  }
+                >
+                  {item}
+                </TableHeader>
+              ))}
             </TableRow>
-          )}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {serviceTasks.length > 0 ? (
+              serviceTasks.map((task) => (
+                <TableRow key={task._id}>
+                  <TableCell>
+                    <NavLink to={`/service/edit/${task._id}`}>
+                      <PencilSquareIcon
+                        height={20}
+                        width={20}
+                        className="w-5 h-5 mx-auto text-zinc-500 cursor-pointer"
+                      />
+                    </NavLink>
+                  </TableCell>
+                  <TableCell>{task.title}</TableCell>
+                  <TableCell>{task._id}</TableCell>
+                  <TableCell>
+                    {[
+                      task?.maintanceCategories?.categoryCode,
+                      task?.maintanceCategories?.systemCode,
+                      task?.maintanceCategories?.assemblyCode,
+                    ]
+                      .filter(Boolean)
+                      .join(" / ") || "N/A"}
+                  </TableCell>
+                  <TableCell>{task?.maintanceCategories?.reasonToRepair}</TableCell>
+                  <TableCell>{task.description}</TableCell>
+                  <TableCell className="text-center">
+                    <StatusBadge
+                      action={task.isActive ? "active" : "inactive"}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    {task.createdAt
+                      ? new Date(task.createdAt).toLocaleDateString()
+                      : "—"}
+                  </TableCell>
+                  <TableCell>
+                    {task.updatedAt
+                      ? new Date(task.updatedAt).toLocaleDateString()
+                      : "—"}
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={header.length} className="text-center py-4">
+                  <TableNoData />
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      )}
     </>
   );
 };

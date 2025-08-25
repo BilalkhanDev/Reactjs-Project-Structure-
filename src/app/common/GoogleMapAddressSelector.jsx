@@ -5,7 +5,7 @@ import { Input } from "components/input";
 
 const defaultCenter = { lat: 40.7128, lng: -74.006 };
 
-function GoogleMapAddressSelector({ onDone, initialPosition }) {
+const GoogleMapAddressSelector = ({ onDone, initialPosition }) => {
   const safeInitialPosition =
     initialPosition &&
     initialPosition.lat != null &&
