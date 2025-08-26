@@ -8,27 +8,26 @@ import Spinner from '../../theme/components/spinner';
 import {Select} from '../../theme/components/select';
 import {Textarea} from '../../theme/components/textarea';
 import { useNavigate, useParams } from 'react-router';
-//import vendorService from './service/vendor.service';
+import roleService from './service/roles.service';
 
 
 const validationSchema = Yup.object({
     name: Yup.string().required('Name is required'),
     type: Yup.string().required('Type is required'),
-    permission: Yup.string().required('Permission is required'),
+    permissions: Yup.array().min(1, 'Permissions is required'),
     description: Yup.string().required('Description is required'),
     isActive: Yup.string().notRequired(),
 });
 
 export default function RolesForm() {
     const  {id} = useParams();
-    console.log("id",id)
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
 
     const [formValues, setFormValues] = useState({
         name: '',
         type: '',
-        permission: '',
+        //permissions: [],
         description: '',
         isActive: '',
     });
@@ -36,12 +35,12 @@ export default function RolesForm() {
     useEffect(() => {
       if (id) {
         setLoading(true);
-        vendorService.getVendorById(id)
+        roleService.getRoleById(id)
           .then((res) => {
             setFormValues({
               name: res.name || "",
               type: res.type || "",
-              permission: res.permission || "",
+              //permissions: res.permissions || [],
               description: res.description || "",
               isActive: res.isActive ? 'active' : 'inactive',
             });
@@ -54,7 +53,7 @@ export default function RolesForm() {
       const payload = {
         name: values.name,
         type: values.type,
-        permission: values.permission,
+        //permissions: values.permissions,
         description: values.description,
         isActive: values.isActive === "active",
       };
@@ -63,9 +62,9 @@ export default function RolesForm() {
 
       try {
         if (id) {
-          await vendorService.updateVendorById(id, payload);
+          await roleService.updateRoleById(id, payload);
         } else {
-          await vendorService.createVendor(payload);
+          await roleService.createRole(payload);
         }
 
         resetForm();
@@ -112,7 +111,7 @@ export default function RolesForm() {
                         </div>
 
                         {/* type */}
-                        <div>
+                    <div>
                         <Field>
                             <Label className="font-medium mb-1 block">Type</Label>
                             <Input
@@ -130,13 +129,13 @@ export default function RolesForm() {
                         </div>
                     </div>
                         {/* permission */}
-                        <div>
+                    <div>
                         <Field>
-                            <Label className="font-medium mb-1 block">Permission</Label>
+                            <Label className="font-medium mb-1 block">Permissions</Label>
                             <Input
                             type="text"
                             name="permission"
-                            value={values.permission}
+                            value={values.permissions}
                             onChange={handleChange}
                             />
                             <ErrorMessage
@@ -145,9 +144,9 @@ export default function RolesForm() {
                             className="text-red-500 text-xs mt-1"
                             />
                         </Field>
-                        </div>
+                    </div>
                         {/* Status */}
-                        <div>
+                    <div>
                         <Field>
                             <Label className="font-medium mt-2 block">Status</Label>
                             <Select
@@ -165,7 +164,7 @@ export default function RolesForm() {
                             className="text-red-500 text-xs mt-1"
                             />
                         </Field>
-                        </div>
+                    </div>
                     {/* Description */}
                     <div className="mt-2">
                         <Field>

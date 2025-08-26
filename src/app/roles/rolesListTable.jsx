@@ -19,146 +19,63 @@ import TableNoData from "components/no-data-palceholders/NoTableData";
 import TableSkeleton from "components/skeltons/tableSkelton";
 import Pagination from "../common/Pagination";
 import { useState, useRef, useEffect } from "react";
+import roleService from "./service/roles.service";
 
-const STATIC_ROLES = [
-  {
-    _id: "1",
-    name: "Owner",
-    isActive: true,
-    type: "System",
-    permission: "read/write all",
-    description: "Full access to all fleets, users, and settings.",
-  },
-  {
-    _id: "2",
-    name: "Fleet Manager",
-    isActive: true,
-    type: "Operational",
-    permission: "manage fleets, users, trips",
-    description: "Oversees fleets, assignments, and scheduling.",
-  },
-  {
-    _id: "3",
-    name: "Dispatcher",
-    isActive: true,
-    type: "Operational",
-    permission: "assign trips, view drivers",
-    description: "Creates and assigns trips, monitors progress.",
-  },
-  {
-    _id: "4",
-    name: "Driver",
-    isActive: true,
-    type: "Field",
-    permission: "view own trips, update status",
-    description: "Sees assigned trips and updates trip status.",
-  },
-  {
-    _id: "5",
-    name: "Mechanic",
-    isActive: false,
-    type: "Maintenance",
-    permission: "update service, view vehicles",
-    description: "Handles maintenance logs and service tasks.",
-  },
-  {
-    _id: "6",
-    name: "Safety Officer",
-    isActive: true,
-    type: "Compliance",
-    permission: "view audits, incidents",
-    description: "Ensures safety compliance and incident reviews.",
-  },
-  {
-    _id: "7",
-    name: "Accountant",
-    isActive: false,
-    type: "Finance",
-    permission: "view billing, export reports",
-    description: "Billing, invoices, and financial reports.",
-  },
-  {
-    _id: "8",
-    name: "Supervisor",
-    isActive: true,
-    type: "Operational",
-    permission: "approve requests, view teams",
-    description: "Team approvals and oversight.",
-  },
-  {
-    _id: "9",
-    name: "HR",
-    isActive: true,
-    type: "Administration",
-    permission: "manage users, roles",
-    description: "User onboarding and role assignments.",
-  },
-  {
-    _id: "10",
-    name: "Viewer",
-    isActive: true,
-    type: "ReadOnly",
-    permission: "read-only",
-    description: "Can only view dashboards and lists.",
-  },
-  {
-    _id: "11",
-    name: "Auditor",
-    isActive: false,
-    type: "Compliance",
-    permission: "read logs, export",
-    description: "Periodic audits and exports.",
-  },
-  {
-    _id: "12",
-    name: "Operations Analyst",
-    isActive: true,
-    type: "Analytics",
-    permission: "view reports, KPIs",
-    description: "Analytics and KPI dashboards.",
-  },
-];
 
 const RolesListTable = () => {
   const [statusFilter, setStatusFilter] = useState("");
   const [roles, setRoles] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [loading, setLoading] = useState(false); // static -> no loading needed
+  const [loading, setLoading] = useState(false); 
   const [page, setPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const limit = 10;
   const lastQueryRef = useRef({});
 
-  const header = ["Action", "Name", "Status", "Type", "Permission", "Description"];
+  const header = ["Action", "Name", "Status", "Type", "Permissions", "Description"];
 
-  const applyFilters = (currentPage = 1, status = "", search = "") => {
-    const query = { page: currentPage, status, search };
-    if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) return;
+  const fetchData = async (currentPage = 1, status = "", search = "") => {
+    const query = {
+      limit,
+      page: currentPage,
+    };
+    if (status) {
+      query.isActive = status === "Active";
+    }
+    if (search) {
+      query.search = search;
+    }
+
+    if (JSON.stringify(query) === JSON.stringify(lastQueryRef.current)) {
+      return;
+    }
     lastQueryRef.current = query;
 
-    // Filter by status
-    let filtered = [...STATIC_ROLES];
-    if (status === "Active") filtered = filtered.filter((r) => r.isActive);
-    if (status === "InActive") filtered = filtered.filter((r) => !r.isActive);
-
-    // Pagination
-    const start = (currentPage - 1) * limit;
-    const paginated = filtered.slice(start, start + limit);
-
-    setTotalResults(filtered.length);
-    setRoles(paginated);
+    setLoading(true);
+    try {
+      const resp = await roleService.getAllRoles(query);
+      setRoles(resp?.results || []);
+      setTotalResults(resp?.totalResults || 0);
+    } catch (error) {
+      console.error("Failed to fetch vendor data", error);
+      setRoles([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
-    applyFilters(page, statusFilter, searchTerm);
+    fetchData(page, statusFilter, searchTerm);
   }, [page, statusFilter]);
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    const handler = setTimeout(() => {
+      fetchData(1, statusFilter, searchTerm);
       setPage(1);
-      applyFilters(1, statusFilter, searchTerm);
-    }, 300);
-    return () => clearTimeout(t);
+    }, 600);
+    return () => {
+      clearTimeout(handler);
+    };
   }, [searchTerm]);
 
   const handleStatusFilterChange = (status) => {
@@ -167,6 +84,7 @@ const RolesListTable = () => {
   };
 
   const handleSearchChange = (e) => {
+    setPage(1);
     setSearchTerm(e.target.value);
   };
 
@@ -268,7 +186,7 @@ const RolesListTable = () => {
                   <TableCell className="px-4 py-2">{item?.type || "-"}</TableCell>
 
                   {/* match header order: Permission before Description */}
-                  <TableCell className="px-4 py-2">{item?.permission || "-"}</TableCell>
+                  <TableCell className="px-4 py-2">{item?.permissions || "-"}</TableCell>
                   <TableCell className="px-4 py-2">{item?.description || "-"}</TableCell>
                 </TableRow>
               ))
