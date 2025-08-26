@@ -1,5 +1,6 @@
-import { useLocation, Link, NavLink, useNavigate } from "react-router-dom";
-import { useEffect, useMemo } from "react";
+// ApplicationLayout.jsx
+import { useLocation, NavLink, useNavigate } from "react-router-dom";
+import { useMemo } from "react";
 import { Avatar } from "components/avatar";
 import {
   Dropdown,
@@ -20,7 +21,6 @@ import {
   SidebarBody,
   SidebarFooter,
   SidebarHeader,
-  SidebarHeading,
   SidebarItem,
   SidebarLabel,
   SidebarSection,
@@ -30,45 +30,47 @@ import { SidebarLayout } from "components/sidebar-layout";
 
 import {
   ArrowRightStartOnRectangleIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  Cog8ToothIcon,
-  LightBulbIcon,
-  PlusIcon,
-  ShieldCheckIcon,
   UserCircleIcon,
 } from "@heroicons/react/16/solid";
 
 import {
-  Cog6ToothIcon,
-  HomeIcon,
-  QuestionMarkCircleIcon,
-  SparklesIcon,
-  Square2StackIcon,
-  TicketIcon,
+  HomeIcon as Home20,
+  Square2StackIcon as Square2Stack20,
+  TicketIcon as Ticket20,
 } from "@heroicons/react/20/solid";
+import { BriefcaseIcon, UserGroupIcon } from "@heroicons/react/24/outline";
+
 import { SidebarGroupItem } from "components/nestedSidebarItems";
 import logo from "/fleetio.png";
-import { BriefcaseIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useDispatch, useSelector } from "react-redux";
 import { clearUserProfile } from "../../store/slices/userSlice";
+import menuService from "../../shared/role-base-menu/menu.service";
+
+const ICONS = {
+  home: <Home20 />,
+  fleet: <Square2Stack20 />,
+  documents: <Ticket20 />,
+  vendors: <BriefcaseIcon />,
+  roles: <UserGroupIcon />,
+};
 
 function AccountDropdownMenu({ anchor }) {
- const userProfile = useSelector((state) => state.user.profile);
- const dispatch=useDispatch()
+  const userProfile = useSelector((state) => state.user.profile);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [, setAuthToken] = useLocalStorage("accessToken", null);
   const [, setRefreshToken] = useLocalStorage("refreshToken", null);
 
   const handleSignOut = () => {
-    dispatch(clearUserProfile())
-    setAuthToken(null)
-    setRefreshToken(null)  
-    localStorage.removeItem('accessToken')
-    localStorage.removeItem('refreshToken')
-    navigate("/login")
-  }
+    dispatch(clearUserProfile());
+    setAuthToken(null);
+    setRefreshToken(null);
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    navigate("/login");
+  };
+
   return (
     <DropdownMenu className="min-w-64" anchor={anchor}>
       <div className="px-3 py-2">
@@ -81,7 +83,6 @@ function AccountDropdownMenu({ anchor }) {
         <DropdownLabel>My account</DropdownLabel>
       </DropdownItem>
       <DropdownDivider />
-
       <DropdownItem onClick={handleSignOut}>
         <ArrowRightStartOnRectangleIcon />
         <DropdownLabel>Sign out</DropdownLabel>
@@ -91,11 +92,27 @@ function AccountDropdownMenu({ anchor }) {
 }
 
 export function ApplicationLayout({ children }) {
-  const dispatch=useDispatch()
-  
- 
   const { pathname } = useLocation();
- const userProfile = useSelector((state) => state.user.profile); 
+  const userProfile = useSelector((state) => state.user.profile);
+
+  const menus = useMemo(() => {
+    const map = menuService.getMenu(userProfile);
+    return Object.values(map).sort(
+      (a, b) => (a.position ?? 0) - (b.position ?? 0)
+    );
+  }, [userProfile]);
+
+  const isNodeActive = (node) => {
+    if (node.url && pathname === node.url) return true;
+    if (node.subMenus?.length) {
+      //here we prefom recurssion 
+      return (
+        node.subMenus.some((s) => isNodeActive(s)) ||
+        node.subMenus.some((s) => s.url && pathname.startsWith(s.url))
+      );
+    }
+    return node.url ? pathname.startsWith(node.url) : false;
+  };
 
   return (
     <SidebarLayout
@@ -116,129 +133,64 @@ export function ApplicationLayout({ children }) {
         <Sidebar>
           <SidebarHeader>
             <div className="flex items-center gap-2">
-              <NavLink
-                to="/"
-                aria-label="Home"
-                className="flex items-center gap-2"
-              >
-                <img
-                  src={logo}
-                  alt="NEMT Fleets Logo"
-                  className="h-14 w-auto rounded-2xl"
-                />
-                <span className="text-lg font-semibold text-white">
-                  NEMT Fleets
-                </span>
+              <NavLink to="/" aria-label="Home" className="flex items-center gap-2">
+                <img src={logo} alt="NEMT Fleets Logo" className="h-14 w-auto rounded-2xl" />
+                <span className="text-lg font-semibold text-white">NEMT Fleets</span>
               </NavLink>
             </div>
           </SidebarHeader>
 
           <SidebarBody>
-            
             <SidebarSection>
-              <SidebarItem to="/" current={pathname === "/"} href="/">
-                <HomeIcon />
-                <SidebarLabel>Dashboard</SidebarLabel>
-              </SidebarItem>
-              <SidebarGroupItem
-                icon={Square2StackIcon}
-                label="Fleets"
-                isActive={
-                  pathname.startsWith("/fleets") ||
-                  pathname.startsWith("/drivers") ||
-                  pathname.startsWith("/los") ||
-                  pathname.startsWith("/spaceType") ||
-                  pathname.startsWith("/fundingSource") ||
-                  pathname.startsWith("/service") ||
-                  pathname.startsWith("/service-area") ||
-                  pathname.startsWith("/equipments")
+              {menus.map((menu) => {
+                const hasChildren = menu.subMenus?.length > 0;
+                const iconNode = ICONS[menu.icon];
+
+                if (!hasChildren) {
+                  const current =
+                    pathname === menu.url ||
+                    (menu.key === "dashboard" && pathname === "/");
+                  return (
+                    <SidebarItem
+                      key={menu.key}
+                      to={menu.url}
+                      href={menu.url}
+                      current={current}
+                    >
+                      {iconNode}
+                      <SidebarLabel>{menu.title}</SidebarLabel>
+                    </SidebarItem>
+                  );
                 }
-              >
-                <SidebarItem
-                  to="/fleets"
-                  href="/fleets"
-                  current={pathname === "/fleets"}
-                >
-                  Fleet List
-                </SidebarItem>
-                <SidebarItem
-                  to="/drivers"
-                  href="/drivers"
-                  current={pathname === "/drivers"}
-                >
-                  Drivers
-                </SidebarItem>
-                <SidebarItem
-                  to="/los"
-                  href="/los"
-                  current={pathname === "/los"}
-                >
-                  Level of Services
-                </SidebarItem>
-                <SidebarItem
-                  to="/spaceType"
-                  href="/spaceType"
-                  current={pathname === "/spaceType"}
-                >
-                  Space Types
-                </SidebarItem>
-                <SidebarItem
-                  to="/fundingSource"
-                  href="/fundingSource"
-                  current={pathname === "/fundingSource"}
-                >
-                  Funding Sources
-                </SidebarItem>
-                <SidebarItem
-                  to="/service"
-                  href="/service"
-                  current={pathname === "/service"}
-                >
-                  Service Tasks
-                </SidebarItem>
 
-                <SidebarItem
-                  to="/service-area"
-                  href="/service-area"
-                  current={pathname === "/service-area"}
-                >
-                  Service Areas
-                </SidebarItem>
+                const children = [...menu.subMenus].sort(
+                  (a, b) => (a.position ?? 0) - (b.position ?? 0)
+                );
+                const isActive = isNodeActive(menu);
 
-                <SidebarItem
-                  to="/equipments"
-                  href="/equipments"
-                  current={pathname === "/equipments"}
-                >
-                  Equipments
-                </SidebarItem>
-              </SidebarGroupItem>
-              <SidebarItem
-                to="/documents"
-                current={pathname === "/documents"}
-                href="/documents"
-              >
-                <TicketIcon />
-                <SidebarLabel>Documents</SidebarLabel>
-              </SidebarItem>
-
-              <SidebarItem
-                to="/vendors"
-                current={pathname === "/vendors"}
-                href="/vendors"
-              >
-                <BriefcaseIcon />
-                <SidebarLabel>Vendors</SidebarLabel>
-              </SidebarItem>
-
-              <SidebarItem
-                to="/roles"
-                current={pathname.startsWith("/roles")}
-                href="/roles"
-              >
-                <UserGroupIcon />
-                <SidebarLabel>Roles</SidebarLabel>
-              </SidebarItem>
+                return (
+                  <SidebarGroupItem
+                    key={menu.key}
+                    icon={() => iconNode}
+                    label={menu.title}
+                    isActive={isActive}
+                  >
+                    {children.map((child) => {
+                      const childCurrent = pathname === child.url;
+                      return (
+                        <SidebarItem
+                          key={child.url}
+                          to={child.url}
+                          href={child.url}
+                          current={childCurrent}
+                        >
+                          {child.title}
+                        </SidebarItem>
+                      );
+                    })}
+                  </SidebarGroupItem>
+                );
+              })}
             </SidebarSection>
 
             <SidebarSpacer />
@@ -257,7 +209,6 @@ export function ApplicationLayout({ children }) {
                     </span>
                   </span>
                 </span>
-                <ChevronUpIcon />
               </DropdownButton>
               <AccountDropdownMenu anchor="top start" />
             </Dropdown>

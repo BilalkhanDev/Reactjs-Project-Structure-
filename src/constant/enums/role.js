@@ -1,12 +1,6 @@
-const ROLES_TYPES = Object.freeze({
+export const ROLES_TYPES = Object.freeze({
   ADMIN: 'admin',
   DRIVER: 'driver',
-  OPERTAOR: 'operator',
+  OPERATOR: 'operator',   
   TECHNICIAN: 'technician',
 });
-
-
-
-module.exports = {
-  ROLES_TYPES
-};
