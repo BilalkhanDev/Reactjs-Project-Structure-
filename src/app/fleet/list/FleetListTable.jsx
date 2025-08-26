@@ -20,6 +20,7 @@ import Driver from "../forms/Driver.jsx";
 import fleetService from "../service/fleet.service.js";
 import SearchInput from "../../common/searchbar.jsx";
 import Pagination from "../../common/Pagination.jsx";
+import Tooltip from "../../../theme/components/tooltip.jsx";
 
 
 const FleetListTable = () => {
@@ -175,9 +176,11 @@ const FleetListTable = () => {
             fleets.map((fleet) => (
               <TableRow key={fleet._id}>
                 <TableCell>
-                  <NavLink to={`/fleets/${fleet._id}`}>
+                   <Tooltip text=" Details" id="fs-tooltip">
+                     <NavLink to={`/fleets/${fleet._id}`}>
                     <EyeIcon className="cursor-pointer mx-auto size-5" />
                   </NavLink>
+                   </Tooltip>
                 </TableCell>
                 <TableCell className="font-medium flex items-center gap-2">
                   {fleet?.imageUrl ? (
