@@ -3,22 +3,23 @@ import { Button } from "components/button";
 import { useNavigate } from "react-router-dom";
 import { useEffect,useState } from "react";
 import RolesListTable from "./rolesListTable";
+import roleService from "./service/roles.service";
 
 
 const RolesList = () => {
   const navigate = useNavigate();
-  const [vendors, setVendors] = useState([]);
+  const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
 
 
    useEffect(() => {
-    fetchVendors(setVendors, setLoading);
+    fetchVendors(setRoles, setLoading);
   }, []);
 
-const fetchVendors = async (setVendors, setLoading) => {
+const fetchVendors = async (setRoles, setLoading) => {
   try {
-    const data = await vendorService.getAllVendors();
-    setVendors(data);
+    const data = await roleService.getAllRoles();
+    setRoles(data);
   } catch (error) {
     console.error("Failed to fetch vendors", error);
   } finally {
@@ -26,7 +27,7 @@ const fetchVendors = async (setVendors, setLoading) => {
   }
 };
 
-  const handleCreateVendor = () => {
+  const handleCreateRole = () => {
     navigate("/roles/add");
   };
 
@@ -37,14 +38,14 @@ const fetchVendors = async (setVendors, setLoading) => {
           <h1 className="text-lg font-semibold">Roles</h1>
         </div>
         <div className="relative">
-          <Button onClick={handleCreateVendor}>
+          <Button onClick={handleCreateRole}>
             Add
           </Button>
         </div>
       </div>
 
       <div>
-        <RolesListTable />
+        <RolesListTable roles={roles} />
       </div>
     </>
   );
