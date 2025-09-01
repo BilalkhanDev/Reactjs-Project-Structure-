@@ -134,8 +134,8 @@ export function ApplicationLayout({ children }) {
           <SidebarHeader>
             <div className="flex items-center gap-2">
               <NavLink to="/" aria-label="Home" className="flex items-center gap-2">
-                <img src={logo} alt="NEMT Fleets Logo" className="h-14 w-auto rounded-2xl" />
-                <span className="text-lg font-semibold text-white">NEMT Fleets</span>
+                <img src={logo} alt="MERN Ap" className="h-14 w-auto rounded-2xl" />
+                <span className="text-lg font-semibold text-white">MERN App</span>
               </NavLink>
             </div>
           </SidebarHeader>

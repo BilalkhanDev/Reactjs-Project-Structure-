@@ -1,4 +1,3 @@
-import React from 'react';
 import logo from '/fleetio.png'; 
 
 export default function FullScreenLoader({ message = 'Loading...' }) {
@@ -7,7 +6,7 @@ export default function FullScreenLoader({ message = 'Loading...' }) {
       <div className="flex flex-col items-center space-y-4">
         <img
           src={logo}
-          alt="Fleet Logo"
+          alt="MERN Logo"
           className="h-20 w-auto mb-4 animate-spin" 
         />
         <p className="text-xl font-semibold text-[#3F7D58]">{message}</p>

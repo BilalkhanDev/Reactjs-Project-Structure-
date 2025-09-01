@@ -12,9 +12,9 @@ const Dashboard = () => {
     <div className="p-6 bg-gray-50 min-h-screen space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold">Fleet Managemant Dashboard</h2>
+        <h2 className="text-2xl font-semibold">Managemant Dashboard</h2>
         <Button>
-          <NavLink to="/fleets">Go to Fleets</NavLink>
+          <NavLink to="/">Go to Details</NavLink>
           <ArrowRightIcon className="w-5 h-5 ml-2" />
         </Button>
       </div>
