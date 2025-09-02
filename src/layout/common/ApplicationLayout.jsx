@@ -38,10 +38,9 @@ import {
   Square2StackIcon as Square2Stack20,
   TicketIcon as Ticket20,
 } from "@heroicons/react/20/solid";
-import { BriefcaseIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 
 import { SidebarGroupItem } from "components/nestedSidebarItems";
-import logo from "/fleetio.png";
+import logo from "/logo.png";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useDispatch, useSelector } from "react-redux";
 import { clearUserProfile } from "../../store/slices/userSlice";
@@ -49,10 +48,7 @@ import menuService from "../../shared/role-base-menu/menu.service";
 
 const ICONS = {
   home: <Home20 />,
-  fleet: <Square2Stack20 />,
-  documents: <Ticket20 />,
-  vendors: <BriefcaseIcon />,
-  roles: <UserGroupIcon />,
+
 };
 
 function AccountDropdownMenu({ anchor }) {
